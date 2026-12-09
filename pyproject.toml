@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recast-kit"
+version = "0.1.0"
+description = "Crash-safe SCAIL-2 / Wan video character-replacement engine and zero-GPU AI video realism ruler"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [
+    { name = "Mykhailo Yermolenko" },
+]
+keywords = [
+    "video-diffusion",
+    "scail-2",
+    "wan2",
+    "character-replacement",
+    "ai-video",
+    "video-evaluation",
+    "realism",
+    "ffmpeg",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.26",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+eval = [
+    "scipy>=1.11",
+]
+viz = [
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+]
+space = [
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "gradio>=5.0",
+]
+dev = [
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/mykhailoyermolenko/recast-kit"
+Repository = "https://github.com/mykhailoyermolenko/recast-kit"
+Issues = "https://github.com/mykhailoyermolenko/recast-kit/issues"
+Documentation = "https://mykhailoyermolenko.github.io/recast-kit/"
+
+[project.scripts]
+recast = "recast_kit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["recast_kit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+src = ["src", "scripts", "tests"]
+extend-exclude = ["tests/fixtures"]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E401", "E402", "E501", "E701", "E702", "E731", "E741", "W293"]

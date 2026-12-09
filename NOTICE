@@ -1,0 +1,23 @@
+# Third-Party Notices & Model Licenses
+
+RecastKit's source code is licensed under the MIT License (see `LICENSE`).
+RecastKit orchestrates and benchmarks external open-weight models and third-party
+finishing repositories that remain governed by their own licenses. RecastKit does
+not redistribute model weights.
+
+## External Models & Repositories
+
+| Component | Upstream Source | License / Terms |
+| :--- | :--- | :--- |
+| **SCAIL-2** | `zai-org/SCAIL-2` | Governed by the upstream SCAIL-2 / Wan model license |
+| **Wan 2.1 / Wan 2.2** | `Wan-AI/Wan2.1` & `Wan-AI/Wan2.2-Animate-14B` | Apache-2.0 (verify per-checkpoint terms on Hugging Face) |
+| **SAM 3** | `facebook/sam3` | Meta SAM License — full text retained in `docs/licenses/SAM_LICENSE.txt` |
+| **LightX2V Step/CFG Distill LoRAs** | `lightx2v/Wan2.1-I2V-14B-480P-StepDistill-CfgDistill-Lightx2v` & `T2V` | Apache-2.0 (verify upstream Hugging Face card) |
+| **GIMM-VFI / MatAnyone 2 / RelayVSR X2** | Optional external neural finishing adapters | Subject to each upstream repository's license |
+| **Texture Band Methodology** | `konradre/video-production-skills` (`phone_texture_probe.py`) | MIT License — native 8x8 block probe concept in `src/recast_kit/realism/probe.py` |
+| **Benchmark Reference Finishing Repos** | `ComfyUI-CameraForensicRealism` (MIT), `comfyui_camsim2` (MIT), `video-production-skills` (MIT) | Evaluated unmodified under their respective MIT licenses |
+
+## Responsible Use
+
+Users are solely responsible for obtaining authorization and consent for any source
+footage, performer likenesses, and third-party model weights processed with this software.

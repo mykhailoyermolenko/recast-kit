@@ -1,0 +1,58 @@
+# Python & tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+
+# Local media, checkpoints, model weights, and run logs
+inputs/
+output/
+outputs/
+checkpoints/
+work/
+scratch/
+*.mkv
+*.mov
+*.avi
+*.webm
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.ckpt
+*.log
+*.lock
+*.sha256
+
+# Ignore arbitrary local video files while keeping tiny bundled HF Space demo clips
+*.mp4
+!hf_space/samples/*.mp4
