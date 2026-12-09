@@ -19,8 +19,6 @@ import numpy as np
 DEFAULT_REAL_PHONE_BAND = {
     'noise_floor_min': 0.0,
     'noise_floor_max': 0.76,
-    'typical_noise_floor_low': 0.43,
-    'typical_noise_floor_high': 0.76,
     'dead_flat_pct_min': 1.4,
     'dead_flat_pct_max': 59.1,
     'median_block_sd_low': 0.72,

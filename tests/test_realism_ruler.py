@@ -1,4 +1,4 @@
-"""End-to-end CPU unit tests for RecastKit's zero-GPU realism ruler."""
+"""End-to-end CPU unit tests for RecastKit's CPU-only realism checker."""
 from __future__ import annotations
 
 import json
@@ -132,3 +132,38 @@ def test_cli_tells_eval_and_compare_end_to_end(tmp_path):
     assert face_crop.is_file()
     assert measure_texture_band(src) is not None
     assert classify_verdict({'fps': 30, 'noise_floor': 0.5, 'hf_ratio': 0.12, 'hair_boil': 0.5})['status'] == 'IN REAL-PHONE BAND'
+
+
+def test_reference_band_accepts_shipped_phone_measurements(tmp_path):
+    from recast_kit.realism.tells import load_reference_band
+
+    shipped = Path(__file__).resolve().parents[1] / 'benchmarks' / 'realism' / 'real-phone-band.json'
+    band = load_reference_band(shipped)
+    # The AI baseline record (role "ai") must not widen the phone band.
+    assert band['noise_floor_min'] == 0.0
+    assert band['noise_floor_max'] == 0.755
+    assert band['median_block_sd_low'] == 0.716 and band['median_block_sd_high'] == 4.325
+
+    custom = tmp_path / 'band.json'
+    custom.write_text(json.dumps({'noise_floor_max': 0.5}), encoding='utf-8')
+    assert load_reference_band(custom) == {'noise_floor_max': 0.5}
+    assert classify_verdict({'fps': 30, 'noise_floor': 0.6, 'hf_ratio': 0.12, 'hair_boil': 0.5},
+                            band=load_reference_band(custom))['status'] == 'OVER-NOISY (GRAIN TELL)'
+
+    clip = _make_synthetic_clip(tmp_path / 'a.mp4', fps=30)
+    assert cli_main(['tells', str(clip), '--reference-band', str(shipped)]) == 0
+
+
+def test_tells_rejects_still_images_with_a_clean_error(tmp_path, capsys):
+    still = tmp_path / 'frame.png'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=160x240',
+                    '-frames:v', '1', str(still)], check=True)
+    assert cli_main(['tells', str(still)]) == 1
+    assert 'still image' in capsys.readouterr().err
+
+
+def test_checker_reports_missing_ffmpeg_without_traceback(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv('PATH', str(tmp_path))
+    assert cli_main(['tells', str(tmp_path / 'clip.mp4')]) == 2
+    err = capsys.readouterr().err
+    assert 'ffmpeg and ffprobe not found' in err and 'Install FFmpeg' in err

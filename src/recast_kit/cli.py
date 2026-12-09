@@ -1,4 +1,4 @@
-"""RecastKit CLI: video character replacement (v1/v2/Studio) and zero-GPU AI realism ruler."""
+"""RecastKit CLI: SCAIL-2 character replacement (v1/v2/Studio) and the CPU-only realism checker."""
 import argparse
 import json
 import os
@@ -83,11 +83,39 @@ def benchmark_inputs(args):
     return inventory(inputs, target_root / 'manifest.json', character=getattr(args, 'character', None))
 
 
+FFMPEG_HINT = (
+    'Install FFmpeg so that both ffmpeg and ffprobe are on your PATH '
+    '(for example: apt install ffmpeg, brew install ffmpeg, or winget install ffmpeg).'
+)
+
+
+def _run_checker(args) -> int:
+    """Run tells/eval/compare with an FFmpeg preflight and one-line errors instead of tracebacks."""
+    import shutil
+    import sys
+
+    missing = [tool for tool in ('ffmpeg', 'ffprobe') if shutil.which(tool) is None]
+    if missing:
+        print(f"recast {args.command}: {' and '.join(missing)} not found. {FFMPEG_HINT}", file=sys.stderr)
+        return 2
+    if args.command == 'tells':
+        from .realism.tells import run_cli
+    elif args.command == 'eval':
+        from .realism.evaluate import run_cli
+    else:
+        from .realism.make_compare import run_cli
+    try:
+        return run_cli(args)
+    except (ValueError, RuntimeError, OSError) as exc:
+        print(f'recast {args.command}: {exc}', file=sys.stderr)
+        return 1
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='recast', description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
 
-    # Zero-GPU Realism Ruler commands
+    # CPU-only realism checker commands
     tells_cmd = commands.add_parser('tells', help='Score AI tells & real-phone band on any video (CPU, no GPU)')
     tells_cmd.add_argument('files', nargs='+')
     tells_cmd.add_argument('--json', dest='json_out')
@@ -163,15 +191,8 @@ def main(argv=None):
     cli_v2.add_parser(commands)
 
     args = parser.parse_args(argv)
-    if args.command == 'tells':
-        from .realism.tells import run_cli
-        return run_cli(args)
-    if args.command == 'eval':
-        from .realism.evaluate import run_cli
-        return run_cli(args)
-    if args.command == 'compare':
-        from .realism.make_compare import run_cli
-        return run_cli(args)
+    if args.command in ('tells', 'eval', 'compare'):
+        return _run_checker(args)
     if args.command == 'modernize':
         return cli_v2.execute(args)
     if args.command == 'inventory':

@@ -1,4 +1,4 @@
-"""Zero-GPU AI video tells analyzer.
+"""CPU-only AI video tells analyzer.
 
 Reports per clip:
   - hf_ratio / hf_energy: high-frequency edge share above half-Nyquist (low = soft/upscaled)
@@ -88,6 +88,33 @@ def _crop_box(arr: np.ndarray, b: tuple[float, float, float, float]) -> np.ndarr
     return arr[..., y0:y1, x0:x1]
 
 
+def load_reference_band(path: str | Path) -> dict:
+    """Load a custom phone band for the verdict.
+
+    Accepts either a dict of band keys (``noise_floor_max`` and friends, overriding the defaults) or a
+    list of per-clip measurements in the format of ``benchmarks/realism/real-phone-band.json``. For a
+    list, records with a ``role`` other than ``phone`` are ignored and the band spans the phone clips.
+    """
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    if isinstance(data, dict):
+        return data
+    if not isinstance(data, list):
+        raise ValueError(f'{path}: expected a JSON object of band keys or a list of clip measurements')
+    phones = [r for r in data if isinstance(r, dict) and r.get('role', 'phone') == 'phone'
+              and r.get('noise_floor') is not None]
+    if not phones:
+        raise ValueError(f'{path}: no phone clip measurements with a noise_floor value')
+    floors = [float(r['noise_floor']) for r in phones]
+    band = {'noise_floor_min': min(floors), 'noise_floor_max': max(floors)}
+    if all(r.get('dead_flat_pct') is not None for r in phones):
+        band['dead_flat_pct_min'] = min(float(r.get('dead_flat_pct_min', r['dead_flat_pct'])) for r in phones)
+        band['dead_flat_pct_max'] = max(float(r['dead_flat_pct']) for r in phones)
+    if all(r.get('median_block_sd') is not None for r in phones):
+        band['median_block_sd_low'] = min(float(r['median_block_sd']) for r in phones)
+        band['median_block_sd_high'] = max(float(r['median_block_sd']) for r in phones)
+    return band
+
+
 def classify_verdict(result: dict, band: dict | None = None) -> dict:
     """Return a plain-English diagnosis comparing a clip against the real-phone reference band."""
     ref = {**DEFAULT_REAL_PHONE_BAND, **(band or {})}
@@ -148,6 +175,8 @@ def analyse(
     height = max(16, int(round(h_src * scale / 2) * 2))
 
     frames = decode_rgb(path, width, height, max_seconds=max_seconds)
+    if len(frames) < 2:
+        raise ValueError(f'{path}: decoded {len(frames)} frame(s); recast tells needs a video, not a still image')
     luma = rgb_to_luma(frames)
     n = len(luma)
     res: dict = {
@@ -234,7 +263,7 @@ def run_cli(args) -> int:
     wall = _parse_box(getattr(args, 'wall', ''), DEFAULT_WALL_BOX)
     band = None
     if getattr(args, 'reference_band', None):
-        band = json.loads(Path(args.reference_band).read_text(encoding='utf-8'))
+        band = load_reference_band(args.reference_band)
 
     rows = [analyse(f, face_box=face, hair_box=hair, wall_box=wall, reference_band=band) for f in args.files]
     hdr = (
