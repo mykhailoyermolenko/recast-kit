@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="226" viewBox="0 0 840 226" role="img" aria-labelledby="title desc">
+<title id="title">A resumed engine run</title>
+<desc id="desc">Illustration. First run: windows 1 to 3 are saved, the session drops during window 4, windows 5 and 6 never start. Same command again: windows 1 to 3 are checked against their SHA-256 and skipped, windows 4 to 6 are rendered.</desc>
+<style>text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;font-variant-numeric:tabular-nums;fill:#e6edf3}.m{fill:#9198a1}.a{fill:#ff7b72}.c{fill:#0d1117}.b{font-weight:600}.code{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace}</style>
+<defs><pattern id="lost" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0.5" y1="0" x2="0.5" y2="5" stroke="#ff7b72" stroke-opacity="0.9" stroke-width="1"/></pattern></defs>
+<text x="840.0" y="14.0" font-size="12" class="m" text-anchor="end">Illustration</text>
+<line x1="232.0" y1="40.0" x2="324.0" y2="40.0" stroke="#9198a1" stroke-width="1.0"/>
+<line x1="232.0" y1="35.0" x2="232.0" y2="45.0" stroke="#9198a1" stroke-width="1.0"/>
+<line x1="324.0" y1="35.0" x2="324.0" y2="45.0" stroke="#9198a1" stroke-width="1.0"/>
+<text x="278.0" y="28.0" font-size="12.5" class="m" text-anchor="middle">81–89 frames, about 5 s</text>
+<text x="0.0" y="70.0" font-size="14" class="b">First run</text>
+<text x="0.0" y="88.0" font-size="12.5" class="m">Colab disconnects in window 4</text>
+<rect x="232.0" y="58.0" width="92.0" height="30.0" fill="#e6edf3"/>
+<text x="278.0" y="77.5" font-size="12.5" class="c b" text-anchor="middle">1</text>
+<rect x="330.0" y="58.0" width="92.0" height="30.0" fill="#e6edf3"/>
+<text x="376.0" y="77.5" font-size="12.5" class="c b" text-anchor="middle">2</text>
+<rect x="428.0" y="58.0" width="92.0" height="30.0" fill="#e6edf3"/>
+<text x="474.0" y="77.5" font-size="12.5" class="c b" text-anchor="middle">3</text>
+<rect x="526.5" y="58.5" width="91.0" height="29.0" fill="none" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="526.0,58.0 573.6,58.0 579.6,63.0 573.6,68.0 579.6,73.0 573.6,78.0 579.6,83.0 573.6,88.0 526.0,88.0" fill="url(#lost)" stroke="#ff7b72" stroke-width="1"/>
+<text x="597.8" y="77.5" font-size="12.5" class="m" text-anchor="middle">4</text>
+<line x1="573.6" y1="58.0" x2="573.6" y2="32.0" stroke="#ff7b72" stroke-width="1.25"/>
+<polygon points="573.6,32.0 587.6,37.0 573.6,42.0" fill="#ff7b72"/>
+<text x="592.6" y="41.0" font-size="12.5" class="a">session drops</text>
+<rect x="624.5" y="58.5" width="91.0" height="29.0" fill="none" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="670.0" y="77.5" font-size="12.5" class="m" text-anchor="middle">5</text>
+<rect x="722.5" y="58.5" width="91.0" height="29.0" fill="none" stroke="#9198a1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="768.0" y="77.5" font-size="12.5" class="m" text-anchor="middle">6</text>
+<line x1="232.0" y1="100.0" x2="520.0" y2="100.0" stroke="#e6edf3" stroke-width="1.0"/>
+<line x1="232.0" y1="95.0" x2="232.0" y2="100.0" stroke="#e6edf3" stroke-width="1.0"/>
+<line x1="520.0" y1="95.0" x2="520.0" y2="100.0" stroke="#e6edf3" stroke-width="1.0"/>
+<text x="232.0" y="118.0" font-size="13">Saved as each one finishes</text>
+<text x="232.0" y="134.0" font-size="12.5" class="m">lossless, in a SHA-256 chain</text>
+<line x1="526.0" y1="100.0" x2="618.0" y2="100.0" stroke="#ff7b72" stroke-width="1.0"/>
+<line x1="526.0" y1="95.0" x2="526.0" y2="100.0" stroke="#ff7b72" stroke-width="1.0"/>
+<line x1="618.0" y1="95.0" x2="618.0" y2="100.0" stroke="#ff7b72" stroke-width="1.0"/>
+<text x="572.0" y="118.0" font-size="13" class="a b" text-anchor="middle">lost</text>
+<text x="0.0" y="162.0" font-size="14" class="b">Same command again</text>
+<text x="0.0" y="180.0" font-size="12.5" class="m">after you reconnect</text>
+<rect x="232.8" y="150.8" width="90.5" height="28.5" fill="#e6edf3" fill-opacity="0.13" stroke="#e6edf3" stroke-width="1.5"/>
+<polyline points="271.0,165.0 276.0,170.0 285.0,160.0" fill="none" stroke="#e6edf3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330.8" y="150.8" width="90.5" height="28.5" fill="#e6edf3" fill-opacity="0.13" stroke="#e6edf3" stroke-width="1.5"/>
+<polyline points="369.0,165.0 374.0,170.0 383.0,160.0" fill="none" stroke="#e6edf3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="428.8" y="150.8" width="90.5" height="28.5" fill="#e6edf3" fill-opacity="0.13" stroke="#e6edf3" stroke-width="1.5"/>
+<polyline points="467.0,165.0 472.0,170.0 481.0,160.0" fill="none" stroke="#e6edf3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="526.0" y="150.0" width="92.0" height="30.0" fill="#e6edf3"/>
+<text x="572.0" y="169.5" font-size="12.5" class="c b" text-anchor="middle">4</text>
+<rect x="624.0" y="150.0" width="92.0" height="30.0" fill="#e6edf3"/>
+<text x="670.0" y="169.5" font-size="12.5" class="c b" text-anchor="middle">5</text>
+<rect x="722.0" y="150.0" width="92.0" height="30.0" fill="#e6edf3"/>
+<text x="768.0" y="169.5" font-size="12.5" class="c b" text-anchor="middle">6</text>
+<line x1="232.0" y1="192.0" x2="520.0" y2="192.0" stroke="#e6edf3" stroke-width="1.0"/>
+<line x1="232.0" y1="187.0" x2="232.0" y2="192.0" stroke="#e6edf3" stroke-width="1.0"/>
+<line x1="520.0" y1="187.0" x2="520.0" y2="192.0" stroke="#e6edf3" stroke-width="1.0"/>
+<text x="232.0" y="210.0" font-size="13">checked, then skipped</text>
+<line x1="526.0" y1="192.0" x2="814.0" y2="192.0" stroke="#e6edf3" stroke-width="1.0"/>
+<line x1="526.0" y1="187.0" x2="526.0" y2="192.0" stroke="#e6edf3" stroke-width="1.0"/>
+<line x1="814.0" y1="187.0" x2="814.0" y2="192.0" stroke="#e6edf3" stroke-width="1.0"/>
+<text x="526.0" y="210.0" font-size="13">rendered, continuing from window 3</text>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="392" viewBox="0 0 840 392" role="img" aria-labelledby="title desc">
+<title id="title">Where each recast tells check looks</title>
+<desc id="desc">Illustration. Five copies of a vertical frame with a person near the top. fps is read from the stream header. hf% uses the whole frame. skin uses skin-coloured pixels in the face box (0.22,0.78,0.06,0.42). hair measures flicker between frames in the hair box (0.14,0.86,0.02,0.26). floor uses the flattest 8x8 blocks of a full-resolution square from the centre.</desc>
+<style>text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;font-variant-numeric:tabular-nums;fill:#1f2328}.m{fill:#59636e}.a{fill:#cf222e}.c{fill:#ffffff}.b{font-weight:600}.code{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace}</style>
+<defs><clipPath id="frame0"><rect x="58.0" y="30.0" width="124.0" height="220.0"/></clipPath><clipPath id="frame1"><rect x="208.0" y="30.0" width="124.0" height="220.0"/></clipPath><clipPath id="frame2"><rect x="358.0" y="30.0" width="124.0" height="220.0"/></clipPath><clipPath id="frame3"><rect x="508.0" y="30.0" width="124.0" height="220.0"/></clipPath><clipPath id="frame4"><rect x="658.0" y="30.0" width="124.0" height="220.0"/></clipPath></defs>
+<text x="840.0" y="14.0" font-size="12" class="m" text-anchor="end">Illustration</text>
+<polyline points="72.0,30.0 72.0,16.0 196.0,16.0 196.0,236.0 182.0,236.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<polyline points="65.0,30.0 65.0,23.0 189.0,23.0 189.0,243.0 182.0,243.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<g clip-path="url(#frame0)" fill="#1f2328" opacity="0.11"><ellipse cx="120.0" cy="81.7" rx="24.8" ry="28.6"/><rect x="111.3" y="104.8" width="17.4" height="30.8"/><path d="M65.4,250.0 C67.9,162.0 95.2,133.4 120.0,133.4 C144.8,133.4 172.1,162.0 174.6,250.0 Z"/></g>
+<rect x="58.0" y="30.0" width="124.0" height="220.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<text x="120.0" y="280.0" font-size="14" class="code b" text-anchor="middle">fps</text>
+<text x="120.0" y="300.0" font-size="13" text-anchor="middle">low frame rate</text>
+<text x="120.0" y="320.0" font-size="12.5" class="m" text-anchor="middle">stream header</text>
+<g clip-path="url(#frame1)" fill="#1f2328" opacity="0.11"><ellipse cx="270.0" cy="81.7" rx="24.8" ry="28.6"/><rect x="261.3" y="104.8" width="17.4" height="30.8"/><path d="M215.4,250.0 C217.9,162.0 245.2,133.4 270.0,133.4 C294.8,133.4 322.1,162.0 324.6,250.0 Z"/></g>
+<rect x="208.0" y="30.0" width="124.0" height="220.0" fill="#1f2328" fill-opacity="0.1" stroke="#1f2328" stroke-width="1.5"/>
+<rect x="208.0" y="30.0" width="124.0" height="220.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<text x="270.0" y="280.0" font-size="14" class="code b" text-anchor="middle">hf%</text>
+<text x="270.0" y="300.0" font-size="13" text-anchor="middle">softness</text>
+<text x="270.0" y="320.0" font-size="12.5" class="m" text-anchor="middle">whole frame</text>
+<g clip-path="url(#frame2)" fill="#1f2328" opacity="0.11"><ellipse cx="420.0" cy="81.7" rx="24.8" ry="28.6"/><rect x="411.3" y="104.8" width="17.4" height="30.8"/><path d="M365.4,250.0 C367.9,162.0 395.2,133.4 420.0,133.4 C444.8,133.4 472.1,162.0 474.6,250.0 Z"/></g>
+<rect x="385.3" y="43.2" width="69.4" height="79.2" fill="#1f2328" fill-opacity="0.1" stroke="#1f2328" stroke-width="1.5"/>
+<rect x="358.0" y="30.0" width="124.0" height="220.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<text x="420.0" y="280.0" font-size="14" class="code b" text-anchor="middle">skin</text>
+<text x="420.0" y="300.0" font-size="13" text-anchor="middle">plastic skin</text>
+<text x="420.0" y="320.0" font-size="12.5" class="m" text-anchor="middle">skin-colored pixels</text>
+<text x="420.0" y="337.0" font-size="12.5" class="m" text-anchor="middle">in the face box</text>
+<text x="420.0" y="366.0" font-size="12.5" class="code" text-anchor="middle">--face</text>
+<text x="420.0" y="384.0" font-size="12" class="code m" text-anchor="middle">0.22,0.78,0.06,0.42</text>
+<g clip-path="url(#frame3)" fill="#1f2328" opacity="0.11"><ellipse cx="570.0" cy="81.7" rx="24.8" ry="28.6"/><rect x="561.3" y="104.8" width="17.4" height="30.8"/><path d="M515.4,250.0 C517.9,162.0 545.2,133.4 570.0,133.4 C594.8,133.4 622.1,162.0 624.6,250.0 Z"/></g>
+<rect x="525.4" y="34.4" width="89.3" height="52.8" fill="#1f2328" fill-opacity="0.1" stroke="#1f2328" stroke-width="1.5"/>
+<rect x="508.0" y="30.0" width="124.0" height="220.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<text x="570.0" y="280.0" font-size="14" class="code b" text-anchor="middle">hair</text>
+<text x="570.0" y="300.0" font-size="13" text-anchor="middle">hair shimmer</text>
+<text x="570.0" y="320.0" font-size="12.5" class="m" text-anchor="middle">flicker between</text>
+<text x="570.0" y="337.0" font-size="12.5" class="m" text-anchor="middle">frames, hair box</text>
+<text x="570.0" y="366.0" font-size="12.5" class="code" text-anchor="middle">--hair</text>
+<text x="570.0" y="384.0" font-size="12" class="code m" text-anchor="middle">0.14,0.86,0.02,0.26</text>
+<g clip-path="url(#frame4)" fill="#1f2328" opacity="0.11"><ellipse cx="720.0" cy="81.7" rx="24.8" ry="28.6"/><rect x="711.3" y="104.8" width="17.4" height="30.8"/><path d="M665.4,250.0 C667.9,162.0 695.2,133.4 720.0,133.4 C744.8,133.4 772.1,162.0 774.6,250.0 Z"/></g>
+<rect x="683.3" y="103.3" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="683.3" y="112.4" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="683.3" y="121.6" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="683.3" y="130.8" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="747.6" y="103.3" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="747.6" y="112.4" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="747.6" y="121.6" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="747.6" y="130.8" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="692.4" y="103.3" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="692.4" y="112.4" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="738.4" y="103.3" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="738.4" y="112.4" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<rect x="701.6" y="103.3" width="9.2" height="9.2" fill="#1f2328" fill-opacity="0.3"/>
+<line x1="692.4" y1="103.3" x2="692.4" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="112.4" x2="756.7" y2="112.4" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="701.6" y1="103.3" x2="701.6" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="121.6" x2="756.7" y2="121.6" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="710.8" y1="103.3" x2="710.8" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="130.8" x2="756.7" y2="130.8" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="720.0" y1="103.3" x2="720.0" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="140.0" x2="756.7" y2="140.0" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="729.2" y1="103.3" x2="729.2" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="149.2" x2="756.7" y2="149.2" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="738.4" y1="103.3" x2="738.4" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="158.4" x2="756.7" y2="158.4" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="747.6" y1="103.3" x2="747.6" y2="176.7" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<line x1="683.3" y1="167.6" x2="756.7" y2="167.6" stroke="#59636e" stroke-width="0.6" stroke-opacity="0.7"/>
+<rect x="683.3" y="103.3" width="73.5" height="73.5" fill="#1f2328" fill-opacity="0.1" stroke="#1f2328" stroke-width="1.5"/>
+<rect x="658.0" y="30.0" width="124.0" height="220.0" fill="none" stroke="#59636e" stroke-width="1"/>
+<text x="720.0" y="280.0" font-size="14" class="code b" text-anchor="middle">floor</text>
+<text x="720.0" y="300.0" font-size="13" text-anchor="middle">added grain</text>
+<text x="720.0" y="320.0" font-size="12.5" class="m" text-anchor="middle">flattest 8×8 blocks,</text>
+<text x="720.0" y="337.0" font-size="12.5" class="m" text-anchor="middle">full-res center crop</text>
+</svg>
