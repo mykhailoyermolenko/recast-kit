@@ -1,0 +1,20 @@
+{
+  "name": "Nova",
+  "identity": "Nova has the reference face, natural unretouched skin texture, dark chestnut shoulder-length layered hair, and consistent facial proportions.",
+  "outfit": "Nova wears a charcoal fine-knit crewneck sweater and dark pleated trousers. Only garment portions within the source framing are visible.",
+  "default_reference": "nova-upper-body.png",
+  "full_body_reference": "nova-full-body.png",
+  "default_scene": "Nova follows the driving actor's pose, expressions, and gestures inside the original scene.",
+  "style_suffix": "The original camera movement, perspective, lighting, props, and background are preserved. Photorealistic handheld phone video with natural expressions and consistent identity throughout.",
+  "scenes": {
+    "clip_01_closeup": {
+      "prompt": "Nova faces the camera in an indoor close-up, matching the source lip and eye movement while keeping the room lighting unchanged.",
+      "reference": "nova-closeup-pose-matched.png"
+    },
+    "clip_02_stairs": {
+      "prompt": "Nova moves on an indoor staircase with the original railing, steps, and perspective intact.",
+      "full_body": true,
+      "extra_prompt": "Lower legs and shoes remain anatomically complete and grounded."
+    }
+  }
+}
