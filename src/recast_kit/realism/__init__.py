@@ -1,4 +1,4 @@
-"""Zero-GPU CPU realism ruler: AI video tells, real-phone texture band, and A/B evaluation."""
+"""CPU-only realism checker: AI video tells, real-phone texture band, and A/B evaluation."""
 
 from .probe import measure as measure_texture_band
 from .tells import analyse as analyse_tells, classify_verdict

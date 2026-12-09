@@ -1,11 +1,11 @@
 # Production Field Notes: 5 Lessons from Running 14B Video Character Replacement
 
 Everything in RecastKit exists because something broke on real handheld video.
-These notes summarize the controlled ablations we ran across 14 handheld clips (186.4 s of source footage) and 12 finishing presets — specifically highlighting what **failed** so other engineers don't burn GPU hours repeating dead ends.
+These notes cover what we learned running SCAIL-2 replacement on 14 handheld clips, plus a finishing sweep on one AI clip measured against two real phone clips. We highlight what **failed** so other engineers don't burn GPU hours repeating dead ends.
 
 ---
 
-## Lesson 1: Most "AI Realism" Grain Filters Make Video *Less* Real
+## Lesson 1: Most "AI Realism" Finishing Presets Overshot Real-Phone Noise
 
 Before building any post-processing layer, we benchmarked 3 popular open-source finishing pipelines (**Phone Native**, **CamSim v2**, and **Camera Forensic Realism** — 12 fixed presets) on one quantitative ruler against genuine smartphone video (`benchmarks/realism/real-phone-band.json`).
 
@@ -13,25 +13,21 @@ Before building any post-processing layer, we benchmarked 3 popular open-source 
 1. **The raw AI clip was already inside the real-phone texture band.**
    - Raw AI clip: `dead-flat 2.18%`, `noise floor 0.69`, `median block sd 4.13`.
    - Genuine Android phone export: `dead-flat 2.28%`, `noise floor 0.76`, `median block sd 4.33`.
-2. **Every default "add grain" preset overshot the real-phone ceiling.**
-   - CamSim v2 subtle/primary/strong pushed the noise floor to `1.08 / 1.30 / 5.02` (vs `0.76` ceiling).
-   - Phone Native's heavy preset pushed noise floor to `1.49`.
-3. **The #1 winner across all 12 presets was a bare 4 Mbps phone-class H.264 encode with all filters OFF.**
-   - `pn-a-encode`: `SSIM 0.987`, `Oklab ΔE 0.79`, `face sharpness 1.00×`, `dead-flat 3.10%`, `noise floor 0.65`, `median sd 4.09` — dead-center inside the real-phone band with zero face-detail loss.
+2. **10 of the 12 presets pushed the noise floor above the real-phone ceiling.**
+   - Those 10 landed between `0.77` and `1.27`; the Android clip set the `0.76` ceiling.
+   - Two stayed in range: `pn-a-encode` at `0.65` and `pn-d-phonefile` at `0.47`, the lowest we measured.
+3. **The plain 4 Mbps H.264 encode was the only preset that stayed in the phone range with face detail intact.**
+   - `pn-a-encode` (all filters off): `SSIM 0.987`, `Oklab ΔE 0.79`, `face sharpness 1.00×`, `dead-flat 3.10%`, `noise floor 0.65`, `median sd 4.09`.
 4. **Denoising to hit statistical targets hurts human realism.**
    - `hqdn3d 4` matched compression statistics (`dead-flat 4.69%`, `floor 0.41`), but wiped out **29% of face high-frequency energy** (`0.71×`) and melted hair strands at 1:1.
 
-**Takeaway:** Classical finishing can make the *file container* and color grade plausible (`Camera Forensic Realism Natural 0.70` → clean `4 Mbps` encode), but it cannot synthesize skin pores or hair strands that the diffusion generator never drew.
+**Takeaway:** Classical finishing can make the *file container* and color grade plausible, but it cannot synthesize skin pores or hair strands that the diffusion generator never drew.
 
 ---
 
-## Lesson 2: FFmpeg `minterpolate` 16 → 30 fps Destroys 34% of Face Detail
+## Lesson 2: FFmpeg `minterpolate` Warped Fingers and Hair in Fast Motion
 
-16 fps cadence is the loudest perceptual tell in video diffusion. We tested FFmpeg motion-compensated interpolation (`minterpolate=mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff`) by round-tripping 16 → 30 → 16 fps and comparing against the untouched 16 fps render:
-
-- **SSIM dropped to `0.933`**
-- **Face edge energy dropped to `0.66×` (−34% loss)**
-- Fast hand and hair motion visibly warped fingers and strands.
+16 fps cadence is the loudest perceptual tell in video diffusion. In our test, interpolating 16 → 30 fps with `minterpolate` warped fingers and hair in fast motion, so a dedicated interpolator (RIFE, FILM) is a better bet if you need 30 fps.
 
 **Takeaway:** Don't hide 16 fps behind `minterpolate`. Either render natively at 30 fps (supported via `native30` / `fast-native30` profiles) or run a dedicated neural interpolator after releasing diffusion VRAM (RecastKit ships a clean `GIMM-VFI` adapter in `scripts/modernization_models.py`).
 
@@ -39,7 +35,7 @@ Before building any post-processing layer, we benchmarked 3 popular open-source 
 
 ## Lesson 3: More Steps (`Base40 CFG5`) & DPO Alone Didn't Fix Artifacts — Reference Geometry Did
 
-On a `768×1344` close-up clip, our initial generic arms-down character reference produced a phantom extra sleeve behind a raised arm:
+On one close-up clip, our initial generic arms-down character reference produced a phantom extra sleeve behind a raised arm:
 
 - **Doubling fast steps (`8 → 16`)**: ~2× GPU cost, no decisive fine-texture improvement.
 - **Unaccelerated official `Base40` (`40 steps, CFG 5, shift 3`, no fast LoRA)**: Worse — drifted framing, lighting, and eye realism.

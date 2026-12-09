@@ -117,9 +117,9 @@ def inspect_single_clip(video_path: str | None) -> tuple[str, Image.Image | None
 | **Gradient Banding** | `{result['banding']:.3f}` | Share of smooth background pixels stuck on quantized 8-bit steps |
 
 ---
-**Run locally on your own batch (zero GPU):**
+**Run locally on your own batch (CPU-only):**
 ```bash
-pip install "git+{REPO_URL}.git#egg=recast-kit[eval]"
+pip install "recast-kit[eval] @ git+{REPO_URL}.git"
 recast tells {path.name}
 ```
 """
@@ -171,11 +171,11 @@ def build_demo():
 
     with gr.Blocks(title='RecastKit — AI Video Tells Checker', theme=gr.themes.Base(primary_hue='purple')) as demo:
         gr.Markdown(
-            f"""# 🎬 RecastKit — AI Video Tells Checker (Zero GPU)
-**We tested 12 "AI realism" presets. Every default grain filter overshot real smartphone noise.**
+            f"""# 🎬 RecastKit — AI Video Tells Checker (CPU-only)
+**We tested 12 "AI realism" presets. 10 of 12 presets overshot real smartphone noise.**
 Drop any Kling, Veo, Sora, Wan, Runway, or SCAIL-2 clip below to see why it still reads as AI — in ~5 seconds on CPU.
 
-[⭐ **Star RecastKit on GitHub**]({REPO_URL}) · [⚡ **Open Crash-Safe SCAIL-2 Colab**]({COLAB_URL}) · [🧭 **Interactive Architecture Walkthrough**]({WALKTHROUGH_URL})
+[⭐ **Star RecastKit on GitHub**]({REPO_URL}) · [⚡ **Open the SCAIL-2 Colab notebook**]({COLAB_URL}) · [🧭 **Interactive Architecture Walkthrough**]({WALKTHROUGH_URL})
 """
         )
 

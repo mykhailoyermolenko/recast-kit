@@ -1,6 +1,6 @@
 # Open R&D Roadmap
 
-RecastKit has solved the core *engineering* problems of open-weight video character replacement (crash-safe window journals, zero-copy BF16 loading, complete adapter delta fusion, exact audio/timeline contracts, and zero-GPU realism evaluation).
+RecastKit is a beta toolkit built around the core *engineering* problems of open-weight video character replacement (resumable window journals, zero-copy BF16 loading, complete adapter delta fusion, exact audio/timeline contracts, and CPU-only realism evaluation). The engine's recovery and release logic is tested on CPU without the real models.
 
 What remains unsolved across the open-source ecosystem are **model-level generative bottlenecks** and **self-hosted still-photo photorealism**. Contributions and controlled ablations are welcome across all five tracks below:
 
@@ -26,9 +26,9 @@ Zero-shot single-frame reference cutouts force a 14B model to guess 3D head/hair
 ## Track 3 — Breaking the 10× Inference Cost Wall
 
 - Benchmark **SageAttention2**, **FP8 (`e4m3fn`)**, **`torch.compile`**, and **TeaCache / First-Block-Cache** on 80 GB A100 and 24–48 GB RTX 4090 / L40S cards.
-- Evaluate **Split-Sigma / Hybrid Schedules** (undistilled early steps for global anatomy → distilled late steps for speed) to close the gap between 8-step (`~10 min/window`) and 40-step (`~100 min/window`).
+- Evaluate **Split-Sigma / Hybrid Schedules** (undistilled early steps for global anatomy → distilled late steps for speed) to close the gap between the 8-step and 40-step profiles. Per-window time is not benchmarked yet.
 
-## Track 4 — Expanding the Zero-GPU Realism Ruler
+## Track 4 — Expanding the CPU-Only Realism Ruler
 
 - Community-contributed CC0 genuine smartphone corpus (iPhone 15/16/17, Pixel, Samsung — indoor, dim, outdoor daylight) to build scene-stratified real-phone bands.
 - Optional automatic face/hair/wall ROI detection (removing manual box tuning on arbitrary aspect ratios).

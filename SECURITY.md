@@ -4,7 +4,7 @@
 
 If you discover a security issue — such as archive path traversal, unsafe checkpoint deserialization, shell injection in model adapters, or accidental credential persistence — please **do not** open a public issue.
 
-Report it privately via GitHub Security Advisories on this repository, or email the maintainer directly with reproduction steps.
+Report it privately through GitHub's private vulnerability reporting: open a private advisory at https://github.com/mykhailoyermolenko/recast-kit/security/advisories/new (Security tab → "Report a vulnerability") with reproduction steps.
 
 ## Security Design Invariants
 

@@ -8,7 +8,7 @@ sdk_version: 5.9.1
 app_file: app.py
 pinned: false
 license: mit
-short_description: Drop any AI video to see its AI Tells & Real-Phone Band score in 5 seconds (CPU)
+short_description: Check an AI video for AI tells and phone-like noise (CPU)
 ---
 
 # RecastKit — AI Video Tells Checker
@@ -16,7 +16,7 @@ short_description: Drop any AI video to see its AI Tells & Real-Phone Band score
 Drop any AI-generated video (**Kling, Veo, Sora, Wan, Runway, SCAIL-2**) to inspect:
 - **Native 8×8 Noise Floor** vs. the genuine smartphone capture band (`0.00–0.76`)
 - **Skin Texture**, **Hair Boil**, **Gradient Banding**, and **High-Frequency Energy**
-- **A/B Filter Check**: verify whether a realism filter, denoiser, or interpolator actually helped — or silently destroyed 30% of facial detail.
+- **A/B Filter Check**: verify whether a realism filter, denoiser, or interpolator actually helped — or silently destroyed 29% of facial detail.
 
 Powered by **[RecastKit on GitHub](https://github.com/mykhailoyermolenko/recast-kit)** (MIT License).
 

@@ -89,19 +89,19 @@
     <nav class="nav">
       <a href="#stages">Pipeline Stages</a>
       <a href="#window-calc">Adaptive Window Calculator</a>
-      <a href="#benchmarks">12-Preset Findings</a>
+      <a href="#benchmarks">Selected Measurements</a>
       <a href="#modules">Code Map</a>
-      <a class="btn" href="https://github.com/mykhailoyermolenko/recast-kit/tree/main/hf_space" target="_blank" rel="noopener">Gradio / HF Space</a>
+      <a class="btn" href="https://github.com/mykhailoyermolenko/recast-kit/tree/main/hf_space" target="_blank" rel="noopener">HF Space source</a>
       <a class="btn primary" href="https://github.com/mykhailoyermolenko/recast-kit" target="_blank" rel="noopener">Star on GitHub</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <div class="kicker">Open-Weight Video Character Replacement · SCAIL-2 / Wan + Zero-GPU Realism Ruler</div>
+  <div class="kicker">Open-Weight Video Character Replacement · SCAIL-2 / Wan + CPU-Only Realism Ruler</div>
   <h1>How RecastKit works, end to end</h1>
   <p class="lead">
-    RecastKit replaces brittle 80-node ComfyUI graphs with a deterministic, crash-proof Python engine on Colab/A100 GPUs — paired with a zero-GPU CPU ruler that measures whether an AI clip actually matches genuine smartphone footage. Click any stage below to inspect exact modules, invariants, and failure fixes.
+    RecastKit runs SCAIL-2 character replacement as a resumable command-line batch on Colab or your own A100, paired with a CPU-only ruler that measures whether an AI clip actually matches genuine smartphone footage. Click any stage below to inspect exact modules, invariants, and failure fixes.
   </p>
   <div class="pill-row">
     <span class="pill"><b>150+</b> CPU FFmpeg tests</span>
@@ -136,8 +136,8 @@
   </section>
 
   <section class="section" id="benchmarks">
-    <h2>3. Measured Realism Findings (12 Presets × 3 Finishing Repos)</h2>
-    <p class="sub">Measured on one CPU ruler (<code>recast eval</code> + native 8×8 texture probe) against genuine iPhone &amp; Android H.264 exports (noise floor band <code>0.00–0.76</code>).</p>
+    <h2>3. Selected Measurements</h2>
+    <p class="sub">One AI clip (<code>576×1024</code>, 16 fps, 5.56 s) measured on one CPU ruler (<code>recast eval</code> + native 8×8 texture probe) against genuine iPhone and Android exports (noise floor band <code>0.00–0.76</code>).</p>
     <table>
       <thead>
         <tr>
@@ -150,14 +150,14 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td><strong>Bare 4 Mbps H.264 encode (all filters OFF)</strong></td><td class="good">0.987</td><td class="good">0.79</td><td class="good">1.00×</td><td class="good">0.65</td><td class="good">#1 Winner — dead-center in real-phone band</td></tr>
-        <tr><td>Camera Forensic Realism <code>subtle</code> (Natural 0.70)</td><td>0.978</td><td>2.53</td><td>1.38×</td><td>0.88</td><td>Best warm ISP color grade (slight floor overshoot)</td></tr>
-        <tr><td>CamSim v2 <code>subtle</code> (0.45 / ISO 100)</td><td>0.975</td><td>1.75</td><td>0.89×</td><td class="bad">1.08</td><td class="bad">Overshoots real-phone noise ceiling (0.76)</td></tr>
-        <tr><td>CamSim v2 <code>primary</code> (0.70 / ISO 200)</td><td>0.911</td><td>2.69</td><td>1.42×</td><td class="bad">1.30</td><td class="bad">Visible grain tell (+71% above phone ceiling)</td></tr>
-        <tr><td>Phone Native <code>hqdn3d 4</code> (1.5 Mbps denoise)</td><td>0.900</td><td>2.17</td><td class="bad">0.71×</td><td>0.41</td><td class="bad">Wipes 29% of face detail; melts hair at 1:1</td></tr>
-        <tr><td>FFmpeg <code>minterpolate</code> 16 → 30 fps</td><td>0.933</td><td>1.79</td><td class="bad">0.66×</td><td>—</td><td class="bad">Destroys 34% of face edges; warps hands/hair</td></tr>
+        <tr><td><strong>Bare 4 Mbps H.264 encode (all filters OFF)</strong></td><td class="good">0.987</td><td class="good">0.79</td><td class="good">1.00×</td><td class="good">0.65</td><td class="good">Only one in the phone range with face detail intact</td></tr>
+        <tr><td>Camera Forensic Realism <code>subtle</code></td><td>0.978</td><td>2.53</td><td>1.38×</td><td>0.88</td><td>Best warm ISP color grade (slight floor overshoot)</td></tr>
+        <tr><td>CamSim v2 <code>subtle</code></td><td>0.975</td><td>1.75</td><td>0.89×</td><td class="bad">1.08</td><td class="bad">Overshoots real-phone noise ceiling (0.76)</td></tr>
+        <tr><td>CamSim v2 <code>primary</code></td><td>0.911</td><td>2.69</td><td>1.42×</td><td class="bad">1.30</td><td class="bad">Visible grain tell (+71% above phone ceiling)</td></tr>
+        <tr><td>Phone Native <code>hqdn3d 4</code> denoise</td><td>0.900</td><td>2.17</td><td class="bad">0.71×</td><td>0.41</td><td class="bad">Wipes 29% of face detail</td></tr>
       </tbody>
     </table>
+    <p class="sub" style="margin-top:16px;">In our test, interpolating 16 → 30 fps with <code>minterpolate</code> warped fingers and hair in fast motion, so a dedicated interpolator (RIFE, FILM) is a better bet if you need 30 fps.</p>
   </section>
 
   <section class="section" id="modules">
@@ -165,14 +165,14 @@
     <table>
       <thead><tr><th>Path</th><th>Role</th></tr></thead>
       <tbody>
-        <tr><td><code>src/recast_kit/realism/tells.py</code> &amp; <code>probe.py</code></td><td>Zero-GPU AI video tells analyzer + native 8×8 real-phone texture band probe</td></tr>
+        <tr><td><code>src/recast_kit/realism/tells.py</code> &amp; <code>probe.py</code></td><td>CPU-only AI video tells analyzer + native 8×8 real-phone texture band probe</td></tr>
         <tr><td><code>src/recast_kit/realism/evaluate.py</code></td><td>Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair detail, shimmer, blockiness</td></tr>
         <tr><td><code>src/recast_kit/jobs.py</code> &amp; <code>media.py</code></td><td>Character profile JSON loader, deterministic job fingerprinting, bounded FFmpeg normalize/mux/audio sync</td></tr>
         <tr><td><code>src/recast_kit/runtime.py</code></td><td>Pinned SCAIL-2 setup, safe FSDP2→BF16 converter (987→1,307 tensors), zero-copy <code>meta</code> BF16 loader</td></tr>
         <tr><td><code>src/recast_kit/pipeline_v2.py</code> &amp; <code>engine_v2.py</code></td><td>Adaptive window planner, seekable sampler hooks, resident <code>ConditioningCache</code>, 488+285 delta fusion</td></tr>
-        <tr><td><code>src/recast_kit/queue_v2.py</code></td><td>Crash-proof window journal, <code>flock</code> concurrency guard, CU budget limiter, resume engine</td></tr>
+        <tr><td><code>src/recast_kit/queue_v2.py</code></td><td>Resumable window journal, <code>flock</code> concurrency guard, CU budget limiter, resume engine</td></tr>
         <tr><td><code>src/recast_kit/finish_v2.py</code> &amp; <code>qa_v2.py</code></td><td>Linear-light compositing, exposed-actor guard, GIMM-VFI / MatAnyone 2 / RelayVSR hooks, SHA-256 release gate</td></tr>
-        <tr><td><code>hf_space/app.py</code></td><td>Free CPU Gradio web demo ("Drop any AI video → 5-second AI Tells &amp; A/B check")</td></tr>
+        <tr><td><code>hf_space/app.py</code></td><td>CPU Gradio Space demo source (drop an AI video → AI Tells + A/B check)</td></tr>
       </tbody>
     </table>
   </section>
@@ -204,11 +204,11 @@ const STAGES = [
     badge: "A100 80 GB", badgeClass: "amber",
     files: "runtime.py · engine_v2.py",
     why: "Constructs the 14B SCAIL-2 DiT on meta in BF16 (assign=True), rebuilds RoPE frequencies, places T5 on CPU, and caches VAE/CLIP/T5 embeddings across windows.",
-    fixes: ["Fuses all 488 LoRA pairs + 285 unpaired .diff tensors (naive loaders drop them)", "Explicitly skips channel-mismatched patch_embedding.diff on T2V adapters", "Fits 309-frame 768×1344 runs on one 80 GB A100 without OOM"]
+    fixes: ["Fuses all 488 LoRA pairs + 285 unpaired .diff tensors (naive loaders drop them)", "Explicitly skips channel-mismatched patch_embedding.diff on T2V adapters", "Fits full-length runs on one 80 GB A100 without OOM"]
   },
   {
     n: "STAGE 04", t: "Window Journal", d: "Seekable adaptive windows + lossless RGB + chained SHA-256",
-    badge: "Crash-Safe", badgeClass: "green",
+    badge: "Resumable", badgeClass: "green",
     files: "pipeline_v2.py · queue_v2.py",
     why: "Commits lossless RGB frames and the exact decoded overlap tail after every single window, chained by SHA-256 to its predecessor.",
     fixes: ["Colab disconnects mid-clip? Reconnect and resume from the next window", "Adaptive {81, 85, 89} lengths eliminate 75-frame cloned tail ghosting", "flock worker lock + CU budget guard prevent runaway billing"]
@@ -222,7 +222,7 @@ const STAGES = [
   },
   {
     n: "STAGE 06", t: "Realism Ruler & Release", d: "CPU AI-tells check + SHA-256 human acceptance gate",
-    badge: "Zero-GPU QA", badgeClass: "green",
+    badge: "CPU-only QA", badgeClass: "green",
     files: "realism/tells.py · realism/evaluate.py · qa_v2.py",
     why: "Separates technical completion from human visual acceptance and measures sharpness, skin texture, hair boil, banding, and real-phone noise band.",
     fixes: ["Technical 'complete' never auto-publishes without SHA-256 review JSON", "Refuses to overwrite existing masters with mismatched content hashes", "Instant 1:1 face/hair comparison sheets via recast compare"]

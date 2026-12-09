@@ -6,6 +6,8 @@ We evaluated three popular classical phone-realism finishing repositories unmodi
 2. **CamSim v2** (`FLi79Za/comfyui_camsim2`, MIT) — Exposure solver, ISO-linked sensor noise, CA, vignette, EXIF.
 3. **Camera Forensic Realism** (`MONKEYFOREVER2/ComfyUI-CameraForensicRealism`, MIT) — Linear-light WB, Reinhard tone mapping, Durand log-luminance local HDR, Oklab skin-protected vibrance, detail, and grain.
 
+The sample is one AI clip (`576×1024`, `16 fps`, `5.56 s`), measured against two real phone clips, one iPhone and one Android.
+
 Raw sanitized machine-readable scorecards are checked into:
 - [`benchmarks/realism/presets-scorecard.json`](../benchmarks/realism/presets-scorecard.json)
 - [`benchmarks/realism/full-scorecard.json`](../benchmarks/realism/full-scorecard.json)
@@ -44,9 +46,8 @@ Raw sanitized machine-readable scorecards are checked into:
 
 ### Additional Controlled Arms (`full-scorecard.json`)
 
-- **`pn-primary` (`hqdn3d 4`, 1.5 Mbps)**: `dead-flat 4.69%`, `floor 0.41`, but **`face sharpness 0.71×` (−29% detail destroyed)**.
-- **`minterpolate` 16 → 30 → 16 fps round-trip**: `SSIM 0.933`, **`face sharpness 0.66×` (−34% edge energy destroyed)**.
-- **`camsim-strong` (ISO 800)**: `SSIM 0.528`, `noise floor 5.02` — catastrophic over-grain failure.
+- **`pn-primary` (`hqdn3d 4`)**: `dead-flat 4.69%`, `floor 0.41`, but **`face sharpness 0.71×` (−29% detail destroyed)**.
+- **`camsim-strong`**: `SSIM 0.528`, `noise floor 5.02` — catastrophic over-grain failure.
 - **`cfr-subtle` → `phone-native` (4 Mbps, no denoise)**: `ΔE 2.76`, `face sharpness 1.34×`, `floor 0.87` — best warm iPhone HDR grade when paired with a clean phone encode.
 
 ---

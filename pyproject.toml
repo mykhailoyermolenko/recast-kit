@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "recast-kit"
 version = "0.1.0"
-description = "Crash-safe SCAIL-2 / Wan video character-replacement engine and zero-GPU AI video realism ruler"
+description = "Resumable SCAIL-2 / Wan video character-replacement engine and a CPU-only AI video realism checker"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"

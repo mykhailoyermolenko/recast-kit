@@ -3,4 +3,4 @@ numpy>=1.26
 scipy>=1.11
 Pillow>=10.0
 matplotlib>=3.8
-git+https://github.com/mykhailoyermolenko/recast-kit.git#egg=recast-kit[eval]
+recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git
