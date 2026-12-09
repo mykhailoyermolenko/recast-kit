@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecastKit — Interactive Pipeline Architecture Walkthrough</title>
+<style>
+  :root {
+    --bg:#050507; --surface:#0c0c10; --raised:#14141b; --raised2:#1c1c26; --border:#272736;
+    --fg:#f5f5f7; --muted:#a1a1aa; --dim:#71717a;
+    --accent:#a855f7; --accent2:#c084fc; --accent-soft:rgba(168,85,247,.14);
+    --green:#4ade80; --amber:#fbbf24; --red:#f87171; --blue:#60a5fa; --cyan:#22d3ee;
+    --mono:'SF Mono','JetBrains Mono','Fira Code',ui-monospace,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); line-height:1.65; }
+  a { color:var(--accent2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code { font-family:var(--mono); font-size:.84em; background:var(--accent-soft); color:var(--accent2); padding:2px 6px; border-radius:4px; }
+  pre { background:#08080c; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-family:var(--mono); font-size:.8rem; line-height:1.55; color:#e4e4e7; }
+  pre code { background:none; color:inherit; padding:0; }
+
+  .topbar { position:sticky; top:0; z-index:40; backdrop-filter:blur(12px); background:rgba(5,5,7,.85); border-bottom:1px solid var(--border); }
+  .topbar-inner { max-width:1120px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .brand { font-weight:700; letter-spacing:-.02em; font-size:1.05rem; display:flex; align-items:center; gap:10px; }
+  .dot { width:10px; height:10px; border-radius:99px; background:linear-gradient(135deg, var(--accent), var(--green)); box-shadow:0 0 12px var(--accent); }
+  .nav { display:flex; gap:18px; font-size:.88rem; color:var(--muted); align-items:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; font-weight:600; font-size:.85rem; border:1px solid var(--border); background:var(--raised); color:var(--fg); cursor:pointer; }
+  .btn.primary { background:linear-gradient(135deg, #9333ea, #6d28d9); border-color:#a855f7; color:#fff; }
+  .btn:hover { text-decoration:none; filter:brightness(1.1); }
+
+  main { max-width:1120px; margin:0 auto; padding:42px 24px 90px; }
+  .kicker { color:var(--accent2); font-family:var(--mono); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; }
+  h1 { font-size:clamp(2rem, 4vw, 3rem); line-height:1.12; letter-spacing:-.03em; margin:0 0 16px; }
+  .lead { font-size:1.08rem; color:var(--muted); max-width:780px; margin:0 0 28px; }
+
+  .pill-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:38px; }
+  .pill { font-family:var(--mono); font-size:.78rem; padding:5px 11px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); }
+  .pill b { color:var(--green); }
+
+  .section { margin-top:54px; }
+  .section h2 { font-size:1.55rem; letter-spacing:-.02em; margin:0 0 10px; display:flex; align-items:center; gap:10px; }
+  .section p.sub { color:var(--muted); margin:0 0 22px; max-width:760px; }
+
+  .pipeline { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; }
+  .stage { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; cursor:pointer; transition:all .16s ease; }
+  .stage:hover, .stage.active { border-color:var(--accent); background:var(--raised); transform:translateY(-2px); box-shadow:0 8px 26px rgba(168,85,247,.14); }
+  .stage .n { font-family:var(--mono); font-size:.72rem; color:var(--accent2); margin-bottom:6px; }
+  .stage .t { font-weight:700; font-size:.98rem; margin-bottom:6px; }
+  .stage .d { font-size:.82rem; color:var(--muted); line-height:1.45; }
+
+  .inspector { margin-top:16px; background:var(--surface); border:1px solid var(--accent); border-radius:14px; padding:22px 24px; }
+  .inspector-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .inspector-title { font-size:1.2rem; font-weight:700; }
+  .badge { font-family:var(--mono); font-size:.74rem; padding:3px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent2); }
+  .badge.green { background:rgba(74,222,128,.12); color:var(--green); }
+  .badge.amber { background:rgba(251,191,36,.12); color:var(--amber); }
+  .inspector-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-top:14px; }
+  .card { background:var(--raised); border:1px solid var(--border); border-radius:10px; padding:15px 16px; }
+  .card h4 { margin:0 0 8px; font-size:.92rem; color:var(--fg); }
+  .card p, .card li { margin:0; font-size:.85rem; color:var(--muted); }
+  .card ul { margin:0; padding-left:18px; }
+
+  .calc { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 24px; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:22px; align-items:center; }
+  .calc label { display:block; font-family:var(--mono); font-size:.8rem; color:var(--muted); margin-bottom:8px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .stat-row { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .stat { background:var(--raised); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .stat .k { font-size:.74rem; color:var(--dim); font-family:var(--mono); }
+  .stat .v { font-size:1.25rem; font-weight:700; margin-top:2px; }
+  .win-good { color:var(--green); }
+  .win-warn { color:var(--amber); }
+
+  table { width:100%; border-collapse:collapse; font-size:.86rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); }
+  th { font-family:var(--mono); font-size:.76rem; color:var(--muted); background:var(--raised); }
+  tr:last-child td { border-bottom:none; }
+  .good { color:var(--green); font-weight:600; }
+  .bad { color:var(--red); font-weight:600; }
+  footer { margin-top:64px; padding-top:24px; border-top:1px solid var(--border); color:var(--dim); font-size:.82rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span> RecastKit · Interactive Architecture</div>
+    <nav class="nav">
+      <a href="#stages">Pipeline Stages</a>
+      <a href="#window-calc">Adaptive Window Calculator</a>
+      <a href="#benchmarks">12-Preset Findings</a>
+      <a href="#modules">Code Map</a>
+      <a class="btn" href="https://github.com/mykhailoyermolenko/recast-kit/tree/main/hf_space" target="_blank" rel="noopener">Gradio / HF Space</a>
+      <a class="btn primary" href="https://github.com/mykhailoyermolenko/recast-kit" target="_blank" rel="noopener">Star on GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="kicker">Open-Weight Video Character Replacement · SCAIL-2 / Wan + Zero-GPU Realism Ruler</div>
+  <h1>How RecastKit works, end to end</h1>
+  <p class="lead">
+    RecastKit replaces brittle 80-node ComfyUI graphs with a deterministic, crash-proof Python engine on Colab/A100 GPUs — paired with a zero-GPU CPU ruler that measures whether an AI clip actually matches genuine smartphone footage. Click any stage below to inspect exact modules, invariants, and failure fixes.
+  </p>
+  <div class="pill-row">
+    <span class="pill"><b>150+</b> CPU FFmpeg tests</span>
+    <span class="pill"><b>Zero-copy</b> meta BF16 load</span>
+    <span class="pill"><b>488 + 285</b> complete adapter deltas</span>
+    <span class="pill"><b>SHA-256</b> window journaling</span>
+    <span class="pill"><b>MIT</b> License</span>
+  </div>
+
+  <section class="section" id="stages">
+    <h2>1. Interactive Pipeline Explorer</h2>
+    <p class="sub">Click any of the 6 stages to inspect how data flows from raw clips to a hash-verified master.</p>
+    <div class="pipeline" id="stageList"></div>
+    <div class="inspector" id="stageInspector"></div>
+  </section>
+
+  <section class="section" id="window-calc">
+    <h2>2. Interactive Adaptive Window Calculator (Fixing Tail Double-Exposure)</h2>
+    <p class="sub">
+      Why did fixed 81-frame windows ghost the original actor on a 158-frame clip? Drag the frame count below to compare fixed <code>81/5</code> padding vs RecastKit's adaptive <code>{81, 85, 89}</code> planner.
+    </p>
+    <div class="calc">
+      <div>
+        <label for="frameSlider">Source clip length at 16 fps: <strong id="frameVal">158</strong> frames (<span id="secVal">9.88</span>s)</label>
+        <input id="frameSlider" type="range" min="49" max="320" value="158">
+        <p style="font-size:.83rem;color:var(--muted);margin-top:12px;">
+          When a final window contains mostly cloned static end-padding frames (e.g. 75 cloned frames in 158→233), temporal attention collapses toward the source actor on the last real frame. Selecting <code>85</code> or <code>89</code> collapses those extra windows and eliminates degenerate tails.
+        </p>
+      </div>
+      <div class="stat-row" id="calcOutput"></div>
+    </div>
+  </section>
+
+  <section class="section" id="benchmarks">
+    <h2>3. Measured Realism Findings (12 Presets × 3 Finishing Repos)</h2>
+    <p class="sub">Measured on one CPU ruler (<code>recast eval</code> + native 8×8 texture probe) against genuine iPhone &amp; Android H.264 exports (noise floor band <code>0.00–0.76</code>).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Candidate / Intervention</th>
+          <th>SSIM</th>
+          <th>Oklab ΔE</th>
+          <th>Face Sharpness</th>
+          <th>Noise Floor</th>
+          <th>Verdict vs Real Phone Band</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Bare 4 Mbps H.264 encode (all filters OFF)</strong></td><td class="good">0.987</td><td class="good">0.79</td><td class="good">1.00×</td><td class="good">0.65</td><td class="good">#1 Winner — dead-center in real-phone band</td></tr>
+        <tr><td>Camera Forensic Realism <code>subtle</code> (Natural 0.70)</td><td>0.978</td><td>2.53</td><td>1.38×</td><td>0.88</td><td>Best warm ISP color grade (slight floor overshoot)</td></tr>
+        <tr><td>CamSim v2 <code>subtle</code> (0.45 / ISO 100)</td><td>0.975</td><td>1.75</td><td>0.89×</td><td class="bad">1.08</td><td class="bad">Overshoots real-phone noise ceiling (0.76)</td></tr>
+        <tr><td>CamSim v2 <code>primary</code> (0.70 / ISO 200)</td><td>0.911</td><td>2.69</td><td>1.42×</td><td class="bad">1.30</td><td class="bad">Visible grain tell (+71% above phone ceiling)</td></tr>
+        <tr><td>Phone Native <code>hqdn3d 4</code> (1.5 Mbps denoise)</td><td>0.900</td><td>2.17</td><td class="bad">0.71×</td><td>0.41</td><td class="bad">Wipes 29% of face detail; melts hair at 1:1</td></tr>
+        <tr><td>FFmpeg <code>minterpolate</code> 16 → 30 fps</td><td>0.933</td><td>1.79</td><td class="bad">0.66×</td><td>—</td><td class="bad">Destroys 34% of face edges; warps hands/hair</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="modules">
+    <h2>4. Repository Code Map</h2>
+    <table>
+      <thead><tr><th>Path</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/recast_kit/realism/tells.py</code> &amp; <code>probe.py</code></td><td>Zero-GPU AI video tells analyzer + native 8×8 real-phone texture band probe</td></tr>
+        <tr><td><code>src/recast_kit/realism/evaluate.py</code></td><td>Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair detail, shimmer, blockiness</td></tr>
+        <tr><td><code>src/recast_kit/jobs.py</code> &amp; <code>media.py</code></td><td>Character profile JSON loader, deterministic job fingerprinting, bounded FFmpeg normalize/mux/audio sync</td></tr>
+        <tr><td><code>src/recast_kit/runtime.py</code></td><td>Pinned SCAIL-2 setup, safe FSDP2→BF16 converter (987→1,307 tensors), zero-copy <code>meta</code> BF16 loader</td></tr>
+        <tr><td><code>src/recast_kit/pipeline_v2.py</code> &amp; <code>engine_v2.py</code></td><td>Adaptive window planner, seekable sampler hooks, resident <code>ConditioningCache</code>, 488+285 delta fusion</td></tr>
+        <tr><td><code>src/recast_kit/queue_v2.py</code></td><td>Crash-proof window journal, <code>flock</code> concurrency guard, CU budget limiter, resume engine</td></tr>
+        <tr><td><code>src/recast_kit/finish_v2.py</code> &amp; <code>qa_v2.py</code></td><td>Linear-light compositing, exposed-actor guard, GIMM-VFI / MatAnyone 2 / RelayVSR hooks, SHA-256 release gate</td></tr>
+        <tr><td><code>hf_space/app.py</code></td><td>Free CPU Gradio web demo ("Drop any AI video → 5-second AI Tells &amp; A/B check")</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <span>RecastKit · MIT License · Responsible synthetic-media tooling</span>
+    <span><a href="https://github.com/mykhailoyermolenko/recast-kit">github.com/mykhailoyermolenko/recast-kit</a></span>
+  </footer>
+</main>
+
+<script>
+const STAGES = [
+  {
+    n: "STAGE 01", t: "Inventory & Character", d: "Probe clips, dedupe aliases, bind character.json profile",
+    badge: "CPU · Local", badgeClass: "green",
+    files: "jobs.py · media.py · cli.py",
+    why: "Freezes exact source SHA-256 hashes, codec/fps/rotation/audio offsets, and deduplicates identical files into aliases so a clip is never rendered twice.",
+    fixes: ["Zero hardcoded characters: any user supplies examples/demo-character.json", "Path-traversal guard prevents archive or source escaping root", "Prompt or reference edits automatically invalidate stale resume fingerprints"]
+  },
+  {
+    n: "STAGE 02", t: "Prepare & Masking", d: "Normalize canvas, SAM 3 / seed tracking, optional face-blur",
+    badge: "GPU / Seeded", badgeClass: "",
+    files: "masks.py · track_v2.py · batch.py",
+    why: "Builds aligned render-canvas inputs, pose-matched RGBA reference cutouts, and verified subject masks with scoped decord bridge isolation.",
+    fixes: ["Scoped native decord bridge stops WAN→SAM .asnumpy() crashes", "Explicit subject_seed or full binary subject_mask for multi-person scenes", "Optional YuNet face_blur_model isolates source-face leakage"]
+  },
+  {
+    n: "STAGE 03", t: "Resident 14B Engine", d: "Zero-copy meta BF16 load + 488+285 adapter deltas + cache",
+    badge: "A100 80 GB", badgeClass: "amber",
+    files: "runtime.py · engine_v2.py",
+    why: "Constructs the 14B SCAIL-2 DiT on meta in BF16 (assign=True), rebuilds RoPE frequencies, places T5 on CPU, and caches VAE/CLIP/T5 embeddings across windows.",
+    fixes: ["Fuses all 488 LoRA pairs + 285 unpaired .diff tensors (naive loaders drop them)", "Explicitly skips channel-mismatched patch_embedding.diff on T2V adapters", "Fits 309-frame 768×1344 runs on one 80 GB A100 without OOM"]
+  },
+  {
+    n: "STAGE 04", t: "Window Journal", d: "Seekable adaptive windows + lossless RGB + chained SHA-256",
+    badge: "Crash-Safe", badgeClass: "green",
+    files: "pipeline_v2.py · queue_v2.py",
+    why: "Commits lossless RGB frames and the exact decoded overlap tail after every single window, chained by SHA-256 to its predecessor.",
+    fixes: ["Colab disconnects mid-clip? Reconnect and resume from the next window", "Adaptive {81, 85, 89} lengths eliminate 75-frame cloned tail ghosting", "flock worker lock + CU budget guard prevent runaway billing"]
+  },
+  {
+    n: "STAGE 05", t: "Linear-Light Finish", d: "Raw / GIMM-VFI / MatAnyone 2 + exact AAC audio restore",
+    badge: "Post-VRAM", badgeClass: "",
+    files: "finish_v2.py · scripts/modernization_models.py",
+    why: "Releases diffusion VRAM before running optional neural interpolators or mattes, then muxes back to exact source dimensions and audio timing.",
+    fixes: ["Linear-light sRGB→linear→sRGB blending with occlusion, contact & shadow mattes", "Exposed-actor safety rule refuses frames leaking original subject without a clean plate", "Exact source PTS & AAC audio duration verification"]
+  },
+  {
+    n: "STAGE 06", t: "Realism Ruler & Release", d: "CPU AI-tells check + SHA-256 human acceptance gate",
+    badge: "Zero-GPU QA", badgeClass: "green",
+    files: "realism/tells.py · realism/evaluate.py · qa_v2.py",
+    why: "Separates technical completion from human visual acceptance and measures sharpness, skin texture, hair boil, banding, and real-phone noise band.",
+    fixes: ["Technical 'complete' never auto-publishes without SHA-256 review JSON", "Refuses to overwrite existing masters with mismatched content hashes", "Instant 1:1 face/hair comparison sheets via recast compare"]
+  }
+];
+
+const listEl = document.getElementById('stageList');
+const inspEl = document.getElementById('stageInspector');
+
+function renderStage(idx) {
+  listEl.innerHTML = STAGES.map((s, i) => `
+    <div class="stage ${i === idx ? 'active' : ''}" onclick="renderStage(${i})">
+      <div class="n">${s.n}</div>
+      <div class="t">${s.t}</div>
+      <div class="d">${s.d}</div>
+    </div>
+  `).join('');
+  const s = STAGES[idx];
+  inspEl.innerHTML = `
+    <div class="inspector-head">
+      <div class="inspector-title">${s.n}: ${s.t}</div>
+      <span class="badge ${s.badgeClass}">${s.badge} · ${s.files}</span>
+    </div>
+    <p style="margin:0;color:var(--muted);">${s.why}</p>
+    <div class="inspector-grid">
+      <div class="card">
+        <h4>Key Engineering Fixes</h4>
+        <ul>${s.fixes.map(f => `<li>${f}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+}
+renderStage(0);
+
+function calcWindows(n, segLen, overlap) {
+  const step = segLen - overlap;
+  const count = n <= segLen ? 1 : 1 + Math.ceil((n - segLen) / step);
+  const padded = segLen + (count - 1) * step;
+  return { count, padded, padFrames: padded - n };
+}
+function bestAdaptive(n) {
+  let best = null;
+  for (const seg of [81, 85, 89]) {
+    const r = calcWindows(n, seg, 5);
+    if (!best || r.count < best.count || (r.count === best.count && r.padFrames < best.padFrames)) {
+      best = { seg, ...r };
+    }
+  }
+  return best;
+}
+const slider = document.getElementById('frameSlider');
+function updateCalc() {
+  const n = Number(slider.value);
+  document.getElementById('frameVal').textContent = n;
+  document.getElementById('secVal').textContent = (n / 16).toFixed(2);
+  const fixed = calcWindows(n, 81, 5);
+  const adapt = bestAdaptive(n);
+  document.getElementById('calcOutput').innerHTML = `
+    <div class="stat"><div class="k">FIXED 81/5 WINDOWS</div><div class="v ${fixed.padFrames > 40 ? 'win-warn' : ''}">${fixed.count} windows</div></div>
+    <div class="stat"><div class="k">FIXED CLONED TAIL</div><div class="v ${fixed.padFrames > 40 ? 'win-warn' : ''}">${fixed.padFrames} pad frames</div></div>
+    <div class="stat"><div class="k">ADAPTIVE CHOICE</div><div class="v win-good">len ${adapt.seg} (${adapt.count} win)</div></div>
+    <div class="stat"><div class="k">ADAPTIVE CLONED TAIL</div><div class="v win-good">${adapt.padFrames} pad frames</div></div>
+  `;
+}
+slider.addEventListener('input', updateCalc);
+updateCalc();
+</script>
+</body>
+</html>
