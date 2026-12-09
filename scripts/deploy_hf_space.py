@@ -4,9 +4,8 @@
 Usage:
     HF_TOKEN=hf_... python3 scripts/deploy_hf_space.py [--space-name recast-tells]
 
-Uses only Python stdlib + git (no extra packages required) and automatically
-updates README.md, docs/walkthrough/index.html, and docs/LAUNCH_KIT.md with
-the live Space URL if --update-links is passed.
+Uses only Python stdlib + git (no extra packages required) and updates the
+hf_space/ links in README.md and docs/walkthrough/index.html to the live Space URL.
 """
 from __future__ import annotations
 
@@ -47,7 +46,7 @@ def _api_json(url: str, token: str, payload: dict | None = None) -> dict:
 
 
 def update_live_space_links(root: Path, live_url: str) -> list[str]:
-    """Update README, walkthrough, and launch kit to point at the live HF Space URL."""
+    """Point the README and walkthrough hf_space/ links at the live HF Space URL."""
     targets = [
         (root / 'README.md', [
             ('href="hf_space/"', f'href="{live_url}"'),
@@ -55,9 +54,6 @@ def update_live_space_links(root: Path, live_url: str) -> list[str]:
         ]),
         (root / 'docs/walkthrough/index.html', [
             ('href="https://github.com/mykhailoyermolenko/recast-kit/tree/main/hf_space"', f'href="{live_url}"'),
-        ]),
-        (root / 'docs/LAUNCH_KIT.md', [
-            ('<HF_SPACE_URL>', live_url),
         ]),
     ]
     changed: list[str] = []

@@ -82,6 +82,7 @@ def test_published_benchmark_jsons_and_assets_are_present():
     ):
         data = json.loads((ROOT / rel).read_text(encoding='utf-8'))
         assert data
-    for asset in ('hero-banner.png', 'realism-myth-chart.png', 'tells-terminal.gif', 'demo-ablation-strip.gif'):
-        p = ROOT / 'assets' / asset
-        assert p.is_file() and p.stat().st_size > 10_000
+    for figure in ('noise-floor', 'checks', 'resume'):
+        for theme in ('light', 'dark'):
+            p = ROOT / 'assets' / 'readme' / f'{figure}-{theme}.svg'
+            assert p.is_file() and p.read_text(encoding='utf-8').lstrip().startswith('<svg')

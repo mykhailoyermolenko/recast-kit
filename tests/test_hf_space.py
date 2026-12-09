@@ -49,11 +49,9 @@ def test_deploy_script_rewrites_live_space_urls_cleanly(tmp_path):
     (tmp_path / 'README.md').write_text('<a href="hf_space/">Demo</a> [Space](hf_space/)', encoding='utf-8')
     (tmp_path / 'docs' / 'walkthrough' / 'index.html').write_text(
         '<a href="https://github.com/mykhailoyermolenko/recast-kit/tree/main/hf_space">Demo</a>', encoding='utf-8')
-    (tmp_path / 'docs' / 'LAUNCH_KIT.md').write_text('Live: <HF_SPACE_URL>', encoding='utf-8')
 
     url = 'https://huggingface.co/spaces/demo-user/recast-tells'
     changed = mod.update_live_space_links(tmp_path, url)
-    assert len(changed) == 3
+    assert len(changed) == 2
     assert url in (tmp_path / 'README.md').read_text(encoding='utf-8')
     assert url in (tmp_path / 'docs' / 'walkthrough' / 'index.html').read_text(encoding='utf-8')
-    assert url in (tmp_path / 'docs' / 'LAUNCH_KIT.md').read_text(encoding='utf-8')
