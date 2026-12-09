@@ -52,7 +52,7 @@ sample_overgrained_ai.mp4      30  75.2%  0.0300   0.98  0.049   7.57   3056  OV
 sample_clean_phone.mp4         30   8.8%  0.0177   0.33  0.460   0.00     57  IN REAL-PHONE BAND
 ```
 
-A browser version of the checker for Hugging Face Spaces is in [`hf_space/`](hf_space/). It reads the first 8 seconds of each clip.
+To try it without installing anything, open the [checker notebook in Colab](https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb) and upload a clip. It runs on Colab's free CPU runtime. A Hugging Face Spaces app for the checker is in [`hf_space/`](hf_space/).
 
 ### Reading the output
 
