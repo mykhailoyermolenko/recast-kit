@@ -1,0 +1,53 @@
+[
+  {
+    "file": "iphone_reference_sample.mp4",
+    "width": 464,
+    "height": 848,
+    "duration_s": 12.667,
+    "frames": 5,
+    "crop": 464,
+    "dead_flat_pct": 59.12,
+    "dead_flat_pct_min": 31.778,
+    "dead_flat_pct_max": 85.285,
+    "noise_floor": 0.0,
+    "noise_floor_min": 0.0,
+    "noise_floor_max": 0.0,
+    "median_block_sd": 0.716,
+    "median_block_sd_min": 0.0,
+    "median_block_sd_max": 2.3
+  },
+  {
+    "file": "android_reference_sample.mp4",
+    "width": 464,
+    "height": 824,
+    "duration_s": 19.848,
+    "frames": 5,
+    "crop": 464,
+    "dead_flat_pct": 2.283,
+    "dead_flat_pct_min": 1.397,
+    "dead_flat_pct_max": 3.656,
+    "noise_floor": 0.755,
+    "noise_floor_min": 0.608,
+    "noise_floor_max": 0.934,
+    "median_block_sd": 4.325,
+    "median_block_sd_min": 3.304,
+    "median_block_sd_max": 5.617
+  },
+  {
+    "file": "ai_baseline_16fps.mp4",
+    "width": 576,
+    "height": 1024,
+    "duration_s": 5.562,
+    "frames": 5,
+    "crop": 576,
+    "dead_flat_pct": 2.18,
+    "dead_flat_pct_min": 1.35,
+    "dead_flat_pct_max": 3.048,
+    "noise_floor": 0.687,
+    "noise_floor_min": 0.5,
+    "noise_floor_max": 0.866,
+    "median_block_sd": 4.126,
+    "median_block_sd_min": 3.062,
+    "median_block_sd_max": 4.705
+  }
+]
