@@ -6,7 +6,7 @@
 
 **A CPU-only checker that tells you what gives an AI clip away, and a SCAIL-2 pipeline that resumes after Colab disconnects.**
 
-We built both while running SCAIL-2 character replacement on 14 handheld phone clips. The engine did the rendering. The checker is how we tested the popular fixes for the "AI look" (add grain, denoise, interpolate to 30 fps) against real phone video. Most of them backfired on our clip.
+We built both while running SCAIL-2 character replacement on 14 handheld phone clips. The engine did the rendering. The checker is how we tested the popular fixes for the "AI look" (add grain, denoise) against real phone video. Most of them backfired on our clip.
 
 | If you want to | Use | You need |
 | :-- | :-- | :-- |
@@ -28,11 +28,7 @@ We ran 12 finishing presets from three open-source tools on one AI clip, then me
 - 10 of the 12 presets pushed it above the Android clip, to between 0.77 and 1.27.
 - Of the 12, only a plain 4 Mbps H.264 encode with every filter off stayed in the phone range with the face detail intact (1.00×).
 
-We also measured two common fixes on the same clip:
-
-- Denoising with `hqdn3d` until the noise matched a phone cost 29% of the face detail.
-- Round-tripping 16 → 30 → 16 fps through FFmpeg's `minterpolate` cost 34%.
-  <!-- TODO before publishing: add the minterpolate round-trip row (face 0.66x, SSIM 0.933) to benchmarks/realism/full-scorecard.json, or drop this bullet. -->
+Denoising the same clip with `hqdn3d` until its noise matched a phone cost 29% of the face detail.
 
 Measure your clip before you add grain. It may already have enough.
 
@@ -47,7 +43,7 @@ pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast
 recast tells your_clip.mp4
 ```
 
-A 5-second 720p clip takes about 3 seconds on an 8-core laptop, and 1080p about three times as long. Pass several files to compare them in one table. Here's the output for the two small test clips in [`hf_space/samples/`](hf_space/samples/):
+On our 4-core laptop, with other apps running, a 5-second clip took 7 to 13 seconds at 720p and about 11 seconds at 1080p. Pass several files to compare them in one table. Here's the output for the two small test clips in [`hf_space/samples/`](hf_space/samples/):
 
 ```text
 clip                          fps    hf%    skin   hair   band  floor   kbps  verdict
@@ -56,9 +52,7 @@ sample_overgrained_ai.mp4      30  75.2%  0.0300   0.98  0.049   7.57   3056  OV
 sample_clean_phone.mp4         30   8.8%  0.0177   0.33  0.460   0.00     57  IN REAL-PHONE BAND
 ```
 
-The same checker also runs in your browser as a [free Hugging Face Space](hf_space/), no install needed. It reads the first 8 seconds of each clip.
-
-<!-- scripts/deploy_hf_space.py rewrites the hf_space/ link above to the live Space URL. Deploy before the repo goes public. -->
+A browser version of the checker for Hugging Face Spaces is in [`hf_space/`](hf_space/). It reads the first 8 seconds of each clip.
 
 ### Reading the output
 
@@ -126,9 +120,7 @@ If you run SCAIL-2 in ComfyUI or from the upstream repo, match the reference ima
 | Your inputs | Source clips, a character profile ([example](examples/demo-character.json)) and its reference images |
 | Output | Rendered at 512×896 (9:16) or 512×704 (3:4), then scaled back to the source size. Landscape clips get letterboxed. |
 | Audio | Stream-copied from the source when the container allows, otherwise re-encoded to AAC |
-| Time | Minutes per window with the 8-step `fast` profiles, about 10× that with the 40-step `hero` profiles. `recast modernize studio-budget` estimates compute units up front. |
-
-<!-- TODO before publishing: measure minutes per window at 512×896 on an A100 80 GB and put the number in the Time row. -->
+| Time | Not benchmarked for this package yet. The 40-step `hero` profiles run five times the sampling steps of the 8-step `fast` profiles, and `recast modernize studio-budget` estimates compute units before you start. |
 
 ### Run it
 
@@ -166,12 +158,11 @@ recast modernize release --manifest run.json --job <job_id> --candidate candidat
 
 ## Limits
 
-- Our phone range comes from two clips, one iPhone and one Android. Texture depends on the scene, so measure a real clip from a similar scene before you tune a production preset to our numbers.
+- Our phone range comes from two clips, one iPhone and one Android. Texture depends on the scene, so measure a real phone clip from a similar scene before you tune a production preset to our numbers: `recast tells phone.mp4 --json band.json`, then pass `--reference-band band.json` when you check your clips.
 - Skin and hair are measured inside fixed boxes placed for a vertical clip with the face near the top. For other framing, pass `--face`, `--hair` and `--wall` as fractions of the frame (`x0,x1,y0,y1`).
 - SSIM means little on retimed or shaky clips. Judge those on texture, shimmer and 1:1 crops.
 - `recast tells` measures five properties of a clip. It can't tell whether a clip was generated, so don't use it as an AI detector.
-- The engine is beta. The test suite checks its recovery and release logic on CPU, without the real models. Our GPU runs have all been on Colab A100 80 GB.
-  <!-- TODO before publishing: confirm this packaged version has finished a full GPU run, and say so here if it hasn't. -->
+- The engine is beta. The test suite checks its recovery and release logic on CPU, without the real models. Our GPU runs were on Colab A100 80 GB with the code this package was extracted from; this packaged version hasn't finished a full GPU run yet.
 
 ## Responsible use
 
