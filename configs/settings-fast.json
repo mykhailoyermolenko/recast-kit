@@ -1,0 +1,14 @@
+{
+  "fps": 16,
+  "steps": 8,
+  "guidance": 1.0,
+  "shift": 1.0,
+  "lora_alpha": 1.0,
+  "fast_lora": true,
+  "segment_len": 81,
+  "overlap": 5,
+  "seed": 12345,
+  "offload": true,
+  "t5_cpu": false,
+  "composite": true
+}
