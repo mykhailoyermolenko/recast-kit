@@ -1,0 +1,2006 @@
+(() => {
+  'use strict';
+
+  const DATA = window.RECAST_DATA;
+  if (!DATA) return;
+
+  const REPO = 'https://github.com/mykhailoyermolenko/recast-kit';
+  const LIMIT = DATA.band.noise_floor_max; // 0.76
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Single source of truth: read Obsidian Cinema Studio palette tokens from :root
+  const rootStyle = getComputedStyle(document.documentElement);
+  const tok = (name, fallback) => rootStyle.getPropertyValue(name).trim() || fallback;
+  const C = {
+    voidBg: tok('--bg-void', '#07080a'),
+    surface: tok('--bg-surface', '#0d0f13'),
+    surface2: tok('--bg-surface-2', '#13161d'),
+    well: tok('--bg-well', '#080a0d'),
+    textPrimary: tok('--text-primary', '#f4f6fa'),
+    textSecondary: tok('--text-secondary', '#a3aab8'),
+    textMuted: tok('--text-muted', '#8e96a6'),
+    pass: tok('--signal-pass', '#34d399'),
+    flag: tok('--signal-flag', '#ff6259'),
+    delta: tok('--signal-delta', '#60a5fa'),
+    warn: tok('--signal-warn', '#fbbf24'),
+    overlap: tok('--overlap-bar', '#343b49'),
+    lineSubtle: 'rgba(255, 255, 255, 0.08)',
+    lineMid: 'rgba(255, 255, 255, 0.16)',
+  };
+
+  const fmt = (n, d = 2) => Number(n).toFixed(d);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+
+  /* ============================================================
+     SHARED WAI-ARIA TABLIST KEYBOARD NAVIGATION
+     ============================================================ */
+  function bindTablistKeys(tablistEl) {
+    if (!tablistEl) return;
+    const getTabs = () => Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+    const syncRoving = () => {
+      getTabs().forEach((t) => {
+        t.setAttribute('tabindex', t.getAttribute('aria-selected') === 'true' ? '0' : '-1');
+      });
+    };
+    syncRoving();
+    tablistEl.addEventListener('click', () => requestAnimationFrame(syncRoving));
+    tablistEl.addEventListener('keydown', (e) => {
+      const tabs = getTabs();
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next !== -1) {
+        e.preventDefault();
+        tabs[next].click();
+        tabs[next].focus();
+        syncRoving();
+      }
+    });
+  }
+
+  /* ============================================================
+     1. COPY TO CLIPBOARD HELPER
+     ============================================================ */
+  function copyText(text, btn, labelEl) {
+    const show = (msg, ok) => {
+      const target = labelEl || btn;
+      const prev = target.dataset.origLabel || target.textContent;
+      target.dataset.origLabel = prev;
+      if (ok) btn.classList.add('is-copied');
+      target.textContent = msg;
+      setTimeout(() => {
+        btn.classList.remove('is-copied');
+        target.textContent = prev;
+      }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => show('Copied', true))
+        .catch(() => fallbackCopy(text, show));
+    } else {
+      fallbackCopy(text, show);
+    }
+  }
+
+  function fallbackCopy(text, show) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    document.body.removeChild(ta);
+    show(ok ? 'Copied' : 'Select & copy', ok);
+  }
+
+  /* ============================================================
+     2. HERO INSTALL SWITCHER (FULL RUNNABLE COMMANDS)
+     ============================================================ */
+  const INSTALL_SNIPPETS = {
+    cpu: {
+      hint: 'Runs locally on CPU; no PyTorch or CUDA installed',
+      raw: 'pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast tells your_clip.mp4',
+      html: '<span class="install-prompt">$ </span>pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast tells your_clip.mp4',
+    },
+    gpu: {
+      hint: 'Beta (155 CPU tests) · A100 80 GB, 60 GiB RAM, ~118 GiB disk',
+      raw: 'pip install "recast-kit @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast setup --cache /content/drive/MyDrive/recast-kit/models\nrecast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
+      html: '<span class="install-prompt">$ </span>pip install "recast-kit @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast setup --cache /content/drive/MyDrive/recast-kit/models\n<span class="install-prompt">$ </span>recast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
+    },
+  };
+
+  let currentInstallMode = 'cpu';
+  const installTabsEl = document.querySelector('.install-tabs');
+  const installTabs = document.querySelectorAll('.install-tab');
+  const installCode = document.getElementById('installCode');
+  const installHint = document.getElementById('installHint');
+  const heroCopyBtn = document.getElementById('heroCopyBtn');
+  const heroCopyLabel = document.getElementById('heroCopyLabel');
+  const installPanel = document.getElementById('install-panel');
+  const heroPrimaryAction = document.getElementById('heroPrimaryAction');
+  const heroPrimaryLabel = document.getElementById('heroPrimaryLabel');
+  const heroPrimaryIcon = document.getElementById('heroPrimaryIcon');
+  const heroSecondaryAction = document.getElementById('heroSecondaryAction');
+  const heroSecondaryLabel = document.getElementById('heroSecondaryLabel');
+
+  function renderInstallMode(mode) {
+    currentInstallMode = mode;
+    installTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
+    installPanel.setAttribute('aria-labelledby', mode === 'cpu' ? 'tab-cpu' : 'tab-gpu');
+    installHint.textContent = INSTALL_SNIPPETS[mode].hint;
+    installCode.innerHTML = INSTALL_SNIPPETS[mode].html;
+
+    if (mode === 'gpu') {
+      heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb';
+      heroPrimaryAction.target = '_blank';
+      heroPrimaryAction.rel = 'noopener';
+      heroPrimaryLabel.textContent = 'Open A100 Colab';
+      heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
+      heroSecondaryAction.href = '#engine';
+      heroSecondaryLabel.textContent = 'Engine recovery labs';
+    } else {
+      heroPrimaryAction.href = '#checker';
+      heroPrimaryAction.removeAttribute('target');
+      heroPrimaryAction.removeAttribute('rel');
+      heroPrimaryLabel.textContent = 'Inspect the 5 tells';
+      heroPrimaryIcon.innerHTML = '<path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>';
+      heroSecondaryAction.href = '#engine';
+      heroSecondaryLabel.textContent = 'SCAIL-2 recovery';
+    }
+  }
+
+  installTabs.forEach((tab) => {
+    tab.addEventListener('click', () => renderInstallMode(tab.dataset.mode));
+  });
+  bindTablistKeys(installTabsEl);
+  renderInstallMode('cpu');
+
+  heroCopyBtn.addEventListener('click', () => {
+    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel);
+  });
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+  });
+
+  /* ============================================================
+     3. HERO 12-PRESET CALIBRATION CHART (LUMINOUS SVG + MOBILE LIST)
+     ============================================================ */
+  const heroPlotBay = document.getElementById('heroPlotBay');
+  const heroChartHost = document.getElementById('heroChartHost');
+  const heroMobileChart = document.getElementById('heroMobileChart');
+  const heroPresetStrip = document.getElementById('heroPresetStrip');
+  const roLabel = document.getElementById('roLabel');
+  const roFloor = document.getElementById('roFloor');
+  const roFace = document.getElementById('roFace');
+  const roSsim = document.getElementById('roSsim');
+  const roStatus = document.getElementById('roStatus');
+
+  const PHONE_MAP = Object.fromEntries(DATA.phoneBand.map((r) => [
+    r.file.includes('iphone') ? 'iphone' : r.file.includes('android') ? 'android' : 'ai_baseline',
+    r,
+  ]));
+
+  const HERO_PRESET_NAMES = {
+    'iphone': 'iPhone ref',
+    'android': 'Android ref',
+    'ai_baseline': 'AI untouched',
+    'pn-a-encode': 'PN 4 Mbps',
+    'pn-b-micro': 'PN micro',
+    'pn-c-handheld': 'PN handheld',
+    'pn-d-phonefile': 'PN denoise',
+    'cfr-a-neutral-light': 'CFR neutral',
+    'cfr-b-standard': 'CFR standard',
+    'cfr-c-natural-full': 'CFR natural',
+    'cfr-d-amber': 'CFR amber',
+    'camsim-a-grain': 'CamSim grain',
+    'camsim-b-subtle': 'CamSim subtle',
+    'camsim-c-balanced': 'CamSim bal.',
+    'camsim-d-generic': 'CamSim gen.',
+  };
+
+  function swarmOffsets(xs, gap = 24) {
+    const order = xs.map((_, i) => i).sort((a, b) => xs[a] - xs[b]);
+    const offsets = new Array(xs.length).fill(0);
+    let group = [];
+    for (let idx = 0; idx <= order.length; idx++) {
+      const i = idx < order.length ? order[idx] : null;
+      if (i !== null && group.length && xs[i] - xs[group[group.length - 1]] < gap) {
+        group.push(i);
+        continue;
+      }
+      group.forEach((j, rank) => {
+        offsets[j] = (rank - (group.length - 1) / 2) * 14;
+      });
+      group = i !== null ? [i] : [];
+    }
+    return offsets;
+  }
+
+  const plotPoints = {};
+  const plotOrder = [];
+  let activeHeroId = 'ai_baseline';
+
+  function buildHeroChart() {
+    const W = 560;
+    const H = 318;
+    const x0 = 148;
+    const x1 = 544;
+    const vmax = 1.4;
+    const top = 46;
+    const bottom = 266;
+    const sx = (v) => x0 + ((x1 - x0) * v) / vmax;
+
+    const lanes = [
+      { id: 'pn', name: 'Phone Native', y: 146, rows: DATA.presets.filter((r) => r.label.startsWith('pn-')) },
+      { id: 'cfr', name: 'Camera Forensic', y: 194, rows: DATA.presets.filter((r) => r.label.startsWith('cfr-')) },
+      { id: 'camsim', name: 'CamSim v2', y: 240, rows: DATA.presets.filter((r) => r.label.startsWith('camsim-')) },
+    ];
+
+    const flaggedFloors = DATA.presets.filter((r) => r.floor > LIMIT).map((r) => r.floor);
+    const flLo = sx(Math.min(...flaggedFloors));
+    const flHi = sx(Math.max(...flaggedFloors));
+
+    const yPhone = 68;
+    const yAi = 104;
+
+    const pieces = [];
+    pieces.push(
+      `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Interactive noise floor chart: 12 finishing presets vs iPhone 0.00 and Android 0.76">`,
+      '<defs>',
+      '  <linearGradient id="phoneBandGrad" x1="0" y1="0" x2="0" y2="1">',
+      `    <stop offset="0%" stop-color="${C.pass}" stop-opacity="0.14"/>`,
+      `    <stop offset="100%" stop-color="${C.pass}" stop-opacity="0.02"/>`,
+      '  </linearGradient>',
+      '  <linearGradient id="overZoneGrad" x1="0" y1="0" x2="1" y2="0">',
+      `    <stop offset="0%" stop-color="${C.flag}" stop-opacity="0.09"/>`,
+      `    <stop offset="100%" stop-color="${C.flag}" stop-opacity="0.02"/>`,
+      '  </linearGradient>',
+      '  <pattern id="heroOverHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">',
+      `    <line x1="0.5" y1="0" x2="0.5" y2="8" stroke="${C.textMuted}" stroke-opacity="0.22" stroke-width="1"/>`,
+      '  </pattern>',
+      '  <filter id="reticleGlow" x="-60%" y="-60%" width="220%" height="220%">',
+      '    <feGaussianBlur stdDeviation="2.4" result="blur"/>',
+      '    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>',
+      '  </filter>',
+      '</defs>'
+    );
+
+    // Shaded phone range + hatched overshoot zone
+    pieces.push(
+      `<rect x="${x0}" y="${top}" width="${(sx(LIMIT) - x0).toFixed(1)}" height="${bottom - top}" rx="3" fill="url(#phoneBandGrad)"/>`,
+      `<rect x="${sx(LIMIT).toFixed(1)}" y="${top}" width="${(x1 - sx(LIMIT)).toFixed(1)}" height="${bottom - top}" fill="url(#overZoneGrad)"/>`,
+      `<rect x="${sx(LIMIT).toFixed(1)}" y="${top}" width="${(x1 - sx(LIMIT)).toFixed(1)}" height="${bottom - top}" fill="url(#heroOverHatch)"/>`,
+      `<line x1="${x0}" y1="${top}" x2="${x0}" y2="${bottom}" stroke="${C.lineMid}" stroke-width="1"/>`,
+      `<line x1="${sx(LIMIT).toFixed(1)}" y1="${top - 4}" x2="${sx(LIMIT).toFixed(1)}" y2="${bottom}" stroke="${C.textPrimary}" stroke-opacity="0.72" stroke-width="1.25"/>`
+    );
+
+    // Top dimension brackets with clean gap around 0.76
+    const dim = (a, b, y, col) =>
+      `<line x1="${a.toFixed(1)}" y1="${y}" x2="${b.toFixed(1)}" y2="${y}" stroke="${col}" stroke-opacity="0.85" stroke-width="1"/>` +
+      `<line x1="${a.toFixed(1)}" y1="${y - 4}" x2="${a.toFixed(1)}" y2="${y + 4}" stroke="${col}" stroke-opacity="0.85" stroke-width="1"/>` +
+      `<line x1="${b.toFixed(1)}" y1="${y - 4}" x2="${b.toFixed(1)}" y2="${y + 4}" stroke="${col}" stroke-opacity="0.85" stroke-width="1"/>`;
+
+    pieces.push(
+      dim(x0, sx(LIMIT) - 4, 32, C.pass),
+      `<text x="${((x0 + sx(LIMIT) - 4) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">2-phone band (0-0.76)</text>`,
+      dim(flLo + 4, flHi, 32, C.flag),
+      `<text x="${((flLo + 4 + flHi) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.flag}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">10 of 12 flagged</text>`
+    );
+
+    pieces.push(
+      `<text x="2" y="${yPhone + 4}" fill="${C.textPrimary}" font-family="Inter, sans-serif" font-size="14" font-weight="500">Real phone clips</text>`
+    );
+
+    const addPoint = (id, x, y, meta, kind) => {
+      plotPoints[id] = { id, x, y, ...meta };
+      plotOrder.push(id);
+      const isFlag = meta.floor > LIMIT;
+      const fill = kind === 'ref' ? C.well : (isFlag ? C.flag : C.textPrimary);
+      const stroke = kind === 'ref' ? C.pass : 'none';
+      const sw = kind === 'ref' ? '1.8' : '0';
+      const size = kind === 'ref' ? 9 : 10;
+      const half = size / 2;
+      pieces.push(
+        `<g class="plot-hit" tabindex="${id === activeHeroId ? '0' : '-1'}" role="button" data-point-id="${esc(id)}" aria-label="${esc(meta.title)}: noise floor ${fmt(meta.floor)} (${esc(meta.status)})">` +
+        `<title>${esc(meta.title)} · floor ${fmt(meta.floor)} · ${esc(meta.status)}</title>` +
+        `<rect x="${(x - 14).toFixed(1)}" y="${(y - 14).toFixed(1)}" width="28" height="28" fill="transparent"/>` +
+        `<rect class="plot-mark" x="${(x - half).toFixed(1)}" y="${(y - half).toFixed(1)}" width="${size}" height="${size}" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>` +
+        `</g>`
+      );
+    };
+
+    const ipX = sx(PHONE_MAP.iphone.noise_floor);
+    const anX = sx(PHONE_MAP.android.noise_floor);
+    addPoint('iphone', ipX, yPhone, {
+      title: HERO_PRESET_NAMES.iphone,
+      floor: PHONE_MAP.iphone.noise_floor,
+      face: 'ref',
+      ssim: 'ref clip',
+      status: 'Floor ref',
+      pass: true,
+    }, 'ref');
+    pieces.push(`<text x="${(ipX + 10).toFixed(1)}" y="${yPhone + 4}" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">iPhone 0.00</text>`);
+
+    addPoint('android', anX, yPhone, {
+      title: HERO_PRESET_NAMES.android,
+      floor: PHONE_MAP.android.noise_floor,
+      face: 'ref',
+      ssim: 'ref clip',
+      status: 'Ceiling ref',
+      pass: true,
+    }, 'ref');
+    // Placed right of 0.76 in open upper-right space so crosshair at 0.69 never cuts through digits
+    pieces.push(`<text x="${(anX + 11).toFixed(1)}" y="${yPhone + 4}" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">Android 0.76</text>`);
+
+    // Untouched AI clip
+    const aiX = sx(PHONE_MAP.ai_baseline.noise_floor);
+    pieces.push(
+      `<text x="2" y="${yAi + 4}" fill="${C.textPrimary}" font-family="Inter, sans-serif" font-size="14" font-weight="500">AI clip, untouched</text>`,
+      `<line x1="${aiX.toFixed(1)}" y1="${yAi + 7}" x2="${aiX.toFixed(1)}" y2="${bottom}" stroke="${C.lineMid}" stroke-width="1" stroke-dasharray="2 3"/>`,
+      `<text x="${(aiX - 18).toFixed(1)}" y="${yAi + 4}" text-anchor="end" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">0.69</text>`
+    );
+    addPoint('ai_baseline', aiX, yAi, {
+      title: HERO_PRESET_NAMES.ai_baseline,
+      floor: PHONE_MAP.ai_baseline.noise_floor,
+      face: '1.00×',
+      ssim: 'baseline',
+      status: 'In band',
+      pass: true,
+    }, 'data');
+
+    // Three preset lanes
+    lanes.forEach((lane) => {
+      pieces.push(
+        `<text x="2" y="${lane.y + 4}" fill="${C.textPrimary}" font-family="Inter, sans-serif" font-size="14" font-weight="500">${esc(lane.name)}</text>`,
+        `<line x1="${x0}" y1="${lane.y}" x2="${x1}" y2="${lane.y}" stroke="${C.lineSubtle}" stroke-width="1" stroke-dasharray="2 4"/>`
+      );
+      const xs = lane.rows.map((r) => sx(r.floor));
+      const dys = swarmOffsets(xs, 15);
+      lane.rows.forEach((row, idx) => {
+        const px = xs[idx];
+        const py = lane.y + dys[idx];
+        addPoint(row.label, px, py, {
+          title: HERO_PRESET_NAMES[row.label] || row.label,
+          floor: row.floor,
+          face: `${fmt(row.face)}×`,
+          ssim: `${fmt(row.ssim, 3)} · ${fmt(row.de, 1)}`,
+          status: row.floor <= LIMIT ? 'In band' : `+${Math.round(((row.floor - LIMIT) / LIMIT) * 100)}% over`,
+          pass: row.floor <= LIMIT,
+        }, 'data');
+      });
+    });
+
+    const enc = plotPoints['pn-a-encode'];
+    const phf = plotPoints['pn-d-phonefile'];
+    if (enc) {
+      // Right-aligned directly under-left of 0.65 with a clean 10px vertical tick leader
+      pieces.push(
+        `<line x1="${enc.x.toFixed(1)}" y1="${(enc.y + 7).toFixed(1)}" x2="${enc.x.toFixed(1)}" y2="${(enc.y + 15).toFixed(1)}" stroke="${C.pass}" stroke-opacity="0.7" stroke-width="1"/>`,
+        `<text x="${(enc.x - 4).toFixed(1)}" y="${(enc.y + 27).toFixed(1)}" text-anchor="end" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14">4 Mbps (0.65)</text>`
+      );
+    }
+    if (phf) {
+      // Positioned cleanly to the left of 0.47 in open band space, well clear of 0.65 and 0.69
+      pieces.push(
+        `<text x="${(phf.x - 10).toFixed(1)}" y="${(phf.y + 4).toFixed(1)}" text-anchor="end" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">denoise 0.47</text>`
+      );
+    }
+
+    // Axis
+    pieces.push(`<line x1="${x0}" y1="${bottom}" x2="${x1}" y2="${bottom}" stroke="${C.lineMid}" stroke-width="1"/>`);
+    [0, 0.25, 0.5, 0.75, 1.0, 1.25].forEach((v) => {
+      const tx = sx(v);
+      pieces.push(
+        `<line x1="${tx.toFixed(1)}" y1="${bottom}" x2="${tx.toFixed(1)}" y2="${bottom + 5}" stroke="${C.lineMid}" stroke-width="1"/>`,
+        `<text x="${tx.toFixed(1)}" y="${bottom + 20}" text-anchor="middle" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">${v === 0 ? '0' : fmt(v)}</text>`
+      );
+    });
+    pieces.push(
+      `<text x="${x0}" y="${H - 6}" fill="${C.textMuted}" font-family="Inter, sans-serif" font-size="14">Noise floor in flattest 20% of 8×8 blocks. Higher is noisier.</text>`
+    );
+
+    // Machined Platinum Optical Datum Crosshair (transform-only; zero muddy sRGB hue blend)
+    pieces.push(
+      `<g id="heroDatumLine" class="datum-line" pointer-events="none" style="color:${C.textPrimary};">` +
+      `  <line x1="0" y1="${top}" x2="0" y2="${bottom}" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.45"/>` +
+      `</g>`,
+      `<g id="heroDatumRing" class="datum-ring" pointer-events="none" filter="url(#reticleGlow)" style="color:${C.textPrimary};">` +
+      `  <rect x="-9" y="-9" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.65"/>` +
+      `  <line x1="0" y1="-14" x2="0" y2="-9" stroke="currentColor" stroke-width="1.2"/>` +
+      `  <line x1="0" y1="9" x2="0" y2="14" stroke="currentColor" stroke-width="1.2"/>` +
+      `  <line x1="-14" y1="0" x2="-9" y2="0" stroke="currentColor" stroke-width="1.2"/>` +
+      `  <line x1="9" y1="0" x2="14" y2="0" stroke="currentColor" stroke-width="1.2"/>` +
+      `</g>`,
+      '</svg>'
+    );
+
+    heroChartHost.innerHTML = pieces.join('\n');
+
+    const hitEls = Array.from(heroChartHost.querySelectorAll('.plot-hit'));
+    hitEls.forEach((el) => {
+      const id = el.dataset.pointId;
+      el.addEventListener('click', () => selectHeroPoint(id));
+      el.addEventListener('keydown', (e) => {
+        const idx = plotOrder.indexOf(id);
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % plotOrder.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + plotOrder.length) % plotOrder.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = plotOrder.length - 1;
+        else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectHeroPoint(id);
+          return;
+        }
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          const nextId = plotOrder[nextIdx];
+          selectHeroPoint(nextId);
+          const nextEl = heroChartHost.querySelector(`[data-point-id="${nextId}"]`);
+          if (nextEl) nextEl.focus();
+        }
+      });
+    });
+
+    // Dedicated mobile calibration bar list (<= 640px) — flush hairline rows with labeled 0.76 ceiling
+    const mobIds = ['iphone', 'pn-a-encode', 'ai_baseline', 'android', 'cfr-b-standard', 'camsim-c-balanced'];
+    const limitPct = ((LIMIT / 1.4) * 100).toFixed(1);
+    heroMobileChart.innerHTML = `
+      <div class="mob-plot-head" aria-hidden="true">
+        <span>Sample</span>
+        <span>0.76 ceiling</span>
+        <span style="text-align:right;">Floor</span>
+      </div>` +
+      mobIds.map((id) => {
+        const pt = plotPoints[id];
+        const wPct = Math.min(100, (pt.floor / 1.4) * 100).toFixed(1);
+        const isFlag = !pt.pass;
+        return `
+          <button class="mob-plot-row ${isFlag ? 'is-flag' : ''}" type="button" data-mob-point="${esc(id)}" aria-pressed="${id === activeHeroId}">
+            <span>${esc(pt.title)}</span>
+            <span class="mob-bar-track" aria-hidden="true">
+              <span class="mob-bar-limit" style="left:${limitPct}%"></span>
+              <span class="mob-bar-fill ${isFlag ? 'is-flag' : ''}" style="width:${wPct}%"></span>
+            </span>
+            <span style="text-align:right;color:${isFlag ? C.flag : C.pass};font-weight:600;">${fmt(pt.floor)}</span>
+          </button>`;
+      }).join('');
+
+    heroMobileChart.querySelectorAll('[data-mob-point]').forEach((btn) => {
+      btn.addEventListener('click', () => selectHeroPoint(btn.dataset.mobPoint));
+    });
+
+    selectHeroPoint(activeHeroId);
+  }
+
+  function selectHeroPoint(id) {
+    const pt = plotPoints[id];
+    if (!pt) return;
+    activeHeroId = id;
+
+    const line = document.getElementById('heroDatumLine');
+    const ring = document.getElementById('heroDatumRing');
+
+    if (heroPlotBay) {
+      heroPlotBay.dataset.state = pt.pass ? 'pass' : 'flag';
+    }
+    if (line) {
+      line.style.transform = `translateX(${pt.x.toFixed(1)}px)`;
+    }
+    if (ring) {
+      ring.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px)`;
+    }
+
+    heroChartHost.querySelectorAll('.plot-hit').forEach((el) => {
+      el.setAttribute('tabindex', el.dataset.pointId === id ? '0' : '-1');
+    });
+
+    roLabel.textContent = pt.title;
+    roFloor.textContent = fmt(pt.floor);
+    roFloor.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
+    roFace.textContent = pt.face;
+    roSsim.textContent = pt.ssim;
+    roStatus.textContent = pt.status;
+    roStatus.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
+
+    heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.preset === id));
+    });
+    heroMobileChart.querySelectorAll('[data-mob-point]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.mobPoint === id));
+    });
+  }
+
+  heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
+    btn.addEventListener('click', () => selectHeroPoint(btn.dataset.preset));
+  });
+
+  buildHeroChart();
+
+  /* ============================================================
+     4. 5-TELL VIEWFINDER PROBE + 1:1 CANVAS LOUPE
+     ============================================================ */
+  const [fx0, fx1, fy0, fy1] = DATA.boxes.face;
+  const [hx0, hx1, hy0, hy1] = DATA.boxes.hair;
+
+  const MEASURED_DEAD_FLAT = {
+    0: { val: PHONE_MAP.iphone.dead_flat_pct, measured: true },
+    69: { val: PHONE_MAP.ai_baseline.dead_flat_pct, measured: true },
+    76: { val: PHONE_MAP.android.dead_flat_pct, measured: true },
+    127: { val: DATA.presets.find((r) => r.label === 'camsim-c-balanced').dead, measured: true },
+  };
+
+  const TELLS_CONFIG = [
+    {
+      id: 'fps',
+      frameNo: '01A',
+      key: 'fps',
+      tell: 'Low frame rate',
+      threshold: '< 23.5 fps',
+      title: 'Frame Rate Cadence (fps)',
+      flagRule: 'Flagged < 23.5 fps',
+      geom: 'Stream header cadence vs 24–60 fps smartphone norm',
+      canvasCaption: 'FRAME STEP CADENCE COMPARISON',
+      desc: 'Read directly from the stream header. SCAIL-2 and other Wan-based video models default to 16 fps, while genuine smartphones record 24 to 60 fps. Low cadence is often the fastest tell to spot in motion.',
+      sliderLabel: 'Clip frame rate vs 30 fps phone',
+      min: 12, max: 60, initial: 16,
+      presets: [
+        { label: 'Wan/SCAIL 16 fps', val: 16 },
+        { label: 'Cinema 24 fps', val: 24 },
+        { label: 'Phone 30 fps', val: 30 },
+        { label: 'Phone 60 fps', val: 60 },
+      ],
+      cmd: 'recast tells clip.mp4',
+    },
+    {
+      id: 'hf',
+      frameNo: '02A',
+      key: 'hf%',
+      tell: 'Softness / upscale',
+      threshold: '< 3.0% edges',
+      title: 'High-Frequency Edge Share (hf%)',
+      flagRule: 'Flagged < 3.0%',
+      geom: 'Whole-frame 2D luma spectrum (> half-Nyquist fine detail)',
+      canvasCaption: '2D FREQUENCY SPECTRUM (HIGH-FREQ > HALF-NYQUIST)',
+      desc: 'Measures the share of fine edge energy (upper half of spatial frequencies) across the entire decoded frame. Soft latent decoding or heavy upscaling collapses high-frequency edges below 3%.',
+      sliderLabel: 'High-frequency edge share (%)',
+      min: 10, max: 760, initial: 88,
+      presets: [
+        { label: 'Soft upscale 1.8%', val: 18 },
+        { label: 'Flag floor 3.0%', val: 30 },
+        { label: 'Clean phone 8.8%', val: 88 },
+        { label: 'Overgrained 75.2%', val: 752 },
+      ],
+      cmd: 'recast tells clip.mp4',
+    },
+    {
+      id: 'skin',
+      frameNo: '03A',
+      key: 'skin',
+      tell: 'Plastic skin',
+      threshold: '< 0.0060',
+      title: 'Oklab Skin Micro-Texture (skin)',
+      flagRule: 'Flagged < 0.0060',
+      geom: `Default box: --face ${DATA.boxes.face.join(',')} (x0,x1,y0,y1)`,
+      canvasCaption: 'OKLAB SKIN-HUE PATCH HIGH-PASS PROFILE',
+      desc: `Computes mean local high-pass texture strictly on skin-hue pixels inside the face box (--face ${DATA.boxes.face.join(',')}). Values below 0.0060 indicate waxy, over-denoised, or smooth synthetic skin.`,
+      sliderLabel: 'Oklab skin texture magnitude (×10⁻⁴)',
+      min: 20, max: 320, initial: 177,
+      presets: [
+        { label: 'Waxy AI 0.0038', val: 38 },
+        { label: 'Limit 0.0060', val: 60 },
+        { label: 'Phone 0.0177', val: 177 },
+        { label: 'Overgrained 0.0300', val: 300 },
+      ],
+      cmd: `recast tells clip.mp4 --face ${DATA.boxes.face.join(',')}`,
+    },
+    {
+      id: 'hair',
+      frameNo: '04A',
+      key: 'hair',
+      tell: 'Hair shimmer',
+      threshold: '> 1.15 boil',
+      title: 'Temporal Hair Shimmer / Boil (hair)',
+      flagRule: 'Flagged > 1.15',
+      geom: `Default box: --hair ${DATA.boxes.hair.join(',')} (x0,x1,y0,y1)`,
+      canvasCaption: 'FRAME N vs FRAME N+1 STRAND STABILITY (--hair BOX)',
+      desc: `Compares frame-to-frame high-frequency changes normalized by spatial detail inside the hair box (--hair ${DATA.boxes.hair.join(',')}). Above 1.15, fine strands morph or flicker between frames.`,
+      sliderLabel: 'Temporal hair boil ratio',
+      min: 20, max: 180, initial: 98,
+      presets: [
+        { label: 'Clean phone 0.33', val: 33 },
+        { label: 'Sample AI 0.98', val: 98 },
+        { label: 'Flag limit 1.15', val: 115 },
+        { label: 'Severe boil 1.58', val: 158 },
+      ],
+      cmd: `recast tells clip.mp4 --hair ${DATA.boxes.hair.join(',')}`,
+    },
+    {
+      id: 'floor',
+      frameNo: '05A',
+      key: 'floor',
+      tell: 'Added grain',
+      threshold: '> 0.76 floor',
+      title: 'Native 8×8 Noise Floor (floor)',
+      flagRule: 'Flagged > 0.76',
+      geom: '5 native center crops (up to 640×640, 8×8 blocks, no scaling)',
+      canvasCaption: '1:1 8×8 LUMA BLOCKS (HIGHLIGHTED = FLATTEST 20%)',
+      desc: 'Samples five native-resolution center crops (up to 640×640, no scaling), splits them into 8×8 blocks, and takes the median spread of the flattest 20%. Synthetic grain lifts flat regions above 0.76.',
+      sliderLabel: 'Simulated 8×8 block noise floor',
+      min: 0, max: 140, initial: 69,
+      presets: [
+        { label: 'iPhone 0.00', val: 0 },
+        { label: 'Untouched AI 0.69', val: 69 },
+        { label: 'Android max 0.76', val: 76 },
+        { label: 'CamSim 1.27', val: 127 },
+      ],
+      cmd: 'recast tells clip.mp4 --reference-band my_phone.json',
+    },
+  ];
+
+  const frameStripEl = document.getElementById('frameStrip');
+  const loupeName = document.getElementById('loupeName');
+  const loupeFlag = document.getElementById('loupeFlag');
+  const loupeGeom = document.getElementById('loupeGeom');
+  const loupeDesc = document.getElementById('loupeDesc');
+  const loupeCanvasCaption = document.getElementById('loupeCanvasCaption');
+  const loupeCanvas = document.getElementById('loupeCanvas');
+  const loupeMetricReadout = document.getElementById('loupeMetricReadout');
+  const loupeVerdictBadge = document.getElementById('loupeVerdictBadge');
+  const loupeSliderLabel = document.getElementById('loupeSliderLabel');
+  const loupeSliderVal = document.getElementById('loupeSliderVal');
+  const loupeSlider = document.getElementById('loupeSlider');
+  const loupePresets = document.getElementById('loupePresets');
+  const loupeCmd = document.getElementById('loupeCmd');
+  const loupeCopyBtn = document.getElementById('loupeCopyBtn');
+  const loupeCopyLabel = document.getElementById('loupeCopyLabel');
+
+  let activeTellId = 'floor';
+  let currentLoupeCmdRaw = '';
+  const tellValues = Object.fromEntries(TELLS_CONFIG.map((t) => [t.id, t.initial]));
+  let loupeVisible = true;
+  let rafId = null;
+  let lastHairPhase = -1;
+
+  function drawFrameGraphic(t) {
+    // Pure geometric viewfinder diagrams (zero microscopic SVG coordinate labels)
+    const guides = `
+      <line x1="30" y1="0" x2="30" y2="160" stroke="${C.lineSubtle}" stroke-width="0.75"/>
+      <line x1="60" y1="0" x2="60" y2="160" stroke="${C.lineSubtle}" stroke-width="0.75"/>
+      <line x1="0" y1="53.3" x2="90" y2="53.3" stroke="${C.lineSubtle}" stroke-width="0.75"/>
+      <line x1="0" y1="106.6" x2="90" y2="106.6" stroke="${C.lineSubtle}" stroke-width="0.75"/>
+      <path d="M41 80h8M45 76v8" stroke="${C.lineMid}" stroke-width="0.9"/>
+    `;
+    let overlay = '';
+    if (t.id === 'fps') {
+      overlay = `
+        <rect x="20" y="28" width="58" height="102" rx="3" fill="none" stroke="${C.textMuted}" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 2"/>
+        <rect x="14" y="21" width="58" height="102" rx="3" fill="none" stroke="${C.textSecondary}" stroke-opacity="0.65" stroke-width="1"/>
+        <rect x="8" y="14" width="58" height="102" rx="3" fill="${C.textPrimary}" fill-opacity="0.08" stroke="${C.textPrimary}" stroke-width="1.35"/>
+        <line x1="12" y1="142" x2="78" y2="142" stroke="${C.flag}" stroke-width="1.3"/>
+        <rect x="12" y="139" width="6" height="6" rx="1.5" fill="${C.flag}"/>
+        <rect x="33" y="139" width="6" height="6" rx="1.5" fill="${C.flag}"/>
+        <rect x="54" y="139" width="6" height="6" rx="1.5" fill="${C.flag}"/>
+        <rect x="72" y="139" width="6" height="6" rx="1.5" fill="${C.textMuted}" fill-opacity="0.45"/>
+      `;
+    } else if (t.id === 'hf') {
+      overlay = `
+        <rect x="7" y="7" width="76" height="146" rx="3" fill="${C.textPrimary}" fill-opacity="0.06" stroke="${C.textPrimary}" stroke-opacity="0.82" stroke-width="1.3"/>
+        <path d="M14 124 L25 90 L33 106 L45 46 L55 92 L65 64 L76 124" fill="none" stroke="${C.pass}" stroke-width="1.7" stroke-linejoin="round"/>
+        <line x1="12" y1="124" x2="78" y2="124" stroke="${C.lineMid}" stroke-width="1"/>
+        <line x1="45" y1="22" x2="45" y2="124" stroke="${C.textSecondary}" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 3"/>
+      `;
+    } else if (t.id === 'skin') {
+      const rx = (fx0 * 90).toFixed(1);
+      const ry = (fy0 * 160).toFixed(1);
+      const rw = ((fx1 - fx0) * 90).toFixed(1);
+      const rh = ((fy1 - fy0) * 160).toFixed(1);
+      overlay = `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="${C.flag}" fill-opacity="0.16" stroke="${C.flag}" stroke-width="1.4"/>
+        <path d="M${rx} ${Number(ry) + 9}V${ry}h9M${Number(rx) + Number(rw) - 9} ${ry}h9v9M${rx} ${Number(ry) + Number(rh) - 9}v9h9M${Number(rx) + Number(rw) - 9} ${Number(ry) + Number(rh)}h9v-9" fill="none" stroke="${C.textPrimary}" stroke-width="1.35"/>
+      `;
+    } else if (t.id === 'hair') {
+      const rx = (hx0 * 90).toFixed(1);
+      const ry = (hy0 * 160).toFixed(1);
+      const rw = ((hx1 - hx0) * 90).toFixed(1);
+      const rh = ((hy1 - hy0) * 160).toFixed(1);
+      overlay = `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="${C.warn}" fill-opacity="0.16" stroke="${C.warn}" stroke-width="1.4"/>
+        <path d="M18 19 Q31 11 45 19 T72 19 M18 28 Q31 20 45 28 T72 28 M18 36 Q31 29 45 36 T72 36" fill="none" stroke="${C.textPrimary}" stroke-width="1.15"/>
+      `;
+    } else {
+      const side = 58;
+      const sx0 = (90 - side) / 2;
+      const sy0 = (160 - side) / 2;
+      const cell = side / 8;
+      let grid = '';
+      const flatCells = [[0,0],[0,1],[0,2],[1,0],[1,1],[7,0],[7,1],[7,2],[6,0],[6,1],[2,0],[7,3]];
+      flatCells.forEach(([c, r]) => {
+        grid += `<rect x="${(sx0 + c * cell).toFixed(1)}" y="${(sy0 + r * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="${C.pass}" fill-opacity="0.45"/>`;
+      });
+      for (let k = 1; k < 8; k++) {
+        grid += `<line x1="${(sx0 + k * cell).toFixed(1)}" y1="${sy0}" x2="${(sx0 + k * cell).toFixed(1)}" y2="${sy0 + side}" stroke="${C.lineMid}" stroke-width="0.55"/>`;
+        grid += `<line x1="${sx0}" y1="${(sy0 + k * cell).toFixed(1)}" x2="${sx0 + side}" y2="${(sy0 + k * cell).toFixed(1)}" stroke="${C.lineMid}" stroke-width="0.55"/>`;
+      }
+      overlay = `
+        ${grid}
+        <rect x="${sx0}" y="${sy0}" width="${side}" height="${side}" rx="2" fill="${C.textPrimary}" fill-opacity="0.05" stroke="${C.textPrimary}" stroke-opacity="0.85" stroke-width="1.35"/>
+      `;
+    }
+    return `<svg viewBox="0 0 90 160" aria-hidden="true">${guides}${overlay}</svg>`;
+  }
+
+  function isTellFlagged(id, v) {
+    if (id === 'floor') return v / 100 > LIMIT;
+    if (id === 'fps') return v < 23.5;
+    if (id === 'skin') return v / 10000 < 0.006;
+    if (id === 'hair') return v / 100 > 1.15;
+    if (id === 'hf') return v / 10 < 3.0;
+    return false;
+  }
+
+  function initFrameStrip() {
+    frameStripEl.innerHTML = TELLS_CONFIG.map((t) => `
+      <button class="frame-card" type="button" data-tell="${t.id}" tabindex="${t.id === activeTellId ? '0' : '-1'}" aria-pressed="${t.id === activeTellId}" data-verdict="${isTellFlagged(t.id, tellValues[t.id]) ? 'flag' : 'pass'}">
+        <div class="frame-sprocket-row">
+          <span>${t.frameNo}</span>
+          <span class="frame-state-lbl">${t.id === activeTellId ? '<span class="frame-state-dot" aria-hidden="true"></span>LOUPE' : '9:16'}</span>
+        </div>
+        <div class="frame-viewport">${drawFrameGraphic(t)}</div>
+        <div class="frame-key">${esc(t.key)}</div>
+        <div class="frame-tell">${esc(t.tell)}</div>
+        <div class="frame-threshold">${esc(t.threshold)}</div>
+      </button>`
+    ).join('');
+
+    const cards = Array.from(frameStripEl.querySelectorAll('.frame-card'));
+    cards.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.tell === activeTellId) return;
+        activeTellId = btn.dataset.tell;
+        updateFrameStripState();
+        syncLoupeControls();
+      });
+      btn.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % cards.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + cards.length) % cards.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = cards.length - 1;
+        if (next !== -1) {
+          e.preventDefault();
+          activeTellId = cards[next].dataset.tell;
+          updateFrameStripState();
+          syncLoupeControls();
+          cards[next].focus();
+        }
+      });
+    });
+  }
+
+  function updateFrameStripState() {
+    frameStripEl.querySelectorAll('.frame-card').forEach((btn) => {
+      const id = btn.dataset.tell;
+      const active = id === activeTellId;
+      const flagged = isTellFlagged(id, tellValues[id]);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.setAttribute('tabindex', active ? '0' : '-1');
+      btn.dataset.verdict = flagged ? 'flag' : 'pass';
+      const lbl = btn.querySelector('.frame-state-lbl');
+      if (lbl) lbl.innerHTML = active ? '<span class="frame-state-dot" aria-hidden="true"></span>LOUPE' : '9:16';
+    });
+  }
+
+  function syncLoupeControls() {
+    const cfg = TELLS_CONFIG.find((t) => t.id === activeTellId);
+    loupeName.textContent = cfg.title;
+    loupeFlag.textContent = cfg.flagRule;
+    loupeGeom.textContent = cfg.geom;
+    loupeDesc.textContent = cfg.desc;
+    loupeCanvasCaption.textContent = cfg.canvasCaption;
+    loupeSliderLabel.textContent = cfg.sliderLabel;
+    loupeSlider.min = cfg.min;
+    loupeSlider.max = cfg.max;
+    loupeSlider.value = tellValues[cfg.id];
+    currentLoupeCmdRaw = cfg.cmd;
+    loupeCmd.innerHTML = `<span class="install-prompt">$ </span>${esc(cfg.cmd)}`;
+
+    loupePresets.innerHTML = cfg.presets.map((p) =>
+      `<button class="preset-pill" type="button" data-lval="${p.val}" aria-pressed="${tellValues[cfg.id] === p.val}">${esc(p.label)}</button>`
+    ).join('');
+
+    loupePresets.querySelectorAll('.preset-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.lval);
+        tellValues[cfg.id] = val;
+        loupeSlider.value = val;
+        lastHairPhase = -1;
+        syncPresetHighlight();
+        drawLoupe(performance.now());
+      });
+    });
+
+    lastHairPhase = -1;
+    updateLoupeReadout();
+    drawLoupe(performance.now());
+    manageLoop();
+  }
+
+  loupeCopyBtn.addEventListener('click', () => {
+    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel);
+  });
+
+  function syncPresetHighlight() {
+    const cur = tellValues[activeTellId];
+    loupePresets.querySelectorAll('.preset-pill').forEach((b) => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.lval) === cur));
+    });
+    updateLoupeReadout();
+    updateFrameStripState();
+  }
+
+  loupeSlider.addEventListener('input', () => {
+    tellValues[activeTellId] = Number(loupeSlider.value);
+    lastHairPhase = -1;
+    syncPresetHighlight();
+    drawLoupe(performance.now());
+  });
+
+  function updateLoupeReadout() {
+    const v = tellValues[activeTellId];
+    if (activeTellId === 'floor') {
+      const fl = v / 100;
+      const exact = MEASURED_DEAD_FLAT[v];
+      const deadText = exact
+        ? `dead-flat ${fmt(exact.val, exact.val < 0.1 ? 2 : 1)}% (measured)`
+        : `sim. dead-flat ${fmt(Math.max(0.02, 2.2 * Math.exp(-3.4 * Math.max(0, fl - 0.65))), 1)}%`;
+      loupeSliderVal.textContent = fmt(fl);
+      loupeMetricReadout.textContent = `floor ${fmt(fl)} · ${deadText}`;
+      const flagged = fl > LIMIT;
+      loupeVerdictBadge.textContent = flagged ? 'OVER-NOISY (GRAIN TELL)' : 'IN REAL-PHONE BAND';
+      loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(fl)} noise floor, ${flagged ? 'over-noisy' : 'in real-phone band'}`);
+    } else if (activeTellId === 'fps') {
+      loupeSliderVal.textContent = `${v} fps`;
+      loupeMetricReadout.textContent = `cadence ${v} fps vs 30 fps phone`;
+      const flagged = v < 23.5;
+      loupeVerdictBadge.textContent = flagged ? 'LOW-FPS CADENCE TELL' : 'IN REAL-PHONE BAND';
+      loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
+      loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'low-fps cadence tell' : 'in real-phone band'}`);
+    } else if (activeTellId === 'skin') {
+      const sk = v / 10000;
+      loupeSliderVal.textContent = sk.toFixed(4);
+      loupeMetricReadout.textContent = `skin ${sk.toFixed(4)} (limit >= 0.0060)`;
+      const flagged = sk < 0.006;
+      loupeVerdictBadge.textContent = flagged ? 'PLASTIC SKIN TELL' : 'NATURAL SKIN DETAIL';
+      loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
+      loupeSlider.setAttribute('aria-valuetext', `${sk.toFixed(4)} skin texture, ${flagged ? 'plastic skin tell' : 'natural skin detail'}`);
+    } else if (activeTellId === 'hair') {
+      const hb = v / 100;
+      loupeSliderVal.textContent = fmt(hb);
+      loupeMetricReadout.textContent = `hair boil ${fmt(hb)} (limit <= 1.15)`;
+      const flagged = hb > 1.15;
+      loupeVerdictBadge.textContent = flagged ? 'HAIR SHIMMER TELL' : 'STABLE STRANDS';
+      loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(hb)} hair boil ratio, ${flagged ? 'hair shimmer tell' : 'stable strands'}`);
+    } else if (activeTellId === 'hf') {
+      const hf = v / 10;
+      loupeSliderVal.textContent = `${fmt(hf, 1)}%`;
+      loupeMetricReadout.textContent = `hf% ${fmt(hf, 1)}% (limit >= 3.0%)`;
+      const flagged = hf < 3.0;
+      loupeVerdictBadge.textContent = flagged ? 'SOFT / UPSCALED TELL' : 'SHARP EDGE SPECTRUM';
+      loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(hf, 1)} percent high-frequency edges, ${flagged ? 'soft upscaled tell' : 'sharp edge spectrum'}`);
+    }
+  }
+
+  function hash2d(x, y, seed = 1) {
+    let n = Math.imul(x + 37, 374761393) + Math.imul(y + 17, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function drawLoupe(ts) {
+    const ctx = loupeCanvas.getContext('2d');
+    const W = loupeCanvas.width;
+    const H = loupeCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.well;
+    ctx.fillRect(0, 0, W, H);
+
+    const v = tellValues[activeTellId];
+
+    if (activeTellId === 'floor') {
+      const fl = v / 100;
+      const flagged = fl > LIMIT;
+      const cols = 10;
+      const rows = 5;
+      const cell = 38;
+      const ox = Math.floor((W - cols * cell) / 2);
+      const oy = Math.floor((H - rows * cell) / 2);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isFlatRegion = (c < 2) || (c === 9 && r < 2);
+          const baseLuma = isFlatRegion ? 42 + r * 3 : 58 + ((c * 19 + r * 29) % 86);
+          const bx = ox + c * cell;
+          const by = oy + r * cell;
+          const sub = cell / 4;
+          for (let sy = 0; sy < 4; sy++) {
+            for (let sx = 0; sx < 4; sx++) {
+              const rnd = hash2d(c * 4 + sx, r * 4 + sy, 7) - 0.5;
+              const naturalDetail = isFlatRegion ? 0 : rnd * 34;
+              const addedNoise = rnd * fl * 46;
+              const lum = Math.max(12, Math.min(238, Math.round(baseLuma + naturalDetail + addedNoise)));
+              ctx.fillStyle = `rgb(${lum},${lum},${lum})`;
+              ctx.fillRect(bx + sx * sub, by + sy * sub, sub, sub);
+            }
+          }
+          ctx.strokeStyle = isFlatRegion ? (flagged ? C.flag : C.pass) : 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = isFlatRegion ? 1.5 : 0.75;
+          ctx.strokeRect(bx + 0.5, by + 0.5, cell - 1, cell - 1);
+        }
+      }
+    } else if (activeTellId === 'fps') {
+      const tSec = reducedMotion.matches ? 1.25 : (ts / 1000) % 2.5;
+      const lanes = [
+        { label: `YOUR CLIP (${v} fps)`, fps: v, y: 36, col: v < 23.5 ? C.flag : C.pass },
+        { label: 'REAL PHONE (30 fps)', fps: 30, y: 122, col: C.textPrimary },
+      ];
+      lanes.forEach((lane) => {
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = lane.col;
+        ctx.fillText(lane.label, 16, lane.y - 10);
+
+        ctx.fillStyle = C.surface;
+        ctx.fillRect(16, lane.y, W - 32, 44);
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.strokeRect(16.5, lane.y + 0.5, W - 33, 43);
+
+        const stepCount = Math.min(30, Math.round(lane.fps));
+        for (let i = 0; i <= stepCount; i++) {
+          const tx = 16 + (i / stepCount) * (W - 32);
+          ctx.fillStyle = C.overlap;
+          ctx.fillRect(tx, lane.y + 36, 1, 8);
+        }
+
+        const qT = Math.floor(tSec * lane.fps) / lane.fps;
+        const norm = (qT / 2.5) % 1;
+        const px = 26 + norm * (W - 72);
+
+        for (let g = 3; g >= 1; g--) {
+          const gNorm = (((qT - g / lane.fps) / 2.5) + 1) % 1;
+          const gx = 26 + gNorm * (W - 72);
+          ctx.fillStyle = lane.col;
+          ctx.globalAlpha = 0.14 * (4 - g);
+          ctx.fillRect(gx, lane.y + 8, 16, 24);
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = lane.col;
+        ctx.fillRect(px, lane.y + 8, 16, 24);
+      });
+    } else if (activeTellId === 'skin') {
+      const sk = v / 10000;
+      const flagged = sk < 0.006;
+      const ox = 16;
+      const oy = 18;
+      const sw = 164;
+      const sh = 164;
+      for (let y = 0; y < sh; y += 4) {
+        for (let x = 0; x < sw; x += 4) {
+          const pore = (hash2d(x, y, 13) - 0.5) * (sk * 1600);
+          const r = Math.min(245, Math.max(90, Math.round(186 + pore)));
+          const g = Math.min(220, Math.max(70, Math.round(145 + pore * 0.88)));
+          const b = Math.min(200, Math.max(60, Math.round(121 + pore * 0.8)));
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(ox + x, oy + y, 4, 4);
+        }
+      }
+      ctx.strokeStyle = flagged ? C.flag : C.pass;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(ox + 0.5, oy + 0.5, sw - 1, sh - 1);
+
+      const gx = ox + sw + 18;
+      const gw = W - gx - 16;
+      ctx.fillStyle = C.surface;
+      ctx.fillRect(gx, oy, gw, sh);
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.strokeRect(gx + 0.5, oy + 0.5, gw - 1, sh - 1);
+
+      const mid = oy + sh / 2;
+      const threshH = 15;
+      ctx.fillStyle = 'rgba(255, 98, 89, 0.14)';
+      ctx.fillRect(gx + 1, mid - threshH, gw - 2, threshH * 2);
+
+      ctx.beginPath();
+      for (let i = 0; i < gw - 12; i += 3) {
+        const amp = (hash2d(i, 4, 21) - 0.5) * Math.min(sh - 16, sk * 3200);
+        const y = mid + amp;
+        if (i === 0) ctx.moveTo(gx + 6 + i, y);
+        else ctx.lineTo(gx + 6 + i, y);
+      }
+      ctx.strokeStyle = flagged ? C.flag : C.pass;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = '500 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = C.textMuted;
+      ctx.fillText('0.0060 waxy floor', gx + 8, oy + sh - 10);
+    } else if (activeTellId === 'hair') {
+      const hb = v / 100;
+      const flagged = hb > 1.15;
+      const phase = reducedMotion.matches ? 1 : Math.floor(ts / 120);
+      lastHairPhase = phase;
+
+      const topY = 14;
+      const boxH = 180;
+      ctx.fillStyle = C.surface;
+      ctx.fillRect(16, topY, W - 32, boxH);
+      ctx.strokeStyle = flagged ? C.flag : 'rgba(255,255,255,0.10)';
+      ctx.strokeRect(16.5, topY + 0.5, W - 33, boxH - 1);
+
+      for (let s = 0; s < 18; s++) {
+        const baseY = topY + 14 + s * 8.2;
+        ctx.beginPath();
+        for (let x = 26; x <= W - 26; x += 12) {
+          const jitter = (hash2d(x, s, phase) - 0.5) * Math.max(0, hb - 0.25) * 9.5;
+          const wave = Math.sin(x * 0.03 + s * 0.4) * 3.5;
+          const py = baseY + wave + jitter;
+          if (x === 26) ctx.moveTo(x, py);
+          else ctx.lineTo(x, py);
+        }
+        ctx.strokeStyle = s % 3 === 0 ? (flagged ? C.flag : C.textPrimary) : C.textMuted;
+        ctx.lineWidth = s % 3 === 0 ? 1.4 : 0.85;
+        ctx.stroke();
+      }
+      ctx.font = '500 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = flagged ? C.flag : C.pass;
+      ctx.fillText(flagged ? 'TEMPORAL BOIL DETECTED (> 1.15)' : 'COHERENT ACROSS FRAMES (<= 1.15)', 26, topY + boxH - 12);
+    } else if (activeTellId === 'hf') {
+      const hf = v / 10;
+      const flagged = hf < 3.0;
+
+      const bars = 24;
+      const bx0 = 16;
+      const bw = (W - 32) / bars;
+      const baseY = 176;
+      const halfIdx = 12;
+
+      ctx.fillStyle = flagged ? 'rgba(255, 98, 89, 0.10)' : 'rgba(52, 211, 153, 0.08)';
+      ctx.fillRect(bx0 + halfIdx * bw, 16, (bars - halfIdx) * bw, baseY - 16);
+
+      for (let i = 0; i < bars; i++) {
+        const isHigh = i >= halfIdx;
+        const lowH = 126 * Math.exp(-i * 0.14);
+        const highScale = Math.min(1.0, hf / 45);
+        const barH = isHigh
+          ? Math.max(4, (14 + highScale * 116) * Math.exp(-(i - halfIdx) * 0.09))
+          : lowH;
+        ctx.fillStyle = isHigh ? (flagged ? C.flag : C.pass) : C.overlap;
+        ctx.fillRect(bx0 + i * bw + 2, baseY - barH, bw - 5, barH);
+      }
+
+      ctx.strokeStyle = C.textPrimary;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(bx0 + halfIdx * bw, 14);
+      ctx.lineTo(bx0 + halfIdx * bw, baseY);
+      ctx.stroke();
+
+      ctx.font = '500 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = C.textSecondary;
+      ctx.fillText('LOW FREQ', bx0 + 4, 196);
+      ctx.fillStyle = flagged ? C.flag : C.pass;
+      ctx.fillText('HALF-NYQUIST +', bx0 + halfIdx * bw + 6, 196);
+    }
+  }
+
+  function loopTick(ts) {
+    if (!loupeVisible || document.hidden || reducedMotion.matches) {
+      rafId = null;
+      return;
+    }
+    if (activeTellId === 'fps') {
+      drawLoupe(ts);
+      rafId = requestAnimationFrame(loopTick);
+    } else if (activeTellId === 'hair') {
+      const phase = Math.floor(ts / 120);
+      if (phase !== lastHairPhase) drawLoupe(ts);
+      rafId = requestAnimationFrame(loopTick);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function manageLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (!reducedMotion.matches && loupeVisible && (activeTellId === 'fps' || activeTellId === 'hair')) {
+      rafId = requestAnimationFrame(loopTick);
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      loupeVisible = entries[0].isIntersecting;
+      manageLoop();
+    }, { threshold: 0.05 });
+    obs.observe(loupeCanvas);
+  }
+  document.addEventListener('visibilitychange', manageLoop);
+  reducedMotion.addEventListener('change', () => {
+    lastHairPhase = -1;
+    manageLoop();
+    drawLoupe(performance.now());
+  });
+
+  initFrameStrip();
+  syncLoupeControls();
+
+  /* ============================================================
+     5. CLI EVIDENCE TABS (DESKTOP TABLE + MOBILE CARDS)
+     ============================================================ */
+  const cliTabList = document.getElementById('cliTabList');
+  const cliPanel = document.getElementById('cliPanel');
+  const cliOutputEl = document.getElementById('cliOutput');
+  const cliMobileCardsEl = document.getElementById('cliMobileCards');
+
+  const CLI_VIEWS = {
+    tells: {
+      pre: `<span class="cli-dim">$ recast tells hf_space/samples/*.mp4</span>
+clip                       fps  hf%    skin  hair floor kbps verdict
+--------------------------------------------------------------------
+sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
+sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span>`,
+      cards: `
+        <div class="cli-mob-card">
+          <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
+          <div class="cli-mob-meta">floor <span class="cli-flag">7.57</span> · 30 fps · hf 75.2% · skin 0.0300 · hair 0.98 · 3,056 kbps</div>
+        </div>
+        <div class="cli-mob-card">
+          <div class="cli-mob-top"><strong>sample_clean_phone.mp4</strong><span class="cli-pass">IN BAND</span></div>
+          <div class="cli-mob-meta">floor <span class="cli-pass">0.00</span> · 30 fps · hf 8.8% · skin 0.0177 · hair 0.33 · 57 kbps</div>
+        </div>`,
+    },
+    eval: {
+      pre: `<span class="cli-dim">$ recast eval --src ai_baseline.mp4 --cand pn-primary.mp4 --json out.json</span>
+metric        baseline  hqdn3d 4  note
+--------------------------------------------------------------------
+SSIM             1.000     0.900  structural fidelity drops
+Oklab ΔE          0.00      2.17  perceptual color drift
+face sharp       1.00×     <span class="cli-flag">0.71×</span>  <span class="cli-flag">29% face detail erased</span>
+noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via skin blur`,
+      cards: `
+        <div class="cli-mob-card">
+          <div class="cli-mob-top"><strong>recast eval: pn-primary (hqdn3d 4)</strong><span class="cli-flag">face 0.71× (-29%)</span></div>
+          <div class="cli-mob-meta">SSIM 0.900 · Oklab ΔE 2.17 · floor <span class="cli-pass">0.41</span> (down from 0.69)</div>
+        </div>`,
+    },
+    compare: {
+      pre: `<span class="cli-dim">$ recast compare --files raw.mp4 out.mp4 --labels raw out --layout face --out crop.mp4</span>
+<span class="cli-pass">Wrote crop.mp4</span> (synced 1:1 crop of --face 0.22,0.78,0.06,0.42 + audio)
+<span class="cli-dim">Use --layout hair for strand shimmer, or --layout grid for 2×2.</span>`,
+      cards: `
+        <div class="cli-mob-card">
+          <div class="cli-mob-top"><strong>recast compare --layout face</strong><span class="cli-pass">Wrote crop.mp4</span></div>
+          <div class="cli-mob-meta">Synced 1:1 crop of --face 0.22,0.78,0.06,0.42 with source audio</div>
+        </div>`,
+    },
+  };
+
+  function setCliTab(id) {
+    const view = CLI_VIEWS[id] || CLI_VIEWS.tells;
+    cliOutputEl.innerHTML = view.pre;
+    cliMobileCardsEl.innerHTML = view.cards;
+    cliPanel.setAttribute('aria-labelledby', `cli-tab-${id}`);
+    cliTabList.querySelectorAll('[data-cli]').forEach((b) => {
+      b.setAttribute('aria-selected', String(b.dataset.cli === id));
+    });
+  }
+  cliTabList.querySelectorAll('[data-cli]').forEach((btn) => {
+    btn.addEventListener('click', () => setCliTab(btn.dataset.cli));
+  });
+  bindTablistKeys(cliTabList);
+  setCliTab('tells');
+
+  /* ============================================================
+     6. BENCHMARK EXPLORER TABLE (PRIMARY METRICS UP FRONT)
+     ============================================================ */
+  const benchTabList = document.getElementById('benchTabList');
+  const benchHost = document.getElementById('benchTableHost');
+  const benchSortGroup = document.getElementById('benchSortGroup');
+  let activeBenchTab = 'presets';
+  let activeBenchSort = 'floor';
+
+  function repoNameFor(label) {
+    if (label.startsWith('pn-')) return 'Phone Native';
+    if (label.startsWith('cfr-')) return 'Camera Forensic';
+    if (label.startsWith('camsim-')) return 'CamSim v2';
+    return 'Combined arm';
+  }
+
+  function renderBenchTable() {
+    benchSortGroup.style.display = activeBenchTab === 'phones' ? 'none' : '';
+    benchHost.setAttribute('aria-labelledby', `bench-tab-${activeBenchTab}`);
+
+    if (activeBenchTab === 'phones') {
+      const rows = DATA.phoneBand.map((r) => {
+        const isAi = r.role === 'ai';
+        return `
+          <tr class="${isAi ? 'is-winner' : ''}">
+            <td><strong>${esc(r.file)}</strong></td>
+            <td class="num-col"><strong style="color:var(--text-primary);">${fmt(r.noise_floor)}</strong></td>
+            <td><span class="status-tag status-pass">${isAi ? 'Already inside band' : 'Reference clip'}</span></td>
+            <td><code>${esc(r.role)}</code></td>
+            <td class="num-col">${r.width}×${r.height}</td>
+            <td class="num-col">${fmt(r.dead_flat_pct)}%</td>
+            <td class="num-col">${fmt(r.median_block_sd)}</td>
+          </tr>`;
+      }).join('');
+      benchHost.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Sample clip</th>
+              <th class="num-col">Noise floor</th>
+              <th>Note</th>
+              <th>Role</th>
+              <th class="num-col">Resolution</th>
+              <th class="num-col">Dead-flat 8×8</th>
+              <th class="num-col">Median block SD</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      return;
+    }
+
+    const srcRows = activeBenchTab === 'presets' ? [...DATA.presets] : [...DATA.fullScorecard];
+    srcRows.sort((a, b) => {
+      if (activeBenchSort === 'floor') return a.floor - b.floor;
+      if (activeBenchSort === 'face') return Math.abs(a.face - 1) - Math.abs(b.face - 1);
+      return b.ssim - a.ssim;
+    });
+
+    const maxScale = activeBenchTab === 'presets' ? 1.4 : 1.6;
+    const limitPct = (LIMIT / maxScale) * 100;
+
+    const rowsHtml = srcRows.map((r) => {
+      const inBand = r.floor <= LIMIT;
+      const damagedFace = r.face < 0.8;
+      const isWinner = r.label === 'pn-a-encode' || r.label === 'camsim-control';
+      const overScale = r.floor > maxScale;
+      const barPct = Math.min(100, (r.floor / maxScale) * 100);
+      const overPct = Math.max(1, Math.round(((r.floor - LIMIT) / LIMIT) * 100));
+      let badge = '';
+      if (damagedFace) {
+        badge = `<span class="status-tag status-flag">DETAIL LOSS (${Math.round((1 - r.face) * 100)}%)</span>`;
+      } else if (inBand) {
+        badge = '<span class="status-tag status-pass">IN BAND</span>';
+      } else {
+        badge = `<span class="status-tag status-flag">+${overPct}% OVER</span>`;
+      }
+
+      return `
+        <tr class="${isWinner ? 'is-winner' : damagedFace ? 'is-damage' : ''}">
+          <td><span class="cand-name">${esc(r.label)}</span></td>
+          <td>
+            <div class="floor-meter">
+              <div class="floor-track" aria-hidden="true">
+                <div class="floor-limit" style="left:${limitPct.toFixed(1)}%"></div>
+                <div class="floor-fill ${inBand ? 'is-pass' : 'is-flag'}" style="width:${barPct.toFixed(1)}%"></div>
+              </div>
+              <span class="mono" style="width:48px;text-align:right;font-weight:600;color:var(--text-primary);white-space:nowrap;">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
+            </div>
+          </td>
+          <td>${badge}</td>
+          <td class="num-col">${fmt(r.face)}×</td>
+          <td class="num-col">${fmt(r.ssim, 3)}</td>
+          <td class="num-col">${fmt(r.de)}</td>
+          <td style="color:var(--text-secondary);white-space:nowrap;">${esc(repoNameFor(r.label))}</td>
+          <td class="num-col">${Math.round(r.kbps).toLocaleString()}</td>
+        </tr>`;
+    }).join('');
+
+    benchHost.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Floor (0.76)</th>
+            <th>Status</th>
+            <th class="num-col">Face sharp</th>
+            <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
+            <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Oklab ΔE</abbr></th>
+            <th>Source tool</th>
+            <th class="num-col">kbps</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  }
+
+  benchTabList.querySelectorAll('[data-bench-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeBenchTab = btn.dataset.benchTab;
+      benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      renderBenchTable();
+    });
+  });
+  bindTablistKeys(benchTabList);
+
+  benchSortGroup.querySelectorAll('[data-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeBenchSort = btn.dataset.sort;
+      benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderBenchTable();
+    });
+  });
+
+  renderBenchTable();
+
+  /* ============================================================
+     7. LAB A: COLAB DISCONNECT & SHA-256 RESUME (IN-PLACE DOM)
+     ============================================================ */
+  const resumeStripEl = document.getElementById('resumeStrip');
+  const resumeLogEl = document.getElementById('resumeLog');
+  const resumePhaseLabel = document.getElementById('resumePhaseLabel');
+  const btnResumeStart = document.getElementById('btnResumeStart');
+  const btnResumeDrop = document.getElementById('btnResumeDrop');
+  const btnResumeContinue = document.getElementById('btnResumeContinue');
+  const btnResumeReset = document.getElementById('btnResumeReset');
+
+  const HASHES = ['8f3a91c4', '4c91b7e2', 'e207d4a8', '91d3f05c', '3a72c8b1', '6f18e94d'];
+  const STATE_LABELS = {
+    pending: 'Queued',
+    rendering: 'Rendering…',
+    saved: 'Saved RGB',
+    skipped: 'Verified · Skipped',
+    lost: 'Dropped (Lost)',
+  };
+
+  let resumeTimers = [];
+  let simPhase = 'dropped';
+  let winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
+
+  function clearResumeTimers() {
+    resumeTimers.forEach((t) => clearTimeout(t));
+    resumeTimers = [];
+  }
+
+  function initResumeStrip() {
+    resumeStripEl.innerHTML = HASHES.map((_, idx) => `
+      <div class="win-cell is-pending" data-win="${idx}">
+        <svg class="hatch-bg" viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true" style="display:none;">
+          <defs>
+            <pattern id="lostCellHatch${idx}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0.5" y1="0" x2="0.5" y2="8" stroke="${C.flag}" stroke-opacity="0.30" stroke-width="1.4"/>
+            </pattern>
+          </defs>
+          <rect width="120" height="120" fill="url(#lostCellHatch${idx})"/>
+        </svg>
+        <div class="win-id"><span>W${idx + 1} · 85f</span><span class="win-icon"></span></div>
+        <div class="win-state"></div>
+        <div class="win-hash"></div>
+      </div>`
+    ).join('');
+  }
+
+  function syncResumeButtons() {
+    const activeBefore = document.activeElement;
+    const isResumeFocus = activeBefore === btnResumeStart || activeBefore === btnResumeDrop || activeBefore === btnResumeContinue;
+
+    btnResumeStart.disabled = (simPhase === 'running1' || simPhase === 'resuming');
+    btnResumeDrop.disabled = !(simPhase === 'committed3');
+    btnResumeContinue.disabled = !(simPhase === 'dropped');
+
+    [btnResumeStart, btnResumeDrop, btnResumeContinue].forEach((b) => {
+      b.classList.remove('btn-platinum', 'btn-glass', 'btn-danger-outline');
+      b.classList.add('btn-glass');
+    });
+    let nextFocusTarget = btnResumeReset;
+    if (simPhase === 'idle' || simPhase === 'complete') {
+      btnResumeStart.classList.replace('btn-glass', 'btn-platinum');
+      nextFocusTarget = btnResumeStart;
+    } else if (simPhase === 'committed3') {
+      btnResumeDrop.classList.replace('btn-glass', 'btn-danger-outline');
+      nextFocusTarget = btnResumeDrop;
+    } else if (simPhase === 'dropped') {
+      btnResumeContinue.classList.replace('btn-glass', 'btn-platinum');
+      nextFocusTarget = btnResumeContinue;
+    }
+
+    // Preserve keyboard focus when the clicked step button becomes disabled
+    if (isResumeFocus && activeBefore && activeBefore.disabled && nextFocusTarget && !nextFocusTarget.disabled) {
+      nextFocusTarget.focus();
+    }
+  }
+
+  function updateResumeDOM(phaseText, logText) {
+    if (phaseText) resumePhaseLabel.textContent = phaseText;
+    if (logText) resumeLogEl.innerHTML = logText;
+
+    const cells = resumeStripEl.querySelectorAll('.win-cell');
+    winStates.forEach((st, idx) => {
+      const cell = cells[idx];
+      if (!cell) return;
+      cell.className = `win-cell is-${st}`;
+      const hatch = cell.querySelector('.hatch-bg');
+      if (hatch) hatch.style.display = st === 'lost' ? 'block' : 'none';
+
+      const committed = st === 'saved' || st === 'skipped';
+      const iconEl = cell.querySelector('.win-icon');
+      if (iconEl) {
+        iconEl.innerHTML = st === 'skipped'
+          ? `<svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12 13 4.5" stroke="${C.pass}"/></svg>`
+          : st === 'lost'
+            ? `<svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="${C.flag}"/></svg>`
+            : '';
+      }
+      cell.querySelector('.win-state').textContent = STATE_LABELS[st];
+      cell.querySelector('.win-hash').textContent = committed
+        ? `sha256:${HASHES[idx]}`
+        : st === 'lost'
+          ? 'tail safe at W3'
+          : `waits for W${idx}`;
+    });
+    syncResumeButtons();
+  }
+
+  btnResumeStart.addEventListener('click', () => {
+    clearResumeTimers();
+    if (reducedMotion.matches) {
+      simPhase = 'committed3';
+      winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
+      updateResumeDOM(
+        'State: W1 to W3 committed (ready for step 2)',
+        '<span class="cli-pass">Committed W1 to W3</span> lossless RGB + decoded overlap tails on Google Drive. Click <strong>2. Drop Colab in W4</strong> next.'
+      );
+      return;
+    }
+    simPhase = 'running1';
+    winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
+    updateResumeDOM('State: rendering batch from window 1', 'Starting resumable batch on A100 80 GB with flock concurrency lock…');
+    const stepMs = 300;
+    [0, 1, 2].forEach((i) => {
+      resumeTimers.push(setTimeout(() => {
+        winStates[i] = 'rendering';
+        updateResumeDOM(`State: rendering W${i + 1}`, `Rendering window ${i + 1} (85 frames) with resident VAE/CLIP/T5 cache…`);
+      }, i * stepMs * 2));
+      resumeTimers.push(setTimeout(() => {
+        winStates[i] = 'saved';
+        if (i === 2) simPhase = 'committed3';
+        updateResumeDOM(
+          i === 2 ? 'State: W1 to W3 committed (click step 2 to drop)' : `State: W1 to W${i + 1} committed`,
+          `<span class="cli-pass">Committed W${i + 1}</span> lossless RGB + decoded overlap tail -> sha256:${HASHES[i]} on Drive.`
+        );
+      }, i * stepMs * 2 + stepMs));
+    });
+  });
+
+  btnResumeDrop.addEventListener('click', () => {
+    if (simPhase !== 'committed3') return;
+    clearResumeTimers();
+    simPhase = 'dropped';
+    winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
+    updateResumeDOM(
+      'State: Colab disconnected during W4 (1 window lost)',
+      '<span class="cli-flag">Session disconnected in W4.</span> Only uncommitted W4 is discarded. W1 to W3 remain hash-chained on Drive with W3 overlap tail intact.'
+    );
+  });
+
+  btnResumeContinue.addEventListener('click', () => {
+    if (simPhase !== 'dropped') return;
+    clearResumeTimers();
+    if (reducedMotion.matches) {
+      simPhase = 'complete';
+      winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
+      updateResumeDOM(
+        'State: all 6 windows committed (candidate.mp4 waiting for review)',
+        '<span class="cli-pass">Verified and skipped W1 to W3; rendered W4 to W6.</span> Candidate assembled and waiting for SHA-256 human review.'
+      );
+      return;
+    }
+    simPhase = 'resuming';
+    const stepMs = 280;
+    updateResumeDOM('State: verifying saved SHA-256 chain…', 'Re-running the exact same command. Checking W1 to W3 hashes against checkpoint journal…');
+
+    [0, 1, 2].forEach((i) => {
+      resumeTimers.push(setTimeout(() => {
+        winStates[i] = 'skipped';
+        updateResumeDOM(`State: verified W1 to W${i + 1}`, `<span class="cli-pass">Verified sha256:${HASHES[i]}</span> -> skipped W${i + 1}. Zero duplicate GPU compute.`);
+      }, (i + 1) * stepMs));
+    });
+
+    [3, 4, 5].forEach((i, offset) => {
+      resumeTimers.push(setTimeout(() => {
+        winStates[i] = 'rendering';
+        updateResumeDOM(`State: resuming at W${i + 1}`, `Loaded decoded overlap tail from W${i}. Rendering W${i + 1}…`);
+      }, 3 * stepMs + offset * stepMs * 2 + 120));
+
+      resumeTimers.push(setTimeout(() => {
+        winStates[i] = 'saved';
+        const done = i === 5;
+        if (done) simPhase = 'complete';
+        updateResumeDOM(
+          done ? 'State: all 6 windows committed (candidate.mp4 waiting for review)' : `State: committed W${i + 1}`,
+          done
+            ? '<span class="cli-pass">Complete: 6 of 6 windows verified and assembled.</span> Waiting as candidate.mp4 for SHA-256 human acceptance review.'
+            : `<span class="cli-pass">Committed W${i + 1}</span> -> sha256:${HASHES[i]}.`
+        );
+      }, 3 * stepMs + offset * stepMs * 2 + stepMs + 120));
+    });
+  });
+
+  btnResumeReset.addEventListener('click', () => {
+    clearResumeTimers();
+    simPhase = 'idle';
+    winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
+    updateResumeDOM('State: ready (0 of 6 windows rendered)', 'Click <strong>1. Start run (W1 to W3)</strong> to begin, then simulate a Colab disconnect and SHA-256 resume.');
+  });
+
+  initResumeStrip();
+  updateResumeDOM(
+    'Pre-loaded at W4 disconnect (3 saved): click Step 3 to resume, or Reset for 1 to 3',
+    '<span class="cli-flag">Colab dropped in W4.</span> W1 to W3 stay committed in a SHA-256 chain. Click <strong>3. Run same command again</strong> to watch W1 to W3 verify, skip, and finish W4 to W6.'
+  );
+
+  /* ============================================================
+     8. LAB B: ADAPTIVE WINDOW FILMSTRIP PLANNER
+     ============================================================ */
+  const frameSlider = document.getElementById('frameSlider');
+  const frameValEl = document.getElementById('frameVal');
+  const secValEl = document.getElementById('secVal');
+  const pmFixedWin = document.getElementById('pmFixedWin');
+  const pmFixedTail = document.getElementById('pmFixedTail');
+  const pmAdaptPick = document.getElementById('pmAdaptPick');
+  const pmAdaptTail = document.getElementById('pmAdaptTail');
+  const fixedTrackStat = document.getElementById('fixedTrackStat');
+  const adaptTrackStat = document.getElementById('adaptTrackStat');
+  const fixedFilmstrip = document.getElementById('fixedFilmstrip');
+  const adaptFilmstrip = document.getElementById('adaptFilmstrip');
+  const framePresetBtns = document.querySelectorAll('[data-frames]');
+
+  function planWindows(n, segLen, overlap = 5) {
+    const step = segLen - overlap;
+    const count = n <= segLen ? 1 : 1 + Math.ceil((n - segLen) / step);
+    const padded = segLen + (count - 1) * step;
+    const padFrames = padded - n;
+    const segments = [];
+    for (let i = 0; i < count; i++) {
+      const start = i * step;
+      const end = start + segLen;
+      const ov = i === 0 ? 0 : overlap;
+      const realStart = start + ov;
+      const realCount = Math.max(0, Math.min(n, end) - realStart);
+      const padCount = Math.max(0, end - Math.max(n, realStart));
+      segments.push({ index: i + 1, segLen, ov, realCount, padCount });
+    }
+    return { segLen, count, padded, padFrames, segments };
+  }
+
+  function bestAdaptive(n) {
+    let best = null;
+    for (const seg of [81, 85, 89]) {
+      const plan = planWindows(n, seg, 5);
+      if (!best || plan.count < best.count || (plan.count === best.count && plan.padFrames < best.padFrames)) {
+        best = plan;
+      }
+    }
+    return best;
+  }
+
+  function renderFilmstripBars(host, plan) {
+    const uid = host.id;
+    host.innerHTML = plan.segments.map((seg) => {
+      const ovPct = (seg.ov / seg.segLen) * 100;
+      const realPct = (seg.realCount / seg.segLen) * 100;
+      const padPct = (seg.padCount / seg.segLen) * 100;
+      const severe = seg.padCount > 40;
+      const labelRight = severe && seg.realCount <= 8;
+      const hatchCol = severe ? C.flag : C.textMuted;
+      const patId = `padH_${uid}_${seg.index}`;
+      const padSvg = `<svg viewBox="0 0 400 44" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs><pattern id="${patId}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0.5" y1="0" x2="0.5" y2="8" stroke="${hatchCol}" stroke-width="1.8"/></pattern></defs><rect width="400" height="44" fill="url(#${patId})"/></svg>`;
+      return `
+        <div class="fstrip-win" style="flex:${seg.segLen} 1 0;" title="Window ${seg.index}: ${seg.ov} overlap + ${seg.realCount} real + ${seg.padCount} pad frames">
+          ${seg.ov ? `<div class="fstrip-overlap" style="width:${ovPct.toFixed(2)}%"></div>` : ''}
+          ${seg.realCount ? `<div class="fstrip-real" style="width:${realPct.toFixed(2)}%"></div>` : ''}
+          ${seg.padCount ? `<div class="fstrip-pad ${severe ? '' : 'is-minor'}" style="width:${padPct.toFixed(2)}%">${padSvg}</div>` : ''}
+          <span class="fstrip-win-label ${labelRight ? 'is-right' : ''}">W${seg.index}: ${seg.realCount}r${seg.padCount ? ` + ${seg.padCount}p` : ''}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function updatePlanner() {
+    const n = Number(frameSlider.value);
+    const secs = fmt(n / 16);
+    frameValEl.textContent = n;
+    secValEl.textContent = secs;
+
+    framePresetBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.frames) === n));
+    });
+
+    const fixed = planWindows(n, 81, 5);
+    const adapt = bestAdaptive(n);
+    const degenerate = fixed.padFrames > 40;
+    const winWord = (c) => (c === 1 ? '1 window' : `${c} windows`);
+
+    pmFixedWin.textContent = `${fixed.count} win`;
+    pmFixedWin.className = `pmetric-v ${degenerate ? 'is-flag' : ''}`;
+    pmFixedTail.textContent = `${fixed.padFrames}f`;
+    pmFixedTail.className = `pmetric-v ${degenerate ? 'is-flag' : ''}`;
+    pmAdaptPick.textContent = `${adapt.segLen}f (${adapt.count} win)`;
+    pmAdaptTail.textContent = `${adapt.padFrames}f`;
+
+    frameSlider.setAttribute(
+      'aria-valuetext',
+      `${n} frames (${secs} seconds): fixed ${fixed.padFrames} cloned frames, adaptive ${adapt.padFrames} cloned frames`
+    );
+
+    fixedTrackStat.textContent = `${winWord(fixed.count)} · ${fixed.padded} padded (${fixed.padFrames} cloned${degenerate ? ': ghosting risk' : ''})`;
+    fixedTrackStat.className = 'filmstrip-track-stat ' + (degenerate ? 'is-flag' : '');
+    adaptTrackStat.textContent = `${winWord(adapt.count)} at ${adapt.segLen}f · ${adapt.padded} padded (${adapt.padFrames} cloned)`;
+
+    renderFilmstripBars(fixedFilmstrip, fixed);
+    renderFilmstripBars(adaptFilmstrip, adapt);
+  }
+
+  frameSlider.addEventListener('input', updatePlanner);
+  framePresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      frameSlider.value = btn.dataset.frames;
+      updatePlanner();
+    });
+  });
+  updatePlanner();
+
+  /* ============================================================
+     9. LAB C: ADAPTER DELTA COMPLETENESS + RENDER PROFILES
+     ============================================================ */
+  const adapterBarsEl = document.getElementById('adapterBars');
+  const ADAPTER_INFO = [
+    { key: 'i2v', title: 'LightX2V I2V step-distill', note: 'Pair-only loaders silently skip all 285 direct .diff tensors, softening hair detail.' },
+    { key: 't2v', title: 'LightX2V T2V step-distill', note: 'Explicitly skips channel-mismatched patch_embedding.diff for SCAIL-2 multi-condition width.' },
+    { key: 'relight', title: 'SCAIL-2 official relighting LoRA', note: '400 verified LoRA pairs fused alongside fast or hero stacks.' },
+    { key: 'dpo', title: 'SCAIL-2 bias-aware DPO LoRA', note: '400 verified LoRA pairs; verified in full during geometry ablations.' },
+  ];
+
+  const maxTensors = 488 + 285;
+  adapterBarsEl.innerHTML = `
+    <div class="adapter-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--text-primary);"></span>Standard LoRA matrix pairs</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--signal-delta);"></span>Direct .diff / .diff_b deltas preserved by RecastKit</span>
+    </div>` +
+    ADAPTER_INFO.map((item) => {
+      const c = DATA.adapterCounts[item.key];
+      const total = c.pairs + c.direct;
+      const pPct = (c.pairs / maxTensors) * 100;
+      const dPct = (c.direct / maxTensors) * 100;
+      return `
+        <div class="adapter-row">
+          <div class="adapter-row-top">
+            <span class="adapter-row-name">${esc(item.title)} (<code>${item.key}</code>)</span>
+            <span class="adapter-row-count">${c.pairs} LoRA pairs${c.direct ? ` + <span class="delta-highlight">${c.direct} direct .diff</span>` : ' + 0 direct'} = ${total}</span>
+          </div>
+          <div class="tensor-track" role="img" aria-label="${c.pairs} LoRA pairs and ${c.direct} direct diff tensors">
+            <div class="tensor-pairs" style="width:${pPct.toFixed(1)}%"></div>
+            ${c.direct ? `<div class="tensor-direct" style="width:${dPct.toFixed(1)}%"></div>` : ''}
+          </div>
+          <div class="adapter-row-note">${esc(item.note)}</div>
+        </div>`;
+    }).join('');
+
+  const PROFILES_VIEW = [
+    { id: 'fast', stack: "['t2v']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Fastest baseline (skips T2V patch_embedding.diff).' },
+    { id: 'fast-relight', stack: "['t2v', 'relight']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Default Colab runbook choice with official relighting LoRA.' },
+    { id: 'control16', stack: "['i2v']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps (89/5)', note: 'Full I2V delta stack (488 pairs + 285 .diff).' },
+    { id: 'hero-relight', stack: "['relight']", steps: '40', cfg: '4.0', shift: '5.0', fps: '16 fps', note: 'Undistilled BF16 UniPC quality ceiling (5× steps).' },
+  ];
+
+  const profileTabsEl = document.getElementById('profileTabs');
+  const profilePanelEl = document.getElementById('profilePanel');
+  const profileKvEl = document.getElementById('profileKv');
+  const profileCmdEl = document.getElementById('profileCmd');
+  const profileCopyBtn = document.getElementById('profileCopyBtn');
+  const profileCopyLabel = document.getElementById('profileCopyLabel');
+  let activeProfileId = 'fast-relight';
+  let currentProfileCmdRaw = '';
+
+  function initProfileInspector() {
+    profileTabsEl.innerHTML = PROFILES_VIEW.map((p) =>
+      `<button class="preset-pill" type="button" role="tab" id="prof-tab-${p.id}" data-prof="${p.id}" aria-selected="${p.id === activeProfileId}" aria-controls="profilePanel">${esc(p.id)}</button>`
+    ).join('');
+
+    profileTabsEl.querySelectorAll('[data-prof]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.prof === activeProfileId) return;
+        activeProfileId = btn.dataset.prof;
+        updateProfileView();
+      });
+    });
+    profileCopyBtn.addEventListener('click', () => {
+      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel);
+    });
+    bindTablistKeys(profileTabsEl);
+    updateProfileView();
+  }
+
+  function updateProfileView() {
+    profileTabsEl.querySelectorAll('[data-prof]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.prof === activeProfileId));
+    });
+    profilePanelEl.setAttribute('aria-labelledby', `prof-tab-${activeProfileId}`);
+    const p = PROFILES_VIEW.find((x) => x.id === activeProfileId);
+    profileKvEl.innerHTML = `
+      <tr><td>Profile key</td><td>${esc(p.id)}</td></tr>
+      <tr><td>Adapter stack</td><td>${esc(p.stack)}</td></tr>
+      <tr><td><abbr title="Sampling steps / Classifier-Free Guidance / Flow-matching shift">Steps / CFG / Shift</abbr></td><td>${p.steps} / ${p.cfg} / ${p.shift}</td></tr>
+      <tr><td>Render cadence</td><td>${esc(p.fps)}</td></tr>
+      <tr><td>Role</td><td style="font-family:var(--font-body);color:var(--text-secondary);">${esc(p.note)}</td></tr>
+    `;
+    currentProfileCmdRaw = `recast modernize manifest --from manifest.json --profile ${p.id} --adaptive-windows --output run.json`;
+    profileCmdEl.innerHTML = `<span class="install-prompt">$ </span>recast modernize manifest \\\n  --from manifest.json \\\n  --profile ${esc(p.id)} \\\n  --adaptive-windows \\\n  --output run.json`;
+  }
+  initProfileInspector();
+
+  /* ============================================================
+     10. 6-STAGE PIPELINE STEPPER (IN-PLACE TABS, ZERO FOCUS LOSS)
+     ============================================================ */
+  const STAGES = [
+    {
+      idx: 'STAGE 01',
+      short: 'Inventory',
+      title: 'Inventory and character profile',
+      hw: 'CPU · Local',
+      files: 'jobs.py · media.py · cli.py',
+      why: 'Freezes exact source SHA-256 hashes, codec, fps, rotation, and audio offsets while deduplicating identical files into aliases so a clip is never rendered twice.',
+      fixes: [
+        'Zero hardcoded characters: supply any JSON modeled on examples/demo-character.json',
+        'Path-traversal guard blocks archive or source paths escaping the working root',
+        'Editing a prompt or reference image invalidates stale resume fingerprints automatically',
+      ],
+      ioIn: 'inputs/*.mp4 + character.json + refs/',
+      ioOut: 'manifest.json (SHA-256 source fingerprints + alias map)',
+    },
+    {
+      idx: 'STAGE 02',
+      short: 'Prepare & Mask',
+      title: 'Canvas normalize and subject masking',
+      hw: 'GPU / Seeded',
+      files: 'masks.py · track_v2.py · batch.py',
+      why: 'Builds aligned render-canvas inputs (512×896 or 512×704), pose-matched RGBA reference cutouts, and verified subject masks without crashing between WAN and SAM.',
+      fixes: [
+        'Scoped native decord bridge prevents WAN torch-bridge .asnumpy() crashes inside SAM 3',
+        'Supports explicit subject_seed PNG or full binary subject_mask for multi-person scenes',
+        'Optional YuNet face_blur_model isolates source-identity leakage strictly to the tracked subject',
+      ],
+      ioIn: 'Normalized canvas + subject_seed or SAM 3 weights',
+      ioOut: 'Aligned mask tensors + pose-matched reference inputs',
+    },
+    {
+      idx: 'STAGE 03',
+      short: '14B Engine',
+      title: 'Zero-copy meta BF16 load and adapter fusion',
+      hw: 'A100 80 GB',
+      files: 'runtime.py · engine_v2.py',
+      why: 'Constructs the 14B SCAIL-2 DiT on PyTorch meta in BF16 (assign=True), rebuilds RoPE frequencies, keeps T5 on CPU, and caches VAE/CLIP/T5 embeddings across windows.',
+      fixes: [
+        'Safely converts FSDP2 checkpoints to BF16 safetensors (987 to 1,307 tensors)',
+        'Verifies all 488 LoRA pairs and 285 direct .diff tensors (never silently drops deltas)',
+        'Explicitly skips channel-mismatched patch_embedding.diff on T2V adapters',
+      ],
+      ioIn: 'Pinned SCAIL-2 BF16 checkpoint + verified adapter stack',
+      ioOut: 'Resident A100 80 GB DiT + ConditioningCache',
+    },
+    {
+      idx: 'STAGE 04',
+      short: 'Window Journal',
+      title: 'Seekable adaptive windows and SHA-256 chain',
+      hw: 'Resumable',
+      files: 'pipeline_v2.py · queue_v2.py',
+      why: 'Commits lossless RGB frames and the exact decoded overlap tail after every completed window, chained by SHA-256 to its predecessor on durable storage.',
+      fixes: [
+        'Colab disconnects cost at most one window; re-running the same command resumes at the next window',
+        'Adaptive {81, 85, 89} window planner prevents 75-frame cloned tail double-exposure',
+        'flock worker guard, CU budget limiter, and one automatic CUDA exit-75 restart',
+      ],
+      ioIn: 'Seekable sampler plan + prior window overlap tail',
+      ioOut: 'Per-window lossless RGB + chained SHA-256 journal JSON',
+    },
+    {
+      idx: 'STAGE 05',
+      short: 'Linear Finish',
+      title: 'Post-VRAM finishing and exact AAC restore',
+      hw: 'Post-VRAM',
+      files: 'finish_v2.py · scripts/modernization_models.py',
+      why: 'Releases diffusion VRAM before running optional GIMM-VFI, MatAnyone 2, or RelayVSR adapters via explicit argv lists, then muxes back to exact source dimensions and audio timing.',
+      fixes: [
+        'Linear-light sRGB to linear compositing with occlusion, contact, and shadow mattes',
+        'Exposed-actor safety rule refuses frames leaking original actor pixels without a clean plate',
+        'Stream-copies or AAC-restores audio with verified source PTS duration alignment',
+      ],
+      ioIn: 'Assembled window RGB + optional neural adapters',
+      ioOut: '<checkpoint>/candidates/<job_id>/candidate.mp4',
+    },
+    {
+      idx: 'STAGE 06',
+      short: 'Ruler & Release',
+      title: 'CPU tells check and SHA-256 release gate',
+      hw: 'CPU-only QA',
+      files: 'realism/tells.py · realism/evaluate.py · qa_v2.py',
+      why: 'Separates technical file integrity from human visual approval, scores the candidate on the 5 tells, and publishes only after an explicit SHA-256-matched review record.',
+      fixes: [
+        'Technical completion never auto-publishes without a human accept review JSON',
+        'Refuses to overwrite existing released masters when content hashes differ',
+        'Generates 1:1 synced face and hair inspection strips via recast compare',
+      ],
+      ioIn: 'candidate.mp4 + human review.json (SHA-256 matched)',
+      ioOut: 'Verified final master + deduplicated alias exports',
+    },
+  ];
+
+  const stageRailEl = document.getElementById('stageRail');
+  const stagePanelEl = document.getElementById('stagePanel');
+  let activeStage = 0;
+
+  function initStages() {
+    stageRailEl.innerHTML = STAGES.map((s, idx) => `
+      <button class="stage-btn" type="button" role="tab" id="stage-tab-${idx}" aria-selected="${idx === activeStage}" aria-controls="stagePanel" data-stage="${idx}">
+        <span class="stage-idx">${s.idx}</span>
+        <span class="stage-name">${esc(s.short)}</span>
+        <span class="stage-hw">${esc(s.hw)}</span>
+      </button>`
+    ).join('');
+
+    stageRailEl.querySelectorAll('.stage-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.stage);
+        if (next === activeStage) return;
+        activeStage = next;
+        updateStageView();
+      });
+    });
+    bindTablistKeys(stageRailEl);
+    updateStageView();
+  }
+
+  function updateStageView() {
+    stageRailEl.querySelectorAll('.stage-btn').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(Number(btn.dataset.stage) === activeStage));
+    });
+    const s = STAGES[activeStage];
+    stagePanelEl.setAttribute('aria-labelledby', `stage-tab-${activeStage}`);
+    stagePanelEl.innerHTML = `
+      <div class="stage-panel-main">
+        <div class="stage-panel-head">
+          <h4 class="stage-panel-title">${esc(s.idx)}: ${esc(s.title)}</h4>
+          <span class="stage-files">${esc(s.files)}</span>
+        </div>
+        <p class="stage-why">${esc(s.why)}</p>
+        <ul class="stage-fixes">
+          ${s.fixes.map((f) => `<li><span class="fix-bullet" aria-hidden="true"></span><span>${esc(f)}</span></li>`).join('')}
+        </ul>
+      </div>
+      <div class="stage-io-box">
+        <div>
+          <div class="stage-io-label">Execution tier</div>
+          <div class="stage-io-val">${esc(s.hw)}</div>
+        </div>
+        <div>
+          <div class="stage-io-label">Inputs</div>
+          <div class="stage-io-val">${esc(s.ioIn)}</div>
+        </div>
+        <div>
+          <div class="stage-io-label">Verified output artifact</div>
+          <div class="stage-io-val" style="color:var(--signal-pass);">${esc(s.ioOut)}</div>
+        </div>
+      </div>
+    `;
+  }
+  initStages();
+
+  /* ============================================================
+     11. FILTERABLE COLLAPSIBLE CODE MAP
+     ============================================================ */
+  const CODE_MAP = [
+    { path: 'src/recast_kit/realism/tells.py', cat: 'checker', area: 'CPU Checker', role: 'Five-tell clip analyzer (fps, hf%, Oklab skin, hair boil, banding, verdict)' },
+    { path: 'src/recast_kit/realism/probe.py', cat: 'checker', area: 'CPU Checker', role: 'Native full-resolution 8×8 block noise floor and dead-flat percentage probe' },
+    { path: 'src/recast_kit/realism/evaluate.py', cat: 'checker', area: 'CPU Checker', role: 'Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair ratio' },
+    { path: 'src/recast_kit/realism/make_compare.py', cat: 'checker', area: 'CPU Checker', role: 'Synced 1×2, 2×2, and 1:1 face or hair crop inspection video generator' },
+    { path: 'src/recast_kit/jobs.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Character profile JSON loader, deterministic job fingerprinting, atomic JSON writes' },
+    { path: 'src/recast_kit/runtime.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Pinned SCAIL-2 setup, FSDP2 to BF16 converter (987 to 1,307 tensors), meta BF16 load' },
+    { path: 'src/recast_kit/pipeline_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Versioned render profiles, adaptive {81, 85, 89} window planner, lineage hashing' },
+    { path: 'src/recast_kit/engine_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Seekable sampler hooks, resident ConditioningCache, verified 488+285 delta fusion' },
+    { path: 'src/recast_kit/queue_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Resumable window journal, flock concurrency guard, Colab CU budget limiter' },
+    { path: 'src/recast_kit/finish_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Linear-light compositing, exposed-actor safety guard, post-VRAM adapter hooks' },
+    { path: 'src/recast_kit/qa_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Technical contract QC and SHA-256-bound human review and release publisher' },
+    { path: 'hf_space/app.py', cat: 'demos', area: 'Notebooks & Space', role: 'CPU Gradio Space demo source (single clip tells + pairwise A/B compare)' },
+    { path: 'notebooks/Try_the_checker.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Free Colab CPU notebook for uploading and scoring any clip without local setup' },
+    { path: 'notebooks/RecastKit_Colab.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Colab A100 80 GB notebook keeping weights and window checkpoints on Google Drive' },
+  ];
+
+  const codeMapBody = document.getElementById('codeMapBody');
+  const codeMapFilters = document.getElementById('codeMapFilters');
+  let activeCodeCat = 'all';
+
+  function renderCodeMap() {
+    const filtered = activeCodeCat === 'all' ? CODE_MAP : CODE_MAP.filter((r) => r.cat === activeCodeCat);
+    codeMapBody.innerHTML = filtered.map((r) => `
+      <tr>
+        <td><a href="${REPO}/blob/main/${esc(r.path)}" target="_blank" rel="noopener"><code>${esc(r.path)}</code></a></td>
+        <td class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${esc(r.area)}</td>
+        <td style="color:var(--text-secondary);">${esc(r.role)}</td>
+      </tr>`
+    ).join('');
+  }
+
+  codeMapFilters.querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCodeCat = btn.dataset.cat;
+      codeMapFilters.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderCodeMap();
+    });
+  });
+  renderCodeMap();
+
+  /* ============================================================
+     12. MOBILE MENU & SCROLL-SPY
+     ============================================================ */
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileNav = document.getElementById('mobileNav');
+
+  function closeMobileNav(restoreFocus = false) {
+    if (!mobileNav.classList.contains('is-open')) return;
+    mobileNav.classList.remove('is-open');
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) mobileMenuBtn.focus();
+  }
+
+  mobileMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = mobileNav.classList.toggle('is-open');
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+  });
+  mobileNav.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => closeMobileNav(false));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMobileNav(true);
+  });
+  document.addEventListener('click', (e) => {
+    if (!mobileNav.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+      closeMobileNav(false);
+    }
+  });
+
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = ['finding', 'checker', 'benchmarks', 'engine', 'run-it']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  if ('IntersectionObserver' in window && sections.length) {
+    const secObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        navLinks.forEach((l) => {
+          if (l.dataset.section === id) l.setAttribute('aria-current', 'location');
+          else l.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-25% 0px -60% 0px' });
+    sections.forEach((s) => secObs.observe(s));
+  }
+})();
