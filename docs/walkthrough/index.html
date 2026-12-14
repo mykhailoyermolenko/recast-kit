@@ -7,6 +7,9 @@
   <meta name="description" content="A CPU-only checker that measures five AI video tells against real phone footage, paired with a resumable SCAIL-2 14B character-replacement batch engine.">
   <meta name="theme-color" content="#07080a">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,11 +21,38 @@
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="#finding">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.5" fill="#13161d" stroke="rgba(255,255,255,0.16)" stroke-width="1.25"/>
-          <path d="M8.5 13V9.5C8.5 8.95 8.95 8.5 9.5 8.5H13M19 8.5H22.5C23.05 8.5 23.5 8.95 23.5 9.5V13M23.5 19V22.5C23.5 23.05 23.05 23.5 22.5 23.5H19M13 23.5H9.5C8.95 23.5 8.5 23.05 8.5 22.5V19" fill="none" stroke="#f4f6fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="16" cy="16" r="4.5" fill="none" stroke="#a3aab8" stroke-width="1.35"/>
-          <circle cx="16" cy="16" r="1.9" fill="#34d399"/>
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-rk-bg" x1="8" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#191D26"/>
+              <stop offset="52%" stop-color="#0D0F14"/>
+              <stop offset="100%" stop-color="#06070A"/>
+            </linearGradient>
+            <linearGradient id="nav-rk-rim" x1="32" y1="1.5" x2="32" y2="62.5" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5B667B"/>
+              <stop offset="44%" stop-color="#252B37"/>
+              <stop offset="100%" stop-color="#141720"/>
+            </linearGradient>
+            <linearGradient id="nav-rk-spec" x1="15" y1="1.5" x2="49" y2="1.5" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="nav-rk-rail" x1="20" y1="20.5" x2="20" y2="49.5" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#DCE3EE"/>
+              <stop offset="58%" stop-color="#B9C3D4"/>
+              <stop offset="100%" stop-color="#8791A4"/>
+            </linearGradient>
+            <linearGradient id="nav-rk-front" x1="25" y1="14.5" x2="48" y2="49.5" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="46%" stop-color="#E6EBF3"/>
+              <stop offset="100%" stop-color="#A6B0C2"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#nav-rk-bg)" stroke="url(#nav-rk-rim)" stroke-width="1.5"/>
+          <line x1="16" y1="1.5" x2="48" y2="1.5" stroke="url(#nav-rk-spec)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16 21.9 C16 21.13 16.63 20.5 17.4 20.5 H24.4 V31.4 H24.9 V39.0 H24.4 V48.3 C24.4 48.96 23.86 49.5 23.2 49.5 H17.4 C16.63 49.5 16 48.87 16 48.1 Z" fill="url(#nav-rk-rail)"/>
+          <path d="M24.4 15.9 C24.4 15.13 25.03 14.5 25.8 14.5 H39 C44.7 14.5 48.6 18.2 48.6 23.7 V29.5 C48.6 31.0 48.0 32.4 46.9 33.45 L41.5 38.55 L48.8 48.35 C49.25 48.95 48.82 49.5 48.08 49.5 H39.8 C39.32 49.5 38.88 49.26 38.61 48.86 L32 39.2 H24.4 V31.2 H37.5 C39.35 31.2 40.5 30.05 40.5 28.25 V25.35 C40.5 23.55 39.35 22.4 37.5 22.4 H24.4 Z" fill="url(#nav-rk-front)"/>
         </svg>
         <span class="brand-name">RecastKit</span>
         <span class="brand-meta" aria-hidden="true">v0.1.0</span>

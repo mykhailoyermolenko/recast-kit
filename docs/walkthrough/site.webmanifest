@@ -1,0 +1,30 @@
+{
+  "name": "RecastKit",
+  "short_name": "RecastKit",
+  "description": "CPU AI video tells checker and resumable SCAIL-2 character-replacement batch engine.",
+  "theme_color": "#07080a",
+  "background_color": "#07080a",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
