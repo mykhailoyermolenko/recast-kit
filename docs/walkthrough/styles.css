@@ -1762,6 +1762,8 @@ a.btn-ghost:hover {
 .loupe-canvas-frame canvas {
   display: block;
   width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
   aspect-ratio: 420 / 210;
   height: auto;
   border-radius: var(--r-xs);
@@ -3249,6 +3251,33 @@ input[type="range"]::-moz-range-thumb {
   .stage-panel {
     grid-template-columns: 1fr;
   }
+  /* Stacked: the clue readout sits right under the clue strip, so a tap shows
+     its result on screen; the printed CLI output follows. */
+  .contact-sheet-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .film-strip-wrap {
+    display: contents;
+  }
+  .film-strip-wrap > .strip-mobile-hint {
+    order: 1;
+    margin: var(--strip-pad-y, 22px) var(--strip-pad-x, 24px) 0;
+  }
+  .film-strip-wrap > .film-frames {
+    order: 2;
+    margin: var(--frames-top, 22px) var(--strip-pad-x, 24px) var(--strip-pad-y, 22px);
+  }
+  .contact-sheet-grid > .loupe-panel {
+    order: 3;
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .film-strip-wrap > .cli-evidence {
+    order: 4;
+    margin: 0 var(--strip-pad-x, 24px) var(--strip-pad-y, 22px);
+    border-top: none;
+  }
   .film-strip-wrap,
   .planner-slider-card,
   .adapter-bars {
@@ -3459,6 +3488,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 640px) {
+  .contact-sheet-grid {
+    --strip-pad-x: 16px;
+    --strip-pad-y: 16px;
+    --frames-top: 10px;
+  }
   .hero-svg-wrap {
     display: none;
   }
