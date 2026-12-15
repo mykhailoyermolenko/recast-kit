@@ -3480,21 +3480,6 @@ input[type="range"]::-moz-range-thumb {
   .grain-story {
     min-height: calc(1.52em * 3);
   }
-  .overview-flow {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .overview-flow li + li::before {
-    left: 22px;
-    top: -12px;
-    width: 1px;
-    height: 10px;
-  }
-  .overview-flow li + li::after {
-    left: 19px;
-    top: -8px;
-    transform: rotate(135deg);
-  }
   .resume-progress {
     margin: 0 -16px;
   }
@@ -3607,21 +3592,30 @@ input[type="range"]::-moz-range-thumb {
   .hero-links {
     order: -1;
   }
-  .install-tabs {
-    grid-template-columns: 1fr;
-  }
-  .install-tab-indicator {
-    display: none;
-  }
+  /* Phones keep both tabs side by side; labels sit at the top when one wraps. */
   .install-tab {
-    border-right: none;
-    border-bottom: 1px solid var(--border-hairline);
+    padding: 10px 12px;
+    justify-content: flex-start;
   }
-  .install-tab:last-of-type {
-    border-bottom: none;
+  /* Phones keep the 3 steps in one row, so each track stays short. */
+  .overview-flow {
+    gap: 14px;
   }
-  .install-tab[aria-selected="true"] {
-    border-bottom-color: var(--platinum);
+  .overview-flow li {
+    padding: 8px;
+  }
+  .overview-flow li + li::before {
+    left: -12px;
+    width: 9px;
+  }
+  .overview-flow li + li::after {
+    left: -8px;
+    top: calc(50% - 2.5px);
+    width: 5px;
+    height: 5px;
+  }
+  .flow-step-v {
+    font-size: 0.84rem;
   }
   .install-code {
     white-space: pre-wrap;
@@ -3642,15 +3636,15 @@ input[type="range"]::-moz-range-thumb {
   .lab-head {
     padding: 16px;
   }
+  /* Fold rows line up with the 16px lab text on phones. */
+  .lab-more > summary {
+    padding: 0 16px;
+  }
   .overview-links a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     padding: 0 4px;
-  /* Fold rows line up with the 16px lab text on phones. */
-  .lab-more > summary {
-    padding: 0 16px;
-  }
   }
   .pill-tablist {
     width: 100%;
@@ -3819,5 +3813,23 @@ input[type="range"]::-moz-range-thumb {
   .fstrip-win {
     flex: none !important;
     width: 100%;
+  }
+}
+
+/* Very narrow phones: the 3 steps stack, with the arrow pointing down. */
+@media (max-width: 359px) {
+  .overview-flow {
+    grid-template-columns: 1fr;
+  }
+  .overview-flow li + li::before {
+    left: 22px;
+    top: -12px;
+    width: 1px;
+    height: 10px;
+  }
+  .overview-flow li + li::after {
+    left: 20px;
+    top: -8px;
+    transform: rotate(135deg);
   }
 }
