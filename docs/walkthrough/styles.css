@@ -741,6 +741,18 @@ a.btn-ghost:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+#installHint,
+#installCode {
+  display: grid;
+}
+.install-variant {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+.install-variant.is-active {
+  visibility: visible;
+}
 .install-prompt {
   color: var(--signal-pass);
   user-select: none;

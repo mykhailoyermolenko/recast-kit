@@ -131,13 +131,26 @@
   const heroSecondaryAction = document.getElementById('heroSecondaryAction');
   const heroSecondaryLabel = document.getElementById('heroSecondaryLabel');
 
+  installHint.innerHTML = Object.keys(INSTALL_SNIPPETS)
+    .map((m) => `<span class="install-variant" data-mode="${m}">${esc(INSTALL_SNIPPETS[m].hint)}</span>`).join('');
+  installCode.innerHTML = Object.keys(INSTALL_SNIPPETS)
+    .map((m) => `<span class="install-variant" data-mode="${m}">${INSTALL_SNIPPETS[m].html}</span>`).join('');
+
   function renderInstallMode(mode) {
     currentInstallMode = mode;
     if (installTabsEl) installTabsEl.dataset.mode = mode;
     installTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
     installPanel.setAttribute('aria-labelledby', mode === 'cpu' ? 'tab-cpu' : 'tab-gpu');
-    installHint.textContent = INSTALL_SNIPPETS[mode].hint;
-    installCode.innerHTML = INSTALL_SNIPPETS[mode].html;
+    // Both modes stay rendered in one grid cell; only the active one is visible,
+    // so the box keeps the taller height and nothing below it jumps on a switch.
+    installHint.querySelectorAll('[data-mode]').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.mode === mode);
+    });
+    installCode.querySelectorAll('[data-mode]').forEach((el) => {
+      const on = el.dataset.mode === mode;
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-hidden', String(!on));
+    });
 
     if (mode === 'gpu') {
       heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb';
