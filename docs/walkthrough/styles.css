@@ -2290,18 +2290,24 @@ input[type="range"]::-moz-range-thumb {
   background: var(--signal-flag);
 }
 
-@keyframes studioSheen {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+/* A rendering window fills once along its bottom edge for the length of one
+   demo render step, then the cell turns "saved". No looping. */
+@keyframes winFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 .win-cell.is-rendering::after {
   content: "";
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
   pointer-events: none;
   z-index: 1;
-  background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.14) 50%, transparent 100%);
-  animation: studioSheen 1.4s linear infinite;
+  background: rgba(251, 191, 36, 0.75);
+  transform-origin: left center;
+  animation: winFill 300ms linear forwards;
 }
 
 .window-strip {
