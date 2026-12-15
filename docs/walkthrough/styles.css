@@ -3003,6 +3003,46 @@ input[type="range"]::-moz-range-thumb {
 .notes-block {
   margin-top: 52px;
 }
+/* Fold rows: the headline and summary stay visible; the demo or detail opens on demand. */
+.lab-more > summary,
+.notes-more > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 26px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.notes-more > summary {
+  padding: 0 4px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.lab-more > summary::-webkit-details-marker,
+.notes-more > summary::-webkit-details-marker {
+  display: none;
+}
+.lab-more > summary:hover,
+.notes-more > summary:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+.lab-more[open] > summary {
+  border-bottom: 1px solid var(--border-hairline);
+}
+.lab-more[open] .codemap-chevron,
+.notes-more[open] .codemap-chevron {
+  transform: rotate(180deg);
+}
+.notes-more[open] .notes-ledger {
+  border-top: none;
+}
 .notes-head {
   display: flex;
   justify-content: space-between;
@@ -3596,6 +3636,10 @@ input[type="range"]::-moz-range-thumb {
     align-items: center;
     min-height: 44px;
     padding: 0 4px;
+  /* Fold rows line up with the 16px lab text on phones. */
+  .lab-more > summary {
+    padding: 0 16px;
+  }
   }
   .pill-tablist {
     width: 100%;
