@@ -209,7 +209,7 @@ table,
 }
 
 code:not(pre code) {
-  font-size: 0.86em;
+  font-size: max(0.86em, 12px);
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid var(--border-subtle);
   border-radius: 5px;
@@ -1258,16 +1258,6 @@ a.btn-ghost:hover {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  transition: background-color var(--dur-mid) var(--ease-out);
-}
-.overview-track:hover {
-  background: rgba(255, 255, 255, 0.016);
-}
-.overview-flow .flow-arrow {
-  transition: transform var(--dur-mid) var(--ease-out);
-}
-.overview-track:hover .overview-flow .flow-arrow {
-  transform: translateX(2px);
 }
 .overview-track:first-child {
   border-right: 1px solid var(--border-hairline);
