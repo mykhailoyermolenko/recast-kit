@@ -1607,7 +1607,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           </defs>
           <rect width="120" height="120" fill="url(#lostCellHatch${idx})"/>
         </svg>
-        <div class="win-id"><span>W${idx + 1} · 85 frames</span><span class="win-icon"></span></div>
+        <div class="win-id"><span>Window ${idx + 1}</span><span class="win-icon"></span></div>
         <div class="win-state"></div>
         <div class="win-hash"></div>
       </div>`
@@ -1673,7 +1673,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           ? 'renders again'
           : st === 'rendering'
             ? 'saves when done'
-            : idx === 0 ? 'renders first' : `waits for W${idx}`;
+            : idx === 0 ? 'renders first' : `waits for window ${idx}`;
     });
     const savedCount = winStates.filter((s) => s === 'saved' || s === 'skipped').length;
     const skippedCount = winStates.filter((s) => s === 'skipped').length;
@@ -1705,8 +1705,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       simPhase = 'committed3';
       winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
       updateResumeDOM(
-        'W1 to W3 saved. Next: disconnect Colab (step 2).',
-        '<span class="cli-pass">Saved W1 to W3</span> to Google Drive with checksums. Click <strong>2. Disconnect Colab</strong> next.'
+        'Windows 1 to 3 saved. Next: disconnect Colab (step 2).',
+        '<span class="cli-pass">Saved windows 1 to 3</span> to Google Drive with checksums. Click <strong>2. Disconnect Colab</strong> next.'
       );
       return;
     }
@@ -1717,14 +1717,14 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     [0, 1, 2].forEach((i) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'rendering';
-        updateResumeDOM(`Rendering W${i + 1}`, `Rendering window ${i + 1} (85 frames)…`);
+        updateResumeDOM(`Rendering window ${i + 1}`, `Rendering window ${i + 1} (85 frames)…`);
       }, i * stepMs * 2));
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'saved';
         if (i === 2) simPhase = 'committed3';
         updateResumeDOM(
-          i === 2 ? 'W1 to W3 saved. Next: disconnect Colab (step 2).' : `W1 to W${i + 1} saved`,
-          `<span class="cli-pass">Saved W${i + 1}</span> to Drive · sha256:${HASHES[i]}`
+          i === 2 ? 'Windows 1 to 3 saved. Next: disconnect Colab (step 2).' : i === 0 ? 'Window 1 saved' : `Windows 1 to ${i + 1} saved`,
+          `<span class="cli-pass">Saved window ${i + 1}</span> to Drive · sha256:${HASHES[i]}`
         );
       }, i * stepMs * 2 + stepMs));
     });
@@ -1736,8 +1736,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     simPhase = 'dropped';
     winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
     updateResumeDOM(
-      'Colab disconnected during W4. One window lost.',
-      '<span class="cli-flag">Disconnected in W4.</span> Only the unfinished W4 is lost. W1 to W3 are already on Drive with their checksums.'
+      'Colab disconnected during window 4. One window lost.',
+      '<span class="cli-flag">Disconnected in window 4.</span> Only the unfinished window 4 is lost. Windows 1 to 3 are already on Drive with their checksums.'
     );
   });
 
@@ -1749,25 +1749,25 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
       updateResumeDOM(
         'All 6 windows done. Waiting for a person to approve.',
-        '<span class="cli-pass">Checked and skipped W1 to W3, rendered W4 to W6.</span> The result waits as candidate.mp4 until a person approves it.'
+        '<span class="cli-pass">Checked and skipped windows 1 to 3, rendered windows 4 to 6.</span> The result waits as candidate.mp4 until a person approves it.'
       );
       return;
     }
     simPhase = 'resuming';
     const stepMs = 280;
-    updateResumeDOM('Checking saved windows…', 'Same command, run again. Checking W1 to W3 against their saved checksums…');
+    updateResumeDOM('Checking saved windows…', 'Same command, run again. Checking windows 1 to 3 against their saved checksums…');
 
     [0, 1, 2].forEach((i) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'skipped';
-        updateResumeDOM(`Checked W1 to W${i + 1}`, `<span class="cli-pass">sha256:${HASHES[i]} matches.</span> Skipped W${i + 1}; no GPU time spent on it again.`);
+        updateResumeDOM(i === 0 ? 'Checked window 1' : `Checked windows 1 to ${i + 1}`, `<span class="cli-pass">sha256:${HASHES[i]} matches.</span> Skipped window ${i + 1}; no GPU time spent on it again.`);
       }, (i + 1) * stepMs));
     });
 
     [3, 4, 5].forEach((i, offset) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'rendering';
-        updateResumeDOM(`Resuming at W${i + 1}`, `Rendering W${i + 1}, continuing from the last frames of W${i}…`);
+        updateResumeDOM(`Resuming at window ${i + 1}`, `Rendering window ${i + 1}, continuing from the last frames of window ${i}…`);
       }, 3 * stepMs + offset * stepMs * 2 + 120));
 
       resumeTimers.push(setTimeout(() => {
@@ -1775,10 +1775,10 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         const done = i === 5;
         if (done) simPhase = 'complete';
         updateResumeDOM(
-          done ? 'All 6 windows done. Waiting for a person to approve.' : `Saved W${i + 1}`,
+          done ? 'All 6 windows done. Waiting for a person to approve.' : `Saved window ${i + 1}`,
           done
             ? '<span class="cli-pass">All 6 windows done.</span> The result waits as candidate.mp4 until a person approves it.'
-            : `<span class="cli-pass">Saved W${i + 1}</span> to Drive · sha256:${HASHES[i]}`
+            : `<span class="cli-pass">Saved window ${i + 1}</span> to Drive · sha256:${HASHES[i]}`
         );
       }, 3 * stepMs + offset * stepMs * 2 + stepMs + 120));
     });
@@ -1792,7 +1792,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
         updateResumeDOM(
           'Done: 3 windows skipped, 3 rendered, no GPU work repeated',
-          '<span class="cli-pass">Recovered.</span> W1 to W3 were checked and skipped; W4 to W6 rendered. The result waits as candidate.mp4 for approval.'
+          '<span class="cli-pass">Recovered.</span> Windows 1 to 3 were checked and skipped; windows 4 to 6 rendered. The result waits as candidate.mp4 for approval.'
         );
         return;
       }
@@ -1812,12 +1812,12 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     clearResumeTimers();
     simPhase = 'idle';
     winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
-    updateResumeDOM('Ready: 0 of 6 windows rendered', 'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again.');
+    updateResumeDOM('Ready · 6 windows of 85 frames', 'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again.');
   });
 
   initResumeStrip();
   updateResumeDOM(
-    'Ready: 0 of 6 windows rendered',
+    'Ready · 6 windows of 85 frames',
     'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again. Or press <strong>Play full demo</strong>.'
   );
 
@@ -1886,11 +1886,11 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       const patId = `padH_${uid}_${seg.index}`;
       const padSvg = `<svg viewBox="0 0 400 44" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs><pattern id="${patId}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0.5" y1="0" x2="0.5" y2="8" stroke="${hatchCol}" stroke-width="1.8"/></pattern></defs><rect width="400" height="44" fill="url(#${patId})"/></svg>`;
       return `
-        <div class="fstrip-win" style="flex:${seg.segLen} 1 0;" title="Window ${seg.index}: ${seg.ov} overlap + ${seg.realCount} real + ${seg.padCount} pad frames">
+        <div class="fstrip-win" style="flex:${seg.segLen} 1 0;" title="Window ${seg.index}: ${seg.ov} overlap, ${seg.realCount} real and ${seg.padCount} frozen frames">
           ${seg.ov ? `<div class="fstrip-overlap" style="width:${ovPct.toFixed(2)}%"></div>` : ''}
           ${seg.realCount ? `<div class="fstrip-real" style="width:${realPct.toFixed(2)}%"></div>` : ''}
           ${seg.padCount ? `<div class="fstrip-pad ${severe ? '' : 'is-minor'}" style="width:${padPct.toFixed(2)}%">${padSvg}</div>` : ''}
-          <span class="fstrip-win-label ${labelRight ? 'is-right' : ''}">W${seg.index}: ${seg.realCount}r${seg.padCount ? ` + ${seg.padCount}p` : ''}</span>
+          <span class="fstrip-win-label ${labelRight ? 'is-right' : ''}">${seg.realCount} real${seg.padCount ? ` + ${seg.padCount} frozen` : ''}</span>
         </div>`;
     }).join('');
   }
