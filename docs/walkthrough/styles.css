@@ -3390,8 +3390,19 @@ input[type="range"]::-moz-range-thumb {
   .masthead-inner {
     padding: 0 18px;
   }
+  /* The one action that stays in the bar on phones, next to the menu. */
+  .masthead-inner {
+    gap: 10px;
+  }
+  .masthead-actions {
+    margin-left: auto;
+  }
+  .masthead-cta {
+    min-height: 40px;
+    padding: 0 14px;
+  }
   .nav-links,
-  .masthead-actions,
+  .masthead-gh,
   .brand-meta {
     display: none;
   }
