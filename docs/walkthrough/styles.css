@@ -1176,7 +1176,8 @@ a.btn-ghost:hover {
   line-height: 1.52;
   color: var(--text-secondary);
   text-wrap: pretty;
-  min-height: 3.9em;
+  /* Reserve four lines so switching samples never changes the panel height */
+  min-height: calc(1.52em * 4);
 }
 .grain-nums {
   display: flex;
@@ -3171,6 +3172,13 @@ input[type="range"]::-moz-range-thumb {
   .grain-verdict {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+  .grain-swatch-col .grain-swatch {
+    flex: none;
+    height: 124px;
+  }
+  .grain-story {
+    min-height: calc(1.52em * 3);
   }
   .overview-flow {
     grid-template-columns: 1fr;
