@@ -106,12 +106,12 @@
      ============================================================ */
   const INSTALL_SNIPPETS = {
     cpu: {
-      hint: 'Runs locally on CPU (Python 3.12+ & FFmpeg)',
+      hint: 'About 3 s for a 5 s 720p clip on an 8-core laptop · Python 3.12+ and FFmpeg',
       raw: 'pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast tells your_clip.mp4',
       html: '<span class="install-prompt">$ </span>pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast tells your_clip.mp4',
     },
     gpu: {
-      hint: 'Beta (155 CPU tests) · Needs Colab A100 80 GB, 60 GiB RAM, ~118 GiB disk',
+      hint: 'Beta · A100 80 GB (Colab works), 60 GiB RAM, about 118 GiB disk',
       raw: 'pip install "recast-kit @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast setup --cache /content/drive/MyDrive/recast-kit/models\nrecast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
       html: '<span class="install-prompt">$ </span>pip install "recast-kit @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast setup --cache /content/drive/MyDrive/recast-kit/models\n<span class="install-prompt">$ </span>recast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
     },
@@ -142,18 +142,18 @@
       heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb';
       heroPrimaryAction.target = '_blank';
       heroPrimaryAction.rel = 'noopener';
-      heroPrimaryLabel.textContent = 'Open A100 Colab';
+      heroPrimaryLabel.textContent = 'Open the A100 notebook';
       heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
       heroSecondaryAction.href = '#engine';
-      heroSecondaryLabel.textContent = 'Test crash recovery';
+      heroSecondaryLabel.textContent = 'Watch a disconnect recovery';
     } else {
       heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb';
       heroPrimaryAction.target = '_blank';
       heroPrimaryAction.rel = 'noopener';
-      heroPrimaryLabel.textContent = 'Try free on Colab CPU';
+      heroPrimaryLabel.textContent = 'Try the checker free in Colab';
       heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
       heroSecondaryAction.href = '#checker';
-      heroSecondaryLabel.textContent = 'Explore the 5 clues';
+      heroSecondaryLabel.textContent = 'See the 5 clues it checks';
     }
   }
 
@@ -178,22 +178,21 @@
   const heroChartHost = document.getElementById('heroChartHost');
   const heroMobileChart = document.getElementById('heroMobileChart');
   const heroPresetStrip = document.getElementById('heroPresetStrip');
-  const roLabel = document.getElementById('roLabel');
   const roFloor = document.getElementById('roFloor');
   const roFace = document.getElementById('roFace');
-  const roSsim = document.getElementById('roSsim');
   const roStatus = document.getElementById('roStatus');
-  const heroStoryBadge = document.getElementById('heroStoryBadge');
   const heroStoryText = document.getElementById('heroStoryText');
+  const grainCanvas = document.getElementById('grainCanvas');
+  const grainTagSample = document.getElementById('grainTagSample');
 
   const HERO_STORY_COPY = {
-    'iphone': 'Lower bound of our two-phone reference band (0.00). Modern iPhone hardware compression leaves flat backgrounds clean.',
-    'android': 'Upper bound of our two-phone reference band (0.76). Any finishing preset pushing above this line reads noisier than our real phone clips.',
-    'ai_baseline': 'Inside real phone range (0.00 to 0.76) at 0.69. Adding film grain pushes flat areas past real camera noise.',
-    'pn-a-encode': 'Best balance on this clip: a plain 4 Mbps H.264 re-encode stayed in band (0.65) and kept 100% of face detail (1.00×).',
-    'pn-d-phonefile': 'Stayed inside the phone range at 0.47, but its light denoise cost 17% of face sharpness (0.83×).',
-    'cfr-b-standard': '29% noisier than our Android reference. Camera Forensic gave the warmest color grade, then overshot once synthetic grain landed.',
-    'camsim-c-balanced': '67% noisier than our Android reference (1.27). Heavy synthetic grain breaks up flat shadows and makes the clip look visibly artificial.',
+    'iphone': 'The iPhone clip measured 0.00. Its processing leaves flat areas such as walls perfectly clean, so it sets the bottom of the phone range.',
+    'android': 'The Android clip measured 0.76, the grainiest real footage we measured. Anything to the right of this line is grainier than both phones.',
+    'ai_baseline': 'The untouched AI clip measured 0.69, already inside the 0.00 to 0.76 range of the two phone clips. Adding grain moves it out.',
+    'pn-a-encode': 'A plain 4 Mbps re-encode stayed in range at 0.65 and kept all face detail (1.00×). The best balance on this clip.',
+    'pn-d-phonefile': 'Stayed in range at 0.47, but its light denoise made the face 17% softer (0.83×).',
+    'cfr-b-standard': 'Measured 0.98, 29% above the Android clip. Camera Forensic gave the warmest color grade; the grain it adds pushed the clip out of range.',
+    'camsim-c-balanced': 'Measured 1.27, 67% above the Android clip. That much grain in flat shadows is more than either phone recorded.',
   };
 
   const PHONE_MAP = Object.fromEntries(DATA.phoneBand.map((r) => [
@@ -202,21 +201,30 @@
   ]));
 
   const HERO_PRESET_NAMES = {
-    'iphone': 'iPhone ref',
-    'android': 'Android ref',
-    'ai_baseline': 'AI untouched',
-    'pn-a-encode': 'PN 4 Mbps',
-    'pn-b-micro': 'PN micro',
-    'pn-c-handheld': 'PN handheld',
-    'pn-d-phonefile': 'PN denoise',
-    'cfr-a-neutral-light': 'CFR neutral',
-    'cfr-b-standard': 'CFR standard',
-    'cfr-c-natural-full': 'CFR natural',
-    'cfr-d-amber': 'CFR amber',
+    'iphone': 'iPhone clip',
+    'android': 'Android clip',
+    'ai_baseline': 'Untouched AI clip',
+    'pn-a-encode': 'Re-encode 4 Mbps',
+    'pn-b-micro': 'Phone Native micro',
+    'pn-c-handheld': 'Phone Native handheld',
+    'pn-d-phonefile': 'Phone Native denoise',
+    'cfr-a-neutral-light': 'Camera Forensic neutral',
+    'cfr-b-standard': 'Camera Forensic standard',
+    'cfr-c-natural-full': 'Camera Forensic natural',
+    'cfr-d-amber': 'Camera Forensic amber',
     'camsim-a-grain': 'CamSim grain',
     'camsim-b-subtle': 'CamSim subtle',
-    'camsim-c-balanced': 'CamSim bal.',
-    'camsim-d-generic': 'CamSim gen.',
+    'camsim-c-balanced': 'CamSim balanced',
+    'camsim-d-generic': 'CamSim generic',
+  };
+
+  const HERO_SHORT_NAMES = {
+    'iphone': 'iPhone',
+    'android': 'Android',
+    'ai_baseline': 'Untouched',
+    'pn-a-encode': 'Re-encode',
+    'cfr-b-standard': 'Camera Forensic',
+    'camsim-c-balanced': 'CamSim',
   };
 
   function swarmOffsets(xs, gap = 24) {
@@ -303,9 +311,9 @@
 
     pieces.push(
       dim(x0, sx(LIMIT) - 4, 32, C.pass),
-      `<text x="${((x0 + sx(LIMIT) - 4) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">2-phone band (0-0.76)</text>`,
+      `<text x="${((x0 + sx(LIMIT) - 4) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.pass}" font-family="Inter, sans-serif" font-size="14" font-weight="600">Real phone range 0 to 0.76</text>`,
       dim(flLo + 4, flHi, 32, C.flag),
-      `<text x="${((flLo + 4 + flHi) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.flag}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">10 of 12 flagged</text>`
+      `<text x="${((flLo + 4 + flHi) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.flag}" font-family="Inter, sans-serif" font-size="14" font-weight="600">10 of 12 too grainy</text>`
     );
 
     pieces.push(
@@ -337,7 +345,7 @@
       floor: PHONE_MAP.iphone.noise_floor,
       face: 'ref',
       ssim: 'ref clip',
-      status: 'Floor ref',
+      status: 'Phone clip',
       pass: true,
     }, 'ref');
     pieces.push(`<text x="${(ipX + 10).toFixed(1)}" y="${yPhone + 4}" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">iPhone 0.00</text>`);
@@ -347,7 +355,7 @@
       floor: PHONE_MAP.android.noise_floor,
       face: 'ref',
       ssim: 'ref clip',
-      status: 'Ceiling ref',
+      status: 'Phone clip',
       pass: true,
     }, 'ref');
     // Placed right of 0.76 in open upper-right space so crosshair at 0.69 never cuts through digits
@@ -365,7 +373,7 @@
       floor: PHONE_MAP.ai_baseline.noise_floor,
       face: '1.00×',
       ssim: 'baseline',
-      status: 'In band',
+      status: 'In range',
       pass: true,
     }, 'data');
 
@@ -385,7 +393,7 @@
           floor: row.floor,
           face: `${fmt(row.face)}×`,
           ssim: `${fmt(row.ssim, 3)} · ${fmt(row.de, 1)}`,
-          status: row.floor <= LIMIT ? 'In band' : `+${Math.round(((row.floor - LIMIT) / LIMIT) * 100)}% over`,
+          status: row.floor <= LIMIT ? 'In range' : `${Math.round(((row.floor - LIMIT) / LIMIT) * 100)}% grainier than Android`,
           pass: row.floor <= LIMIT,
         }, 'data');
       });
@@ -397,7 +405,7 @@
       // Right-aligned directly under-left of 0.65 with a clean 10px vertical tick leader
       pieces.push(
         `<line x1="${enc.x.toFixed(1)}" y1="${(enc.y + 7).toFixed(1)}" x2="${enc.x.toFixed(1)}" y2="${(enc.y + 15).toFixed(1)}" stroke="${C.pass}" stroke-opacity="0.7" stroke-width="1"/>`,
-        `<text x="${(enc.x - 4).toFixed(1)}" y="${(enc.y + 27).toFixed(1)}" text-anchor="end" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14">4 Mbps (0.65)</text>`
+        `<text x="${(enc.x - 4).toFixed(1)}" y="${(enc.y + 27).toFixed(1)}" text-anchor="end" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14">re-encode 0.65</text>`
       );
     }
     if (phf) {
@@ -417,7 +425,7 @@
       );
     });
     pieces.push(
-      `<text x="${x0}" y="${H - 6}" fill="${C.textMuted}" font-family="Inter, sans-serif" font-size="14">Noise floor in flattest 20% of 8×8 blocks. Higher is noisier.</text>`
+      `<text x="${x0}" y="${H - 6}" fill="${C.textMuted}" font-family="Inter, sans-serif" font-size="14">Grain in flat areas (noise floor). Further right is grainier.</text>`
     );
 
     // Machined Platinum Optical Datum Crosshair (transform-only; zero muddy sRGB hue blend)
@@ -469,8 +477,8 @@
     heroMobileChart.innerHTML = `
       <div class="mob-plot-head" aria-hidden="true">
         <span>Sample</span>
-        <span>0.76 ceiling</span>
-        <span style="text-align:right;">Floor</span>
+        <span>Phone max</span>
+        <span style="text-align:right;">Grain</span>
       </div>` +
       mobIds.map((id) => {
         const pt = plotPoints[id];
@@ -478,7 +486,7 @@
         const isFlag = !pt.pass;
         return `
           <button class="mob-plot-row ${isFlag ? 'is-flag' : ''}" type="button" data-mob-point="${esc(id)}" aria-pressed="${id === activeHeroId}">
-            <span>${esc(pt.title)}</span>
+            <span class="mob-plot-name">${esc(HERO_SHORT_NAMES[id] || pt.title)}</span>
             <span class="mob-bar-track" aria-hidden="true">
               <span class="mob-bar-limit" style="left:${limitPct}%"></span>
               <span class="mob-bar-fill ${isFlag ? 'is-flag' : ''}" style="width:${wPct}%"></span>
@@ -516,24 +524,21 @@
       el.setAttribute('tabindex', el.dataset.pointId === id ? '0' : '-1');
     });
 
-    roLabel.textContent = pt.title;
     roFloor.textContent = fmt(pt.floor);
-    roFloor.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
-    roFace.textContent = pt.face;
-    roSsim.textContent = pt.ssim;
-    roStatus.textContent = pt.status;
-    roStatus.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
-
-    if (heroStoryBadge && heroStoryText) {
-      heroStoryBadge.textContent = pt.pass ? 'PASS' : 'FLAG';
-      heroStoryBadge.className = 'story-tag ' + (pt.pass ? 'is-pass' : 'is-flag');
+    roFloor.className = pt.pass ? 'is-pass' : 'is-flag';
+    roFace.textContent = pt.face === 'ref' ? 'phone clip' : pt.face;
+    roStatus.textContent = pt.pass ? 'Within the phone range' : 'Grainier than both phones';
+    roStatus.className = 'grain-status ' + (pt.pass ? 'is-pass' : 'is-flag');
+    if (grainTagSample) grainTagSample.innerHTML = `${esc(HERO_SHORT_NAMES[id] || pt.title)} <b class="${pt.pass ? 'is-pass' : 'is-flag'}">${fmt(pt.floor)}</b>`;
+    if (heroStoryText) {
       const overPct = Math.max(1, Math.round(((pt.floor - LIMIT) / LIMIT) * 100));
       heroStoryText.textContent = HERO_STORY_COPY[id] || (
         pt.pass
-          ? `${pt.title} stayed inside the two-phone range at ${fmt(pt.floor)} with ${pt.face} face detail kept.`
-          : `${pt.title} pushed noise to ${fmt(pt.floor)} (+${overPct}% above the 0.76 Android clip), triggering an over-noisy flag.`
+          ? `${pt.title} stayed in range at ${fmt(pt.floor)} and kept ${pt.face} face detail.`
+          : `${pt.title} measured ${fmt(pt.floor)}, ${overPct}% above the 0.76 Android clip.`
       );
     }
+    setGrainTarget(pt.floor);
 
     heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.preset === id));
@@ -546,6 +551,75 @@
   heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
     btn.addEventListener('click', () => selectHeroPoint(btn.dataset.preset));
   });
+
+  /* Grain swatch: flat grey drawn with the measured noise floor, scaled up so it is visible.
+     Left half is the Android clip (0.76, the top of the phone range); right half is the selected sample. */
+  const GRAIN_SCALE = 12;
+  const GRAIN_REF = PHONE_MAP.android.noise_floor;
+  let grainShown = PHONE_MAP.ai_baseline.noise_floor;
+  let grainTarget = grainShown;
+  let grainRaf = null;
+
+  function gauss(x, y, seed) {
+    // Sum of three uniform hashes: cheap, deterministic, roughly Gaussian (unit variance after scaling)
+    return (hash2d(x, y, seed) + hash2d(x, y, seed + 7) + hash2d(x, y, seed + 13) - 1.5) * 2;
+  }
+
+  function drawGrain(sampleFloor) {
+    if (!grainCanvas) return;
+    const rect = grainCanvas.getBoundingClientRect();
+    const cssW = Math.max(1, Math.round(rect.width));
+    const cssH = Math.max(1, Math.round(rect.height));
+    if (grainCanvas.width !== cssW || grainCanvas.height !== cssH) {
+      grainCanvas.width = cssW;
+      grainCanvas.height = cssH;
+    }
+    const ctx = grainCanvas.getContext('2d');
+    const img = ctx.createImageData(cssW, cssH);
+    const half = Math.round(cssW / 2);
+    const sdRef = GRAIN_REF * GRAIN_SCALE;
+    const sdSample = sampleFloor * GRAIN_SCALE;
+    const d = img.data;
+    for (let y = 0; y < cssH; y++) {
+      const base = 104 - (y / cssH) * 22;
+      for (let x = 0; x < cssW; x++) {
+        const sd = x < half ? sdRef : sdSample;
+        const v = Math.max(0, Math.min(255, base + gauss(x, y, 5) * sd));
+        const i = (y * cssW + x) * 4;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v + 2;
+        d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function setGrainTarget(floor) {
+    grainTarget = floor;
+    if (!grainCanvas) return;
+    if (reducedMotion.matches || grainShown === grainTarget) {
+      grainShown = grainTarget;
+      drawGrain(grainShown);
+      return;
+    }
+    if (grainRaf) cancelAnimationFrame(grainRaf);
+    const from = grainShown;
+    const start = performance.now();
+    const dur = 420;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - t, 4);
+      grainShown = from + (grainTarget - from) * e;
+      drawGrain(grainShown);
+      grainRaf = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    grainRaf = requestAnimationFrame(step);
+  }
+
+  if (grainCanvas && 'ResizeObserver' in window) {
+    new ResizeObserver(() => drawGrain(grainShown)).observe(grainCanvas);
+  }
 
   buildHeroChart();
 

@@ -118,23 +118,23 @@
       <div class="container hero-bench">
         <div class="hero-thesis">
           <div>
-            <p class="hero-category">Open-source AI video checker &amp; swap CLI</p>
             <h1 id="hero-heading">See why an AI clip looks fake before you add grain.</h1>
             <p class="hero-lead">
-              Compare any AI clip against real phone footage on your CPU in seconds, before adding grain. Includes a resumable A100 engine to swap actors across Colab disconnects.
+              People add film grain to make AI video look like phone footage. On our test clip, 10 of 12 grain and camera presets made it grainier than both real phones we measured. RecastKit checks a clip for grain and four other giveaways on any laptop, in seconds.
             </p>
+            <p class="hero-lead hero-lead-sub">Also inside: a beta SCAIL-2 engine that swaps the person in a video and resumes after Colab disconnects.</p>
           </div>
 
           <div class="hero-controls-stack">
             <div class="install-box">
               <div class="install-tabs" role="tablist" aria-label="Quick start tool selector">
                 <button class="install-tab" type="button" role="tab" id="tab-cpu" aria-selected="true" aria-controls="install-panel" data-mode="cpu">
-                  <span>CPU Video Checker</span>
-                  <span class="install-tab-hw">Free · Any laptop · ~3 s/clip</span>
+                  <span>Check a clip</span>
+                  <span class="install-tab-hw">Free · any laptop, no GPU</span>
                 </button>
                 <button class="install-tab" type="button" role="tab" id="tab-gpu" aria-selected="false" aria-controls="install-panel" data-mode="gpu">
-                  <span>Video Swap Engine</span>
-                  <span class="install-tab-hw">Colab A100 80 GB · Beta</span>
+                  <span>Swap the person (beta)</span>
+                  <span class="install-tab-hw">Needs an A100 80 GB</span>
                 </button>
               </div>
               <div class="install-cmd-row" id="install-panel" role="tabpanel" aria-labelledby="tab-cpu">
@@ -151,119 +151,100 @@
 
             <div class="hero-links">
               <a class="btn btn-platinum" id="heroPrimaryAction" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
-                <span id="heroPrimaryLabel">Try free on Colab CPU</span>
+                <span id="heroPrimaryLabel">Try the checker free in Colab</span>
                 <svg class="icon icon-sm" id="heroPrimaryIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
               </a>
               <a class="btn btn-glass" id="heroSecondaryAction" href="#checker">
-                <span id="heroSecondaryLabel">Explore the 5 clues</span>
+                <span id="heroSecondaryLabel">See the 5 clues it checks</span>
                 <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>
               </a>
             </div>
           </div>
 
-          <ul class="hero-fact-line" aria-label="Project specifications">
-            <li>155 CPU tests</li>
-            <li>12 presets scored</li>
-            <li>2 phone refs (0.00-0.76)</li>
-            <li>MIT license</li>
+          <ul class="hero-fact-line" aria-label="Project facts">
+            <li>Free, MIT license</li>
+            <li>12 presets measured</li>
+            <li>155 passing tests on CPU</li>
           </ul>
         </div>
 
-        <div class="hero-plot-bay" id="heroPlotBay" data-state="pass" aria-label="Measured 12-preset noise floor calibration chart">
+        <figure class="hero-plot-bay" id="heroPlotBay" data-state="pass" aria-labelledby="heroPlotTitle">
           <div class="bay-glow" aria-hidden="true"></div>
-          <div class="bay-bar">
-            <span class="bay-title">Why Grain Filters Backfire</span>
-            <span class="bay-scope">10 of 12 presets overshot real phone noise (1 clip vs 2 phones)</span>
-          </div>
+          <figcaption class="bay-bar">
+            <span class="plot-title" id="heroPlotTitle">Most presets made our AI clip grainier than real phones</span>
+            <span class="bay-scope">One AI clip, 12 presets from 3 open-source tools, measured against an iPhone and an Android clip. Pick a sample.</span>
+          </figcaption>
 
-          <div class="preset-strip" id="heroPresetStrip" role="group" aria-label="Step through measured examples">
-            <button class="preset-pill is-pass" type="button" data-preset="ai_baseline" aria-pressed="true"><span class="pill-dot" aria-hidden="true"></span>1. Raw AI 0.69</button>
-            <button class="preset-pill is-pass" type="button" data-preset="pn-a-encode" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span>2. 4 Mbps 0.65</button>
-            <button class="preset-pill is-flag" type="button" data-preset="cfr-b-standard" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span>3. CFR 0.98</button>
-            <button class="preset-pill is-flag" type="button" data-preset="camsim-c-balanced" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span>4. CamSim 1.27</button>
+          <div class="preset-strip" id="heroPresetStrip" role="group" aria-label="Pick a measured sample">
+            <button class="preset-pill is-pass" type="button" data-preset="ai_baseline" aria-pressed="true"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">Untouched</span><span class="pill-num">0.69</span></button>
+            <button class="preset-pill is-pass" type="button" data-preset="pn-a-encode" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">Re-encode</span><span class="pill-num">0.65</span></button>
+            <button class="preset-pill is-flag" type="button" data-preset="cfr-b-standard" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">Camera Forensic</span><span class="pill-num">0.98</span></button>
+            <button class="preset-pill is-flag" type="button" data-preset="camsim-c-balanced" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">CamSim</span><span class="pill-num">1.27</span></button>
           </div>
 
           <div class="hero-svg-wrap" id="heroChartHost"></div>
           <div class="hero-mobile-chart" id="heroMobileChart" aria-label="Measured noise floor list for mobile"></div>
 
-          <div class="hero-readout" id="heroReadout" aria-live="polite">
-            <div class="readout-cell">
-              <div class="readout-k">Sample</div>
-              <div class="readout-v" id="roLabel">AI untouched</div>
+          <div class="grain-verdict">
+            <div class="grain-swatch-col">
+              <div class="grain-swatch" aria-hidden="true">
+                <canvas class="grain-canvas" id="grainCanvas" width="320" height="120"></canvas>
+              </div>
+              <div class="grain-tags" aria-hidden="true">
+                <span class="grain-tag">Android phone <b>0.76</b></span>
+                <span class="grain-tag" id="grainTagSample">Untouched <b>0.69</b></span>
+              </div>
             </div>
-            <div class="readout-cell">
-              <div class="readout-k">Noise</div>
-              <div class="readout-v is-pass" id="roFloor">0.69</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-k">Face kept</div>
-              <div class="readout-v" id="roFace">1.00×</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-k"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr> · <abbr title="Oklab perceptual color shift (lower is closer to source)">Color ΔE</abbr></div>
-              <div class="readout-v" id="roSsim">baseline</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-k">Verdict</div>
-              <div class="readout-v is-pass" id="roStatus">In phone band</div>
+            <div class="grain-readout" id="heroReadout" aria-live="polite">
+              <p class="grain-status is-pass" id="roStatus">Within the phone range</p>
+              <p class="grain-story" id="heroStoryText">The untouched AI clip measured 0.69, already inside the 0.00 to 0.76 range of the two phone clips. Adding grain moves it out.</p>
+              <dl class="grain-nums">
+                <div><dt>Grain</dt><dd class="is-pass" id="roFloor">0.69</dd></div>
+                <div><dt>Phone max</dt><dd>0.76</dd></div>
+                <div><dt>Face detail kept</dt><dd id="roFace">1.00×</dd></div>
+              </dl>
             </div>
           </div>
-
-          <p class="hero-verdict-story" id="heroVerdictStory" aria-live="polite">
-            <strong class="story-tag is-pass" id="heroStoryBadge">PASS</strong>
-            <span id="heroStoryText">Inside real phone range (0.00 to 0.76) at 0.69. Adding film grain pushes flat areas past real camera noise.</span>
-          </p>
-        </div>
+          <p class="grain-note">Swatch is an illustration: flat grey drawn with each sample's measured grain, scaled up 12× so the difference is visible. The numbers are measured.</p>
+        </figure>
       </div>
 
-      <!-- TWO TOOLS AT A GLANCE: VISUAL SELF-SELECTION STRIP -->
+      <!-- TWO TOOLS: WHICH ONE DO YOU NEED -->
       <div class="container overview-strip-wrap">
-        <div class="overview-strip" id="overview" aria-label="Two tools included in RecastKit">
+        <div class="overview-strip" id="overview" aria-label="The two tools in RecastKit">
           <div class="overview-track">
             <div class="overview-track-head">
-              <h2>1. CPU Video Checker</h2>
-              <span class="track-badge is-pass">Any laptop · No GPU · ~3 s/clip</span>
+              <h2>Check a clip</h2>
+              <span class="track-badge is-pass">Free · any laptop</span>
             </div>
-            <svg class="overview-flow" viewBox="0 0 360 52" role="img" aria-label="Flow: AI video clip into 5-clue CPU scan into verdict and 1:1 crop">
-              <rect x="1" y="6" width="102" height="40" rx="8" fill="#080a0d" stroke="rgba(255,255,255,0.14)"/>
-              <text x="52" y="30.5" text-anchor="middle" fill="#f4f6fa" font-family="Inter, sans-serif" font-size="13" font-weight="500">Your AI Clip</text>
-              <line x1="104" y1="26" x2="121" y2="26" stroke="rgba(255,255,255,0.28)" stroke-width="1.4"/>
-              <path d="M117 21.5L122 26L117 30.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="125" y="6" width="110" height="40" rx="8" fill="#13161d" stroke="rgba(52,211,153,0.42)"/>
-              <text x="180" y="30.5" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">5-Clue Scan</text>
-              <line x1="236" y1="26" x2="253" y2="26" stroke="rgba(52,211,153,0.45)" stroke-width="1.4"/>
-              <path d="M249 21.5L254 26L249 30.5" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="257" y="6" width="102" height="40" rx="8" fill="#080a0d" stroke="rgba(255,255,255,0.14)"/>
-              <text x="308" y="30.5" text-anchor="middle" fill="#f4f6fa" font-family="Inter, sans-serif" font-size="13" font-weight="500">Verdict + 1:1</text>
-            </svg>
-            <p>Works on any clip from Kling, Veo, Sora, Runway, or Wan. Flags choppy frame rate, soft edges, waxy skin, flickering hair, and overdone grain so you know whether a filter helped or hurt.</p>
+            <p class="overview-who">For anyone finishing AI video from Kling, Veo, Sora, Runway or Wan.</p>
+            <ol class="overview-flow" aria-label="How the checker works">
+              <li><span class="flow-step-k">You give it</span><span class="flow-step-v">a video file</span></li>
+              <li class="is-key is-pass"><span class="flow-step-k">It measures</span><span class="flow-step-v">5 clues on your CPU</span></li>
+              <li><span class="flow-step-k">You get</span><span class="flow-step-v">pass or flag for each</span></li>
+            </ol>
+            <p>It flags choppy motion, soft detail, waxy skin, shimmering hair and too much grain, and shows whether a filter you tried helped or made things worse.</p>
             <div class="overview-links">
-              <a class="mono-link" href="#checker">Inspect the 5 clues</a>
-              <a class="mono-link" href="#benchmarks">See all 12 tested presets</a>
+              <a class="mono-link" href="#checker">See the 5 clues</a>
+              <a class="mono-link" href="#benchmarks">See all 12 presets we tested</a>
             </div>
           </div>
 
           <div class="overview-track">
             <div class="overview-track-head">
-              <h2>2. Resumable Video Swap Engine</h2>
-              <span class="track-badge">Colab A100 80 GB · Beta</span>
+              <h2>Swap the person in a video</h2>
+              <span class="track-badge">Beta · A100 80 GB</span>
             </div>
-            <svg class="overview-flow" viewBox="0 0 360 52" role="img" aria-label="Flow: source video and face reference into SHA-256 saved 85-frame chunks into approved master">
-              <rect x="1" y="6" width="102" height="40" rx="8" fill="#080a0d" stroke="rgba(255,255,255,0.14)"/>
-              <text x="52" y="30.5" text-anchor="middle" fill="#f4f6fa" font-family="Inter, sans-serif" font-size="13" font-weight="500">Video + Face</text>
-              <line x1="104" y1="26" x2="121" y2="26" stroke="rgba(255,255,255,0.28)" stroke-width="1.4"/>
-              <path d="M117 21.5L122 26L117 30.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="125" y="6" width="110" height="40" rx="8" fill="#13161d" stroke="rgba(96,165,250,0.44)"/>
-              <text x="180" y="30.5" text-anchor="middle" fill="#60a5fa" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">85f Chunks</text>
-              <line x1="236" y1="26" x2="253" y2="26" stroke="rgba(96,165,250,0.48)" stroke-width="1.4"/>
-              <path d="M249 21.5L254 26L249 30.5" fill="none" stroke="#60a5fa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="257" y="6" width="102" height="40" rx="8" fill="#080a0d" stroke="rgba(255,255,255,0.14)"/>
-              <text x="308" y="30.5" text-anchor="middle" fill="#f4f6fa" font-family="Inter, sans-serif" font-size="13" font-weight="500">Final Master</text>
-            </svg>
-            <p>Runs SCAIL-2 character replacement (swapping the person in a video) over multi-clip batches. Saves each 85-frame chunk to Drive with SHA-256 hashes so Colab disconnects cost at most one chunk.</p>
+            <p class="overview-who">For people running SCAIL-2 character replacement on Colab.</p>
+            <ol class="overview-flow" aria-label="How the engine works">
+              <li><span class="flow-step-k">You give it</span><span class="flow-step-v">videos + a character</span></li>
+              <li class="is-key is-delta"><span class="flow-step-k">It renders</span><span class="flow-step-v">about 5 s at a time</span></li>
+              <li><span class="flow-step-k">You approve</span><span class="flow-step-v">each final video</span></li>
+            </ol>
+            <p>Every finished window of about 5 seconds is saved to Google Drive, so a Colab disconnect costs one window instead of the whole render. Nothing is released until a person approves it.</p>
             <div class="overview-links">
-              <a class="mono-link" href="#engine">Test crash recovery</a>
-              <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open A100 Colab</a>
+              <a class="mono-link" href="#engine">Watch a disconnect recovery</a>
+              <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
             </div>
           </div>
         </div>
