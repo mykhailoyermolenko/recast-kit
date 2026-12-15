@@ -2128,6 +2128,29 @@ input[type="range"]::-moz-range-thumb {
   border-color: var(--signal-flag-border);
 }
 
+.bench-next {
+  margin-top: 32px;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.018);
+}
+.bench-next-copy {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.bench-next-copy strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
 .bench-footnote {
   margin-top: 16px;
   display: flex;
@@ -3647,6 +3670,12 @@ input[type="range"]::-moz-range-thumb {
     font-weight: 500;
     color: var(--text-muted);
     white-space: nowrap;
+  }
+  .bench-next {
+    padding: 18px 16px;
+  }
+  .bench-next .btn {
+    width: 100%;
   }
   .bench-cards .floor-meter {
     width: 100%;
