@@ -136,21 +136,40 @@
   installCode.innerHTML = Object.keys(INSTALL_SNIPPETS)
     .map((m) => `<span class="install-variant" data-mode="${m}">${INSTALL_SNIPPETS[m].html}</span>`).join('');
 
-  function renderInstallMode(mode) {
+  /* The two snippets differ in height. Rather than reserve blank space for the
+     taller one, the panel eases from its old height to the new one, so the
+     content below glides instead of jumping. Reduced motion swaps instantly. */
+  let installResizeTimer = null;
+  function endInstallResize() {
+    clearTimeout(installResizeTimer);
+    installPanel.classList.remove('is-resizing');
+    installPanel.style.height = '';
+  }
+  installPanel.addEventListener('transitionend', (e) => {
+    if (e.target === installPanel && e.propertyName === 'height') endInstallResize();
+  });
+
+  function renderInstallMode(mode, animate = false) {
     currentInstallMode = mode;
     if (installTabsEl) installTabsEl.dataset.mode = mode;
     installTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
     installPanel.setAttribute('aria-labelledby', mode === 'cpu' ? 'tab-cpu' : 'tab-gpu');
-    // Both modes stay rendered in one grid cell; only the active one is visible,
-    // so the box keeps the taller height and nothing below it jumps on a switch.
-    installHint.querySelectorAll('[data-mode]').forEach((el) => {
-      el.classList.toggle('is-active', el.dataset.mode === mode);
+
+    const from = installPanel.getBoundingClientRect().height;
+    endInstallResize();
+    installPanel.querySelectorAll('.install-variant[data-mode]').forEach((el) => {
+      el.hidden = el.dataset.mode !== mode;
     });
-    installCode.querySelectorAll('[data-mode]').forEach((el) => {
-      const on = el.dataset.mode === mode;
-      el.classList.toggle('is-active', on);
-      el.setAttribute('aria-hidden', String(!on));
-    });
+    if (animate && !reducedMotion.matches) {
+      const to = installPanel.getBoundingClientRect().height;
+      if (Math.abs(to - from) > 1) {
+        installPanel.style.height = `${from}px`;
+        installPanel.classList.add('is-resizing');
+        installPanel.getBoundingClientRect();
+        installPanel.style.height = `${to}px`;
+        installResizeTimer = setTimeout(endInstallResize, 420);
+      }
+    }
 
     if (mode === 'gpu') {
       heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb';
@@ -174,7 +193,7 @@
   }
 
   installTabs.forEach((tab) => {
-    tab.addEventListener('click', () => renderInstallMode(tab.dataset.mode));
+    tab.addEventListener('click', () => renderInstallMode(tab.dataset.mode, true));
   });
   bindTablistKeys(installTabsEl);
   renderInstallMode('cpu');

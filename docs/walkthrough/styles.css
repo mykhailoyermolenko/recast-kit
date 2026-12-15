@@ -741,17 +741,12 @@ a.btn-ghost:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-#installHint,
-#installCode {
-  display: grid;
+.install-variant[hidden] {
+  display: none;
 }
-.install-variant {
-  grid-area: 1 / 1;
-  min-width: 0;
-  visibility: hidden;
-}
-.install-variant.is-active {
-  visibility: visible;
+.install-cmd-row.is-resizing {
+  overflow: hidden;
+  transition: height var(--dur-mid) var(--ease-out);
 }
 .install-prompt {
   color: var(--signal-pass);
@@ -3390,6 +3385,11 @@ input[type="range"]::-moz-range-thumb {
   .masthead-inner {
     padding: 0 18px;
   }
+  .nav-links,
+  .masthead-gh,
+  .brand-meta {
+    display: none;
+  }
   /* The one action that stays in the bar on phones, next to the menu. */
   .masthead-inner {
     gap: 10px;
@@ -3400,11 +3400,6 @@ input[type="range"]::-moz-range-thumb {
   .masthead-cta {
     min-height: 40px;
     padding: 0 14px;
-  }
-  .nav-links,
-  .masthead-gh,
-  .brand-meta {
-    display: none;
   }
   .mobile-menu-btn {
     display: inline-flex;
