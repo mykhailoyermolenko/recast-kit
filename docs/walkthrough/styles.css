@@ -2294,6 +2294,22 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
   flex-wrap: wrap;
 }
+/* "Play full demo" becomes "Stop the demo" while it runs. Both labels share
+   one grid cell, so the button keeps the longer width and nothing beside it
+   shifts. The hidden label is left out of the button's accessible name. */
+.swap-label {
+  display: inline-grid;
+}
+.swap-label > span {
+  grid-area: 1 / 1;
+}
+.swap-label > span:last-child,
+.is-on > .swap-label > span:first-child {
+  visibility: hidden;
+}
+.is-on > .swap-label > span:last-child {
+  visibility: visible;
+}
 .resume-telemetry {
   display: flex;
   flex-direction: column;
