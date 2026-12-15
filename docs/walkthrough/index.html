@@ -127,7 +127,7 @@
 
           <div class="hero-controls-stack">
             <div class="install-box">
-              <div class="install-tabs" role="tablist" aria-label="Quick start tool selector">
+              <div class="install-tabs" data-mode="cpu" role="tablist" aria-label="Quick start tool selector">
                 <button class="install-tab" type="button" role="tab" id="tab-cpu" aria-selected="true" aria-controls="install-panel" data-mode="cpu">
                   <span>Check a clip</span>
                   <span class="install-tab-hw">Free · any laptop, no GPU</span>
@@ -136,6 +136,7 @@
                   <span>Swap the person (beta)</span>
                   <span class="install-tab-hw">Needs an A100 80 GB</span>
                 </button>
+                <span class="install-tab-indicator" aria-hidden="true"></span>
               </div>
               <div class="install-cmd-row" id="install-panel" role="tabpanel" aria-labelledby="tab-cpu">
                 <div class="install-cmd-bar">
@@ -199,9 +200,9 @@
               <p class="grain-status is-pass" id="roStatus">Within the phone range</p>
               <p class="grain-story" id="heroStoryText">The untouched AI clip measured 0.69, already inside the 0.00 to 0.76 range of the two phone clips. Adding grain moves it out.</p>
               <dl class="grain-nums">
-                <div><dt>Grain</dt><dd class="is-pass" id="roFloor">0.69</dd></div>
+                <div><dt>Grain</dt><dd class="is-pass" id="roFloor"><span class="tween-num" aria-hidden="true">0.69</span><span class="sr-only">0.69</span></dd></div>
                 <div><dt>Phone max</dt><dd>0.76</dd></div>
-                <div><dt>Face detail kept</dt><dd id="roFace">1.00×</dd></div>
+                <div><dt>Face sharpness</dt><dd id="roFace">1.00×</dd></div>
               </dl>
             </div>
           </div>
@@ -243,7 +244,7 @@
             </ol>
             <p>Every finished window of about 5 seconds is saved to Google Drive, so a Colab disconnect costs one window instead of the whole render. Nothing is released until a person approves it.</p>
             <div class="overview-links">
-              <a class="mono-link" href="#engine">Watch a disconnect recovery</a>
+              <a class="mono-link" href="#lab-resume" data-play-resume>Watch a disconnect recovery</a>
               <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
             </div>
           </div>
@@ -288,6 +289,7 @@
                 <div id="cliPanel" role="tabpanel" aria-labelledby="cli-tab-tells">
                   <pre class="cli-output" id="cliOutput" tabindex="0" role="region" aria-label="Measured CLI output"></pre>
                   <div class="cli-mobile-cards" id="cliMobileCards"></div>
+                  <p class="cli-read" id="cliRead"></p>
                 </div>
               </div>
             </div>
@@ -356,12 +358,12 @@
           </div>
           <div class="seg-group" id="benchSortGroup" role="group" aria-label="Sort benchmark rows">
             <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Sort by grain</button>
-            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort by face detail</button>
+            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort by face sharpness</button>
             <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Sort by closeness</button>
           </div>
         </div>
 
-        <div class="table-mobile-hint" aria-hidden="true">Scroll table horizontally for face detail, SSIM, color shift, and bitrate</div>
+        <div class="table-mobile-hint" aria-hidden="true">Scroll table horizontally for face sharpness, SSIM, color shift, and bitrate</div>
         <div class="table-card">
           <div class="bench-takeaways" aria-label="Three main benchmark findings">
             <div class="takeaway-cell">
@@ -379,11 +381,13 @@
           </div>
           <dl class="bench-legend" aria-label="How to read the columns">
             <div><dt>Grain</dt><dd>noise in flat areas; above 0.76 is grainier than both phones</dd></div>
-            <div><dt>Face kept</dt><dd>1.00× means no face detail lost</dd></div>
+            <div><dt>Face sharpness</dt><dd>1.00× matches the untouched clip; lower is softer, higher is sharper or grainier</dd></div>
             <div><dt>SSIM</dt><dd>closeness to the untouched clip; 1.000 is identical</dd></div>
             <div><dt>Color ΔE</dt><dd>color shift; lower is closer</dd></div>
           </dl>
           <div class="table-scroll" id="benchTableHost" tabindex="0" role="tabpanel" aria-labelledby="bench-tab-presets"></div>
+          <button class="btn btn-glass bench-more" type="button" id="benchMoreBtn" aria-controls="benchTableHost" aria-expanded="false" hidden>Show all 12 presets</button>
+          <p class="sr-only" id="benchStatus" aria-live="polite"></p>
         </div>
 
         <div class="bench-footnote">
@@ -393,6 +397,14 @@
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/REALISM_BENCHMARK.md" target="_blank" rel="noopener">Full report</a>
           </span>
+        </div>
+
+        <div class="bench-next">
+          <p class="bench-next-copy"><strong>See where your own clip lands.</strong> The checker runs free in Colab, or on your laptop with Python 3.12+ and FFmpeg.</p>
+          <a class="btn btn-platinum" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
+            <span>Try the checker free in Colab</span>
+            <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
+          </a>
         </div>
       </div>
     </section>
@@ -413,7 +425,7 @@
 
         <div class="engine-labs">
           <!-- LAB A: COLAB DISCONNECT & SHA-256 RESUME -->
-          <article class="lab-unit" aria-labelledby="lab-resume-title">
+          <article class="lab-unit" id="lab-resume" aria-labelledby="lab-resume-title">
             <div class="lab-head">
               <div>
                 <h3 id="lab-resume-title">Pick up where Colab dropped</h3>
@@ -439,9 +451,15 @@
                   <button class="btn btn-ghost btn-sm" id="btnResumeAuto" type="button">Play full demo</button>
                   <button class="btn btn-ghost btn-sm" id="btnResumeReset" type="button">Reset</button>
                 </div>
-                <span class="resume-status-line" id="resumePhaseLabel"></span>
+                <div class="resume-telemetry">
+                  <span class="resume-saved-badge" id="resumeSavedBadge">0 of 6 windows saved to Drive</span>
+                  <span class="resume-status-line" id="resumePhaseLabel"></span>
+                </div>
               </div>
 
+              <div class="resume-progress" aria-hidden="true">
+                <div class="resume-progress-fill" id="resumeProgressFill"></div>
+              </div>
               <div class="window-strip" id="resumeStrip"></div>
               <div class="resume-log" id="resumeLog" aria-live="polite"></div>
             </div>
@@ -521,7 +539,7 @@
                 <div>
                   <div class="bay-bar" style="margin-bottom:14px;">
                     <span class="bay-title">Render profiles</span>
-                    <span class="bay-scope">pipeline_v2.py</span>
+                    <span class="bay-scope">Pick one to mark the adapters it loads</span>
                   </div>
                   <div class="profile-tabs" id="profileTabs" role="tablist" aria-label="Render profiles"></div>
                   <div id="profilePanel" role="tabpanel" aria-labelledby="prof-tab-fast-relight">
@@ -550,10 +568,16 @@
             <h3>How one batch runs from raw video to approved master</h3>
             <p>Automated checks verify duration, dimensions, decode, and audio sync. Publishing always waits for a human review record matched by SHA-256.</p>
           </div>
-          <div class="pipeline-shell">
-            <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
-            <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
-          </div>
+          <details class="pipeline-shell pipeline-disclosure" id="pipelineDisclosure">
+            <summary class="codemap-summary">
+              <span>Step through the 6 stages</span>
+              <svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </summary>
+            <div class="pipeline-inner">
+              <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
+              <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
+            </div>
+          </details>
         </div>
 
         <!-- 5 FIELD NOTES (UNBOXED EDITORIAL LEDGER ON OBSIDIAN CANVAS) -->
