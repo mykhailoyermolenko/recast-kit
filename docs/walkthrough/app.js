@@ -126,7 +126,6 @@
   const installPanel = document.getElementById('install-panel');
   const heroPrimaryAction = document.getElementById('heroPrimaryAction');
   const heroPrimaryLabel = document.getElementById('heroPrimaryLabel');
-  const heroPrimaryIcon = document.getElementById('heroPrimaryIcon');
   const heroSecondaryAction = document.getElementById('heroSecondaryAction');
   const heroSecondaryLabel = document.getElementById('heroSecondaryLabel');
 
@@ -184,7 +183,6 @@
       heroPrimaryAction.target = '_blank';
       heroPrimaryAction.rel = 'noopener';
       heroPrimaryLabel.textContent = 'Open the A100 notebook';
-      heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
       heroSecondaryAction.href = '#lab-resume';
       heroSecondaryAction.dataset.playResume = '';
       heroSecondaryLabel.textContent = 'Watch a disconnect recovery';
@@ -193,7 +191,6 @@
       heroPrimaryAction.target = '_blank';
       heroPrimaryAction.rel = 'noopener';
       heroPrimaryLabel.textContent = 'Try the checker free in Colab';
-      heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
       heroSecondaryAction.href = '#checker';
       delete heroSecondaryAction.dataset.playResume;
       heroSecondaryLabel.textContent = 'See the 5 clues it checks';
