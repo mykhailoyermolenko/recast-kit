@@ -374,7 +374,7 @@
             </div>
             <div class="takeaway-cell">
               <div class="takeaway-stat is-pass">Plain re-encode held up</div>
-              <p>A 4 Mbps H.264 re-encode (<code>pn-a-encode</code>) stayed in range at 0.65 and kept all face detail (1.00×).</p>
+              <p>A 4 Mbps H.264 re-encode (<code>pn-a-encode</code>) stayed in range at 0.65 and kept face detail intact (1.00×).</p>
             </div>
           </div>
           <dl class="bench-legend" aria-label="How to read the columns">
@@ -387,7 +387,7 @@
         </div>
 
         <div class="bench-footnote">
-          <span>Sample: one AI clip against one iPhone and one Android export. Each tool does something well: Camera Forensic Realism gave the warmest color grade. The overshoot came from adding grain to a clip that was already in the phone range.</span>
+          <span>Sample: one AI clip against one iPhone and one Android export. Camera Forensic Realism's color grade looked best to us. The overshoot came from adding grain to a clip that was already in the phone range.</span>
           <span class="footnote-links">
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/presets-scorecard.json" target="_blank" rel="noopener">presets-scorecard.json</a>
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
@@ -452,7 +452,7 @@
             <div class="lab-head">
               <div>
                 <h3 id="lab-window-title">Stop frozen end frames from bringing back the original actor</h3>
-                <p>Clips rarely divide evenly into fixed windows. With 81-frame windows, a 158-frame clip ends on a window holding 1 real frame and 75 frozen copies of it, and the model painted the original actor back into those. <code>--adaptive-windows</code> picks 81, 85 or 89 frames per clip to keep that padding small. Drag the slider to try other lengths.</p>
+                <p>Clips rarely divide evenly into fixed windows. With 81-frame windows, a 158-frame clip ends on a window of 5 overlap frames, 1 new real frame and 75 frozen copies of it, and the original actor showed through on that last real frame. <code>--adaptive-windows</code> picks 81, 85 or 89 frames per clip to keep that padding small. Drag the slider to try other lengths.</p>
               </div>
               <span class="lab-stamp">Exact pipeline_v2.py math (overlap 5)</span>
             </div>

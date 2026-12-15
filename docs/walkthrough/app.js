@@ -189,9 +189,9 @@
     'iphone': 'The iPhone clip measured 0.00. Its processing leaves flat areas such as walls perfectly clean, so it sets the bottom of the phone range.',
     'android': 'The Android clip measured 0.76, the grainiest real footage we measured. Anything to the right of this line is grainier than both phones.',
     'ai_baseline': 'The untouched AI clip measured 0.69, already inside the 0.00 to 0.76 range of the two phone clips. Adding grain moves it out.',
-    'pn-a-encode': 'A plain 4 Mbps re-encode stayed in range at 0.65 and kept all face detail (1.00×). The best balance on this clip.',
+    'pn-a-encode': 'A plain 4 Mbps re-encode stayed in range at 0.65 and kept face detail intact (1.00×). The best balance on this clip.',
     'pn-d-phonefile': 'Stayed in range at 0.47, but its light denoise made the face 17% softer (0.83×).',
-    'cfr-b-standard': 'Measured 0.98, 29% above the Android clip. Camera Forensic gave the warmest color grade; the grain it adds pushed the clip out of range.',
+    'cfr-b-standard': 'Measured 0.98, 28% above the Android clip. Its color grade looked best to us, but the grain it adds pushed the clip out of range.',
     'camsim-c-balanced': 'Measured 1.27, 67% above the Android clip. That much grain in flat shadows is more than either phone recorded.',
   };
 
@@ -647,7 +647,7 @@
       flagRule: 'Flags below 23.5 fps',
       geom: 'Stream header cadence vs 24–60 fps smartphone norm',
       canvasCaption: 'Motion steps per second, this clip vs a 30 fps phone',
-      desc: 'Read from the video file itself. SCAIL-2 and other Wan-based models render at 16 fps, while phones record 24 to 60 fps. A low frame rate is often the first thing people notice once the clip moves.',
+      desc: 'Read from the video file itself. SCAIL-2 and other Wan-based models render at 16 fps by default, while phones record 24 to 60 fps. A low frame rate is often the first thing people notice once the clip moves.',
       sliderLabel: 'Frame rate',
       min: 12, max: 60, initial: 16,
       presets: [
@@ -985,7 +985,7 @@
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
       loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'choppy motion' : 'phone frame rate'}`);
       setLoupeTip(flagged, flagged
-        ? 'Render at 24 to 30 fps if the model allows it, or interpolate with GIMM-VFI. FFmpeg minterpolate warped fingers and hair in our tests.'
+        ? 'Render at 24 to 30 fps if the model allows it, or interpolate with GIMM-VFI. FFmpeg minterpolate warped fingers and hair in fast motion in our tests.'
         : 'Inside the 24 to 60 fps that phones record.'
       );
     } else if (activeTellId === 'skin') {
