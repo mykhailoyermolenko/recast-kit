@@ -568,10 +568,16 @@
             <h3>How one batch runs from raw video to approved master</h3>
             <p>Automated checks verify duration, dimensions, decode, and audio sync. Publishing always waits for a human review record matched by SHA-256.</p>
           </div>
-          <div class="pipeline-shell">
-            <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
-            <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
-          </div>
+          <details class="pipeline-shell pipeline-disclosure" id="pipelineDisclosure">
+            <summary class="codemap-summary">
+              <span>Step through the 6 stages</span>
+              <svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </summary>
+            <div class="pipeline-inner">
+              <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
+              <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
+            </div>
+          </details>
         </div>
 
         <!-- 5 FIELD NOTES (UNBOXED EDITORIAL LEDGER ON OBSIDIAN CANVAS) -->

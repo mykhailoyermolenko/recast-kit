@@ -2815,6 +2815,9 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: var(--rim-top);
   overflow: hidden;
 }
+.pipeline-inner {
+  border-top: 1px solid var(--border-hairline);
+}
 
 .stage-rail {
   position: relative;
@@ -3094,6 +3097,7 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text-secondary);
   transition: transform var(--dur-fast) var(--ease-out);
 }
+.pipeline-disclosure[open] .codemap-chevron,
 .codemap-disclosure[open] .codemap-chevron {
   transform: rotate(180deg);
 }
