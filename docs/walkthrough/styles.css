@@ -1312,7 +1312,7 @@ a.btn-ghost:hover {
   gap: 10px;
   flex-wrap: wrap;
 }
-.overview-track-head h2 {
+.overview-track-head h3 {
   font-size: 1.06rem;
   font-weight: 600;
   letter-spacing: -0.015em;
