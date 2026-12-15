@@ -537,7 +537,7 @@
       const overPct = Math.max(1, Math.round(((pt.floor - LIMIT) / LIMIT) * 100));
       heroStoryText.textContent = HERO_STORY_COPY[id] || (
         pt.pass
-          ? `${pt.title} stayed in range at ${fmt(pt.floor)} and kept ${pt.face} face detail.`
+          ? `${pt.title} stayed in range at ${fmt(pt.floor)}, with face sharpness at ${pt.face} of the untouched clip.`
           : `${pt.title} measured ${fmt(pt.floor)}, ${overPct}% above the 0.76 Android clip.`
       );
     }
@@ -1508,7 +1508,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
             <th>Preset</th>
             <th>Grain (phone max 0.76)</th>
             <th>Verdict</th>
-            <th class="num-col">Face kept</th>
+            <th class="num-col">Face sharpness</th>
             <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
             <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Color ΔE</abbr></th>
             <th>Tool</th>
