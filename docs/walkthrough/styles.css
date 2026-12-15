@@ -3036,6 +3036,11 @@ input[type="range"]::-moz-range-thumb {
 .lab-more[open] > summary {
   border-bottom: 1px solid var(--border-hairline);
 }
+/* The lab card clips overflow, so the focus ring sits just inside the row. */
+.lab-more > summary:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--r-sm);
+}
 .lab-more[open] .codemap-chevron,
 .notes-more[open] .codemap-chevron {
   transform: rotate(180deg);
@@ -3826,6 +3831,12 @@ input[type="range"]::-moz-range-thumb {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* The logo alone keeps a 44px touch target without moving off the 18px edge. */
+  .brand {
+    min-width: 44px;
+    margin-left: -9px;
+    justify-content: center;
   }
   .overview-flow {
     grid-template-columns: 1fr;
