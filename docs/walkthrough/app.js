@@ -621,11 +621,13 @@
       return;
     }
     const from = grainShown;
-    const start = performance.now();
     const dur = 420;
+    let start = null;
     paintGrainNums(from);
+    // Time from the first rAF timestamp so the tween never mixes clocks, and clamp t.
     const step = (now) => {
-      const t = Math.min(1, (now - start) / dur);
+      if (start === null) start = now;
+      const t = Math.max(0, Math.min(1, (now - start) / dur));
       const e = 1 - Math.pow(1 - t, 4);
       grainShown = t < 1 ? from + (grainTarget - from) * e : grainTarget;
       drawGrain(grainShown);
