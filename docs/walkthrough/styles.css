@@ -1271,6 +1271,13 @@ a.btn-ghost:hover {
 .grain-nums dd.is-flag {
   color: var(--signal-flag);
 }
+/* Beside the swatch, face sharpness always starts its own row, so a longer
+   value such as "phone clip" never adds a row while you pick samples. */
+@media (min-width: 821px) {
+  .grain-nums div:last-child {
+    flex-basis: 100%;
+  }
+}
 .grain-note {
   position: relative;
   z-index: 1;
