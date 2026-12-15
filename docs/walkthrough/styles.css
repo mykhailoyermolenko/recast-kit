@@ -2059,6 +2059,12 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text-secondary);
 }
 
+.cand-tool {
+  display: none;
+}
+.bench-more {
+  display: none;
+}
 .floor-meter {
   display: inline-flex;
   align-items: center;
@@ -3505,6 +3511,94 @@ input[type="range"]::-moz-range-thumb {
   .floor-meter {
     width: 82px;
     gap: 4px;
+  }
+
+  /* Phones: each benchmark row becomes a card, so no column is cut off. */
+  .table-mobile-hint,
+  .table-card::after {
+    display: none;
+  }
+  .data-table.bench-cards {
+    min-width: 0;
+    display: block;
+  }
+  .bench-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .bench-cards tbody {
+    display: block;
+  }
+  .data-table.bench-cards tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .data-table.bench-cards tbody tr:last-child {
+    border-bottom: none;
+  }
+  .data-table.bench-cards td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+    text-align: left;
+  }
+  .bench-cards td.num-col {
+    text-align: left !important;
+  }
+  .bench-cards td.c-name {
+    grid-column: 1 / 3;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bench-cards td.c-verdict {
+    grid-column: 3 / 5;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+  .bench-cards td.c-wide {
+    grid-column: 1 / -1;
+  }
+  .bench-cards td.c-tool {
+    display: none;
+  }
+  .bench-cards .cand-tool {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .bench-cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .bench-cards .floor-meter {
+    width: 100%;
+    gap: 10px;
+  }
+  .table-scroll:not(.is-expanded) .bench-cards tr.is-extra {
+    display: none;
+  }
+  .bench-more:not([hidden]) {
+    display: flex;
+    width: calc(100% - 32px);
+    margin: 4px 16px 16px;
+    justify-content: center;
   }
   .status-tag {
     font-size: 0.785rem;

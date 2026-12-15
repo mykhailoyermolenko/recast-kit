@@ -1386,6 +1386,37 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     return 'Combined arm';
   }
 
+  const benchStatus = document.getElementById('benchStatus');
+  function announceBench() {
+    if (!benchStatus) return;
+    const tab = benchTabList.querySelector('[aria-selected="true"]');
+    const sort = benchSortGroup.querySelector('[aria-pressed="true"]');
+    const parts = [tab ? tab.textContent.trim() : ''];
+    if (activeBenchTab !== 'phones' && sort) parts.push(sort.textContent.trim().toLowerCase());
+    benchStatus.textContent = `Showing ${parts.filter(Boolean).join(', ')}`;
+  }
+
+  /* On phones the table shows the first rows as cards; the rest sit behind "Show all". */
+  const BENCH_PREVIEW_ROWS = 5;
+  const benchMoreBtn = document.getElementById('benchMoreBtn');
+  let benchExpanded = false;
+  function syncBenchMore(total) {
+    if (!benchMoreBtn) return;
+    const collapsible = total > BENCH_PREVIEW_ROWS;
+    benchMoreBtn.hidden = !collapsible;
+    benchHost.classList.toggle('is-expanded', benchExpanded || !collapsible);
+    benchMoreBtn.setAttribute('aria-expanded', String(benchExpanded));
+    const what = activeBenchTab === 'presets' ? `${total} presets` : `${total} runs`;
+    benchMoreBtn.textContent = benchExpanded ? `Show the first ${BENCH_PREVIEW_ROWS}` : `Show all ${what}`;
+  }
+  if (benchMoreBtn) {
+    benchMoreBtn.addEventListener('click', () => {
+      benchExpanded = !benchExpanded;
+      syncBenchMore(benchHost.querySelectorAll('tbody tr').length);
+      if (!benchExpanded) benchMoreBtn.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   function renderBenchTable() {
     benchSortGroup.style.display = activeBenchTab === 'phones' ? 'none' : '';
     benchHost.setAttribute('aria-labelledby', `bench-tab-${activeBenchTab}`);
@@ -1395,17 +1426,17 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         const isAi = r.role === 'ai';
         return `
           <tr class="${isAi ? 'is-winner' : ''}">
-            <td><strong>${esc(r.file)}</strong></td>
-            <td class="num-col"><strong style="color:var(--text-primary);">${fmt(r.noise_floor)}</strong></td>
-            <td><span class="status-tag status-pass">${isAi ? 'Already in range' : 'Phone reference'}</span></td>
-            <td><code>${esc(r.role)}</code></td>
-            <td class="num-col">${r.width}×${r.height}</td>
-            <td class="num-col">${fmt(r.dead_flat_pct)}%</td>
-            <td class="num-col">${fmt(r.median_block_sd)}</td>
+            <td class="c-name"><strong>${esc(r.file)}</strong></td>
+            <td class="num-col" data-label="Grain"><strong style="color:var(--text-primary);">${fmt(r.noise_floor)}</strong></td>
+            <td class="c-verdict"><span class="status-tag status-pass">${isAi ? 'Already in range' : 'Phone reference'}</span></td>
+            <td data-label="Role"><code>${esc(r.role)}</code></td>
+            <td class="num-col" data-label="Resolution">${r.width}×${r.height}</td>
+            <td class="num-col" data-label="Flat blocks">${fmt(r.dead_flat_pct)}%</td>
+            <td class="num-col" data-label="Block SD">${fmt(r.median_block_sd)}</td>
           </tr>`;
       }).join('');
       benchHost.innerHTML = `
-        <table class="data-table">
+        <table class="data-table bench-cards">
           <thead>
             <tr>
               <th>Sample clip</th>
@@ -1419,6 +1450,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           </thead>
           <tbody>${rows}</tbody>
         </table>`;
+      syncBenchMore(0);
       return;
     }
 
@@ -1432,7 +1464,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const maxScale = activeBenchTab === 'presets' ? 1.4 : 1.6;
     const limitPct = (LIMIT / maxScale) * 100;
 
-    const rowsHtml = srcRows.map((r) => {
+    const rowsHtml = srcRows.map((r, idx) => {
       const inBand = r.floor <= LIMIT;
       const damagedFace = r.face < 0.8;
       const isWinner = r.label === 'pn-a-encode' || r.label === 'camsim-control';
@@ -1449,9 +1481,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       }
 
       return `
-        <tr class="${isWinner ? 'is-winner' : damagedFace ? 'is-damage' : ''}">
-          <td><span class="cand-name">${esc(r.label)}</span></td>
-          <td>
+        <tr class="${isWinner ? 'is-winner' : damagedFace ? 'is-damage' : ''}${idx >= BENCH_PREVIEW_ROWS ? ' is-extra' : ''}">
+          <td class="c-name"><span class="cand-name">${esc(r.label)}</span><span class="cand-tool">${esc(repoNameFor(r.label))}</span></td>
+          <td class="c-wide">
             <div class="floor-meter">
               <div class="floor-track" aria-hidden="true">
                 <div class="floor-limit" style="left:${limitPct.toFixed(1)}%"></div>
@@ -1460,17 +1492,17 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
               <span class="mono" style="width:48px;text-align:right;font-weight:600;color:var(--text-primary);white-space:nowrap;">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
             </div>
           </td>
-          <td>${badge}</td>
-          <td class="num-col">${fmt(r.face)}×</td>
-          <td class="num-col">${fmt(r.ssim, 3)}</td>
-          <td class="num-col">${fmt(r.de)}</td>
-          <td style="color:var(--text-secondary);white-space:nowrap;">${esc(repoNameFor(r.label))}</td>
-          <td class="num-col">${Math.round(r.kbps).toLocaleString()}</td>
+          <td class="c-verdict">${badge}</td>
+          <td class="num-col" data-label="Face">${fmt(r.face)}×</td>
+          <td class="num-col" data-label="SSIM">${fmt(r.ssim, 3)}</td>
+          <td class="num-col" data-label="Color ΔE">${fmt(r.de)}</td>
+          <td class="c-tool" style="color:var(--text-secondary);white-space:nowrap;">${esc(repoNameFor(r.label))}</td>
+          <td class="num-col" data-label="kbps">${Math.round(r.kbps).toLocaleString()}</td>
         </tr>`;
     }).join('');
 
     benchHost.innerHTML = `
-      <table class="data-table">
+      <table class="data-table bench-cards">
         <thead>
           <tr>
             <th>Preset</th>
@@ -1485,6 +1517,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>`;
+    syncBenchMore(srcRows.length);
   }
 
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((btn) => {
@@ -1492,6 +1525,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       activeBenchTab = btn.dataset.benchTab;
       benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
       renderBenchTable();
+      announceBench();
     });
   });
   bindTablistKeys(benchTabList);
@@ -1501,6 +1535,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       activeBenchSort = btn.dataset.sort;
       benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       renderBenchTable();
+      announceBench();
     });
   });
 
