@@ -137,13 +137,14 @@
               </div>
               <div class="install-cmd-row" id="install-panel" role="tabpanel" aria-labelledby="tab-cpu">
                 <div class="install-cmd-bar">
-                  <span class="install-cmd-hint" id="installHint">Runs locally on CPU (Python 3.12+ &amp; FFmpeg)</span>
+                  <span class="install-cmd-hint" id="installHint">About 3 s for a 5 s 720p clip on an 8-core laptop · Python 3.12+ and FFmpeg</span>
                   <button class="copy-btn" id="heroCopyBtn" type="button" aria-label="Copy install commands">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>
                     <span id="heroCopyLabel">Copy</span>
                   </button>
                 </div>
-                <pre class="install-code" id="installCode"></pre>
+                <pre class="install-code" id="installCode"><span class="install-prompt">$ </span>pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"
+<span class="install-prompt">$ </span>recast tells your_clip.mp4</pre>
               </div>
             </div>
 
@@ -259,20 +260,29 @@
         <div class="band-head">
           <h2 id="checker-heading">Five clues that make an AI clip look fake</h2>
           <p class="band-head-copy">
-            On a phone screen these are easy to miss; at full size they give a clip away. Pick a clue to see where <code>recast tells</code> looks in the frame and which number trips a flag, then drag the slider to try other values.
+            On a phone screen these are easy to miss; at full size they give a clip away.<span class="js-only"> Pick a clue to see where <code>recast tells</code> looks in the frame and which number trips a flag, then drag the slider to try other values.</span>
           </p>
         </div>
 
         <div class="studio-bay">
           <div class="studio-bay-top">
-            <span class="bay-title">Where each clue is measured in a 9:16 frame</span>
-            <span class="bay-scope">Illustration. Boxes use the defaults in tells.py; the printed output below is real.</span>
+            <span class="bay-title"><span class="js-only">Where each clue is measured in a 9:16 frame</span><noscript>The 5 clues and when each one flags</noscript></span>
+            <span class="bay-scope"><span class="js-only">Illustration. Boxes use the defaults in tells.py; the printed output below is real.</span><noscript>The printed output below is real.</noscript></span>
           </div>
 
           <div class="contact-sheet-grid">
             <div class="film-strip-wrap">
               <div class="strip-mobile-hint" aria-hidden="true">Swipe for all 5 clues</div>
               <div class="film-frames" id="frameStrip" role="group" aria-label="Five recast tells inspection frames"></div>
+              <noscript>
+                <ol class="clue-list" aria-label="The 5 clues recast tells measures">
+                  <li><span class="clue-name">Choppy motion</span><span class="clue-rule">Flags below 23.5 fps</span><p>Read from the video file. SCAIL-2 and other Wan-based models render at 16 fps by default; phones record 24 to 60 fps.</p></li>
+                  <li><span class="clue-name">Soft detail</span><span class="clue-rule">Flags below 3.0%</span><p>The share of the frame that is fine edge detail. Soft decoding or heavy upscaling drops it below 3%.</p></li>
+                  <li><span class="clue-name">Waxy skin</span><span class="clue-rule">Flags below 0.0060</span><p>Fine texture on skin-colored pixels inside the face box. Lower reads as waxy or denoised too hard.</p></li>
+                  <li><span class="clue-name">Shimmering hair</span><span class="clue-rule">Flags above 1.15</span><p>How much the fine detail in the hair box changes from one frame to the next. Higher means strands flicker.</p></li>
+                  <li><span class="clue-name">Too much grain</span><span class="clue-rule">Flags above 0.76</span><p>Noise left in the flattest parts of the picture. Our two phone clips measured 0.00 and 0.76.</p></li>
+                </ol>
+              </noscript>
 
               <div class="cli-evidence">
                 <div class="cli-evidence-head">
@@ -284,9 +294,22 @@
                   </div>
                 </div>
                 <div id="cliPanel" role="tabpanel" aria-labelledby="cli-tab-tells">
-                  <pre class="cli-output" id="cliOutput" tabindex="0" role="region" aria-label="Measured CLI output"></pre>
-                  <div class="cli-mobile-cards" id="cliMobileCards"></div>
-                  <p class="cli-read" id="cliRead"></p>
+                  <pre class="cli-output" id="cliOutput" tabindex="0" role="region" aria-label="Measured CLI output"><span class="cli-dim">$ recast tells hf_space/samples/*.mp4</span>
+clip                       fps  hf%    skin  hair floor kbps verdict
+--------------------------------------------------------------------
+sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
+sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span></pre>
+                  <div class="cli-mobile-cards" id="cliMobileCards">
+                    <div class="cli-mob-card">
+                      <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
+                      <div class="cli-mob-meta">floor <span class="cli-flag">7.57</span> · 30 fps · hf 75.2% · skin 0.0300 · hair 0.98 · 3,056 kbps</div>
+                    </div>
+                    <div class="cli-mob-card">
+                      <div class="cli-mob-top"><strong>sample_clean_phone.mp4</strong><span class="cli-pass">IN BAND</span></div>
+                      <div class="cli-mob-meta">floor <span class="cli-pass">0.00</span> · 30 fps · hf 8.8% · skin 0.0177 · hair 0.33 · 57 kbps</div>
+                    </div>
+                  </div>
+                  <p class="cli-read" id="cliRead">Look at the floor column. The over-grained AI sample reads 7.57, far above the 0.76 phone max, so it is flagged. The phone sample reads 0.00 and passes.</p>
                 </div>
               </div>
             </div>
@@ -428,7 +451,7 @@
                 <h3 id="lab-resume-title">Pick up where Colab dropped</h3>
                 <p>The engine renders each clip in windows of 81 to 89 frames (about 5 seconds) and saves every finished window to Google Drive with a SHA-256 checksum. After a disconnect, run the same command again: saved windows are checked and skipped, and rendering restarts at the one that was lost.</p>
               </div>
-              <span class="lab-stamp">Interactive simulation</span>
+              <span class="lab-stamp"><span class="js-only">Interactive simulation</span><noscript>Illustration</noscript></span>
             </div>
             <div class="resume-stage">
               <div class="resume-controls">
@@ -459,6 +482,20 @@
               </div>
               <div class="window-strip" id="resumeStrip"></div>
               <div class="resume-log" id="resumeLog" aria-live="polite"></div>
+              <noscript>
+                <div class="resume-static">
+                  <p class="resume-static-cap">How the demo ends: Colab dropped during window 4, then the same command ran again.</p>
+                  <div class="window-strip">
+                    <div class="win-cell is-skipped"><div class="win-id"><span>Window 1</span></div><div class="win-state">Checked · skipped</div><div class="win-hash">saved earlier</div></div>
+                    <div class="win-cell is-skipped"><div class="win-id"><span>Window 2</span></div><div class="win-state">Checked · skipped</div><div class="win-hash">saved earlier</div></div>
+                    <div class="win-cell is-skipped"><div class="win-id"><span>Window 3</span></div><div class="win-state">Checked · skipped</div><div class="win-hash">saved earlier</div></div>
+                    <div class="win-cell is-saved"><div class="win-id"><span>Window 4</span></div><div class="win-state">Saved to Drive</div><div class="win-hash">rendered again</div></div>
+                    <div class="win-cell is-saved"><div class="win-id"><span>Window 5</span></div><div class="win-state">Saved to Drive</div><div class="win-hash">rendered on rerun</div></div>
+                    <div class="win-cell is-saved"><div class="win-id"><span>Window 6</span></div><div class="win-state">Saved to Drive</div><div class="win-hash">rendered on rerun</div></div>
+                  </div>
+                  <p class="resume-log">Windows 1 to 3 were checked against their SHA-256 checksums and skipped; windows 4 to 6 rendered. The result waits as <code>candidate.mp4</code> for approval.</p>
+                </div>
+              </noscript>
             </div>
           </article>
 
@@ -579,6 +616,17 @@
             <div class="pipeline-inner">
               <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
               <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
+              <noscript>
+                <ol class="stage-static">
+                  <li><span class="stage-static-k">Stage 01</span>Inventory and character profile</li>
+                  <li><span class="stage-static-k">Stage 02</span>Canvas normalize and subject masking</li>
+                  <li><span class="stage-static-k">Stage 03</span>Zero-copy meta BF16 load and adapter fusion</li>
+                  <li><span class="stage-static-k">Stage 04</span>Seekable adaptive windows and SHA-256 chain</li>
+                  <li><span class="stage-static-k">Stage 05</span>Post-VRAM finishing and exact AAC restore</li>
+                  <li><span class="stage-static-k">Stage 06</span>CPU tells check and SHA-256 release gate</li>
+                </ol>
+                <p class="stage-static-more">Each stage's inputs, outputs and fixes are in <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/MODERNIZATION.md" target="_blank" rel="noopener">docs/MODERNIZATION.md</a>.</p>
+              </noscript>
             </div>
           </details>
         </div>

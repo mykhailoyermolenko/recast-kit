@@ -1351,22 +1351,11 @@
   const cliReadEl = document.getElementById('cliRead');
 
   const CLI_VIEWS = {
+    // The "tells" view is written in index.html so it reads without JavaScript.
     tells: {
-      pre: `<span class="cli-dim">$ recast tells hf_space/samples/*.mp4</span>
-clip                       fps  hf%    skin  hair floor kbps verdict
---------------------------------------------------------------------
-sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
-sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span>`,
-      read: 'Look at the floor column. The over-grained AI sample reads 7.57, far above the 0.76 phone max, so it is flagged. The phone sample reads 0.00 and passes.',
-      cards: `
-        <div class="cli-mob-card">
-          <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
-          <div class="cli-mob-meta">floor <span class="cli-flag">7.57</span> · 30 fps · hf 75.2% · skin 0.0300 · hair 0.98 · 3,056 kbps</div>
-        </div>
-        <div class="cli-mob-card">
-          <div class="cli-mob-top"><strong>sample_clean_phone.mp4</strong><span class="cli-pass">IN BAND</span></div>
-          <div class="cli-mob-meta">floor <span class="cli-pass">0.00</span> · 30 fps · hf 8.8% · skin 0.0177 · hair 0.33 · 57 kbps</div>
-        </div>`,
+      pre: cliOutputEl.innerHTML,
+      read: cliReadEl ? cliReadEl.textContent : '',
+      cards: cliMobileCardsEl.innerHTML,
     },
     eval: {
       pre: `<span class="cli-dim">$ recast eval --src ai_baseline.mp4 --cand pn-primary.mp4 --json out.json</span>
