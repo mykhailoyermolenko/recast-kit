@@ -1306,6 +1306,7 @@
   const cliPanel = document.getElementById('cliPanel');
   const cliOutputEl = document.getElementById('cliOutput');
   const cliMobileCardsEl = document.getElementById('cliMobileCards');
+  const cliReadEl = document.getElementById('cliRead');
 
   const CLI_VIEWS = {
     tells: {
@@ -1314,6 +1315,7 @@ clip                       fps  hf%    skin  hair floor kbps verdict
 --------------------------------------------------------------------
 sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
 sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span>`,
+      read: 'Look at the floor column. The over-grained AI sample reads 7.57, far above the 0.76 phone max, so it is flagged. The phone sample reads 0.00 and passes.',
       cards: `
         <div class="cli-mob-card">
           <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
@@ -1332,6 +1334,7 @@ SSIM             1.000     0.900  structural fidelity drops
 Oklab ΔE          0.00      2.17  perceptual color drift
 face sharp       1.00×     <span class="cli-flag">0.71×</span>  <span class="cli-flag">29% face detail erased</span>
 noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via skin blur`,
+      read: 'The denoiser brought grain down to 0.41, inside the phone range, but face sharpness fell to 0.71× of the original. That fix costs 29% of the face detail.',
       cards: `
         <div class="cli-mob-card">
           <div class="cli-mob-top"><strong>recast eval: pn-primary (hqdn3d 4)</strong><span class="cli-flag">face 0.71× (-29%)</span></div>
@@ -1342,6 +1345,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       pre: `<span class="cli-dim">$ recast compare --files raw.mp4 out.mp4 --labels raw out --layout face --out crop.mp4</span>
 <span class="cli-pass">Wrote crop.mp4</span> (synced 1:1 crop of --face 0.22,0.78,0.06,0.42 + audio)
 <span class="cli-dim">Use --layout hair for strand shimmer, or --layout grid for 2×2.</span>`,
+      read: 'This one prints no score. It writes a side-by-side video cropped to the face, so you can judge skin and grain by eye at full size.',
       cards: `
         <div class="cli-mob-card">
           <div class="cli-mob-top"><strong>recast compare --layout face</strong><span class="cli-pass">Wrote crop.mp4</span></div>
@@ -1354,6 +1358,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const view = CLI_VIEWS[id] || CLI_VIEWS.tells;
     cliOutputEl.innerHTML = view.pre;
     cliMobileCardsEl.innerHTML = view.cards;
+    if (cliReadEl) cliReadEl.textContent = view.read || '';
     cliPanel.setAttribute('aria-labelledby', `cli-tab-${id}`);
     cliTabList.querySelectorAll('[data-cli]').forEach((b) => {
       b.setAttribute('aria-selected', String(b.dataset.cli === id));

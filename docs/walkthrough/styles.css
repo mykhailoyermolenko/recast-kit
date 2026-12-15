@@ -1637,6 +1637,13 @@ a.btn-ghost:hover {
   overflow-x: auto;
   max-width: 100%;
 }
+.cli-read {
+  margin: 12px 0 0;
+  max-width: 64ch;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
 .cli-mobile-cards {
   display: none;
   flex-direction: column;
