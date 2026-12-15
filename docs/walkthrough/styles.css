@@ -748,6 +748,11 @@ a.btn-ghost:hover {
   overflow: hidden;
   transition: height var(--dur-mid) var(--ease-out);
 }
+/* Keep the snippet at full height while the panel grows, so the panel edge
+   reveals it instead of squeezing it into a box with its own scrollbar. */
+.install-cmd-row.is-resizing > * {
+  flex-shrink: 0;
+}
 .install-prompt {
   color: var(--signal-pass);
   user-select: none;
