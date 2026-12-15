@@ -4,7 +4,6 @@
   const DATA = window.RECAST_DATA;
   if (!DATA) return;
 
-  const REPO = 'https://github.com/mykhailoyermolenko/recast-kit';
   const LIMIT = DATA.band.noise_floor_max; // 0.76
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -2199,36 +2198,16 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   /* ============================================================
      11. FILTERABLE COLLAPSIBLE CODE MAP
      ============================================================ */
-  const CODE_MAP = [
-    { path: 'src/recast_kit/realism/tells.py', cat: 'checker', area: 'CPU Checker', role: 'Five-tell clip analyzer (fps, hf%, Oklab skin, hair boil, banding, verdict)' },
-    { path: 'src/recast_kit/realism/probe.py', cat: 'checker', area: 'CPU Checker', role: 'Native full-resolution 8×8 block noise floor and dead-flat percentage probe' },
-    { path: 'src/recast_kit/realism/evaluate.py', cat: 'checker', area: 'CPU Checker', role: 'Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair ratio' },
-    { path: 'src/recast_kit/realism/make_compare.py', cat: 'checker', area: 'CPU Checker', role: 'Synced 1×2, 2×2, and 1:1 face or hair crop inspection video generator' },
-    { path: 'src/recast_kit/jobs.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Character profile JSON loader, deterministic job fingerprinting, atomic JSON writes' },
-    { path: 'src/recast_kit/runtime.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Pinned SCAIL-2 setup, FSDP2 to BF16 converter (987 to 1,307 tensors), meta BF16 load' },
-    { path: 'src/recast_kit/pipeline_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Versioned render profiles, adaptive {81, 85, 89} window planner, lineage hashing' },
-    { path: 'src/recast_kit/engine_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Seekable sampler hooks, resident ConditioningCache, verified 488+285 delta fusion' },
-    { path: 'src/recast_kit/queue_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Resumable window journal, flock concurrency guard, Colab CU budget limiter' },
-    { path: 'src/recast_kit/finish_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Linear-light compositing, exposed-actor safety guard, post-VRAM adapter hooks' },
-    { path: 'src/recast_kit/qa_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Technical contract QC and SHA-256-bound human review and release publisher' },
-    { path: 'hf_space/app.py', cat: 'demos', area: 'Notebooks & Space', role: 'CPU Gradio Space demo source (single clip tells + pairwise A/B compare)' },
-    { path: 'notebooks/Try_the_checker.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Free Colab CPU notebook for uploading and scoring any clip without local setup' },
-    { path: 'notebooks/RecastKit_Colab.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Colab A100 80 GB notebook keeping weights and window checkpoints on Google Drive' },
-  ];
-
-  const codeMapBody = document.getElementById('codeMapBody');
+  /* The 14 module rows are written in index.html so they read without JavaScript;
+     the filter buttons only hide the rows outside the chosen area. */
+  const codeMapRows = Array.from(document.querySelectorAll('#codeMapBody tr[data-cat]'));
   const codeMapFilters = document.getElementById('codeMapFilters');
   let activeCodeCat = 'all';
 
   function renderCodeMap() {
-    const filtered = activeCodeCat === 'all' ? CODE_MAP : CODE_MAP.filter((r) => r.cat === activeCodeCat);
-    codeMapBody.innerHTML = filtered.map((r) => `
-      <tr>
-        <td><a href="${REPO}/blob/main/${esc(r.path)}" target="_blank" rel="noopener"><code>${esc(r.path)}</code></a></td>
-        <td class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${esc(r.area)}</td>
-        <td style="color:var(--text-secondary);">${esc(r.role)}</td>
-      </tr>`
-    ).join('');
+    codeMapRows.forEach((row) => {
+      row.hidden = activeCodeCat !== 'all' && row.dataset.cat !== activeCodeCat;
+    });
   }
 
   codeMapFilters.querySelectorAll('[data-cat]').forEach((btn) => {

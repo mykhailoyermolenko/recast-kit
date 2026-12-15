@@ -882,7 +882,78 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
                     <th>Responsibility</th>
                   </tr>
                 </thead>
-                <tbody id="codeMapBody"></tbody>
+                <tbody id="codeMapBody">
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/tells.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>tells<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Five-tell clip analyzer (fps, hf%, Oklab skin, hair boil, banding, verdict)</td>
+                  </tr>
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/probe.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>probe<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Native full-resolution 8×8 block noise floor and dead-flat percentage probe</td>
+                  </tr>
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/evaluate.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>evaluate<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair ratio</td>
+                  </tr>
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/make_compare.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>make_compare<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Synced 1×2, 2×2, and 1:1 face or hair crop inspection video generator</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/jobs.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>jobs<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Character profile JSON loader, deterministic job fingerprinting, atomic JSON writes</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/runtime.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>runtime<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Pinned SCAIL-2 setup, FSDP2 to BF16 converter (987 to 1,307 tensors), meta BF16 load</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/pipeline_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>pipeline_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Versioned render profiles, adaptive {81, 85, 89} window planner, lineage hashing</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/engine_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>engine_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Seekable sampler hooks, resident ConditioningCache, verified 488+285 delta fusion</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/queue_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>queue_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Resumable window journal, flock concurrency guard, Colab CU budget limiter</td>
+                  </tr>
+                  <tr data-cat="qa">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/finish_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>finish_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">Finish &amp; QA</td>
+                    <td class="codemap-role">Linear-light compositing, exposed-actor safety guard, post-VRAM adapter hooks</td>
+                  </tr>
+                  <tr data-cat="qa">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/qa_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>qa_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">Finish &amp; QA</td>
+                    <td class="codemap-role">Technical contract QC and SHA-256-bound human review and release publisher</td>
+                  </tr>
+                  <tr data-cat="demos">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/hf_space/app.py" target="_blank" rel="noopener"><code>hf_space/<wbr>app<wbr>.py</code></a></td>
+                    <td class="codemap-area">Notebooks &amp; Space</td>
+                    <td class="codemap-role">CPU Gradio Space demo source (single clip tells + pairwise A/B compare)</td>
+                  </tr>
+                  <tr data-cat="demos">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener"><code>notebooks/<wbr>Try_the_checker<wbr>.ipynb</code></a></td>
+                    <td class="codemap-area">Notebooks &amp; Space</td>
+                    <td class="codemap-role">Free Colab CPU notebook for uploading and scoring any clip without local setup</td>
+                  </tr>
+                  <tr data-cat="demos">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener"><code>notebooks/<wbr>RecastKit_Colab<wbr>.ipynb</code></a></td>
+                    <td class="codemap-area">Notebooks &amp; Space</td>
+                    <td class="codemap-role">Colab A100 80 GB notebook keeping weights and window checkpoints on Google Drive</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>

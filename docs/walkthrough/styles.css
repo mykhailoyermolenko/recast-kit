@@ -3192,6 +3192,15 @@ input[type="range"]::-moz-range-thumb {
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
+.codemap-area {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.codemap-role {
+  color: var(--text-secondary);
+}
 
 /* Spotlight Close Band */
 .close-band {
@@ -4010,7 +4019,8 @@ input[type="range"]::-moz-range-thumb {
   #resumeLog,
   .lab-more,
   #stageRail,
-  #stagePanel {
+  #stagePanel,
+  #codeMapFilters {
     display: none !important;
   }
   .grain-verdict,
