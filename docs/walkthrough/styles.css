@@ -1559,16 +1559,17 @@ a.btn-ghost:hover {
   height: 100%;
 }
 
+.frame-tell {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
 .frame-key {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.frame-tell {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
-  line-height: 1.3;
 }
 .frame-threshold {
   font-family: var(--font-mono);
@@ -1671,12 +1672,20 @@ a.btn-ghost:hover {
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
+.loupe-key {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
 .loupe-flag-tag {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--signal-flag);
-  background: var(--signal-flag-soft);
-  border: 1px solid var(--signal-flag-border);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-pill);
   padding: 2px 10px;
 }
@@ -1705,8 +1714,8 @@ a.btn-ghost:hover {
   padding: 12px;
 }
 .loupe-canvas-caption {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
   color: var(--text-muted);
   margin-bottom: 8px;
 }
@@ -1762,11 +1771,12 @@ a.btn-ghost:hover {
   line-height: 1.52;
   color: var(--text-secondary);
   padding: 10px 12px;
-  border-left: 2px solid var(--signal-pass);
+  border: 1px solid var(--signal-pass-border);
+  border-radius: var(--r-sm);
   background: rgba(52, 211, 153, 0.055);
 }
 .loupe-action-tip.is-flag {
-  border-left-color: var(--signal-flag);
+  border-color: var(--signal-flag-border);
   background: rgba(255, 98, 89, 0.06);
 }
 .loupe-action-tip strong {
@@ -1916,6 +1926,31 @@ input[type="range"]::-moz-range-thumb {
   font-size: 0.84rem;
   line-height: 1.52;
   color: var(--text-secondary);
+}
+
+.bench-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 11px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.bench-legend div {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.bench-legend dt {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.bench-legend dd {
+  margin: 0;
+  color: var(--text-muted);
 }
 
 .cand-name {

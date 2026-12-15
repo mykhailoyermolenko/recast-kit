@@ -261,24 +261,24 @@
         <div class="band-head">
           <h2 id="checker-heading">Five clues that make an AI clip look fake</h2>
           <p class="band-head-copy">
-            Watching a clip on a phone hides grain overshoot and waxy skin that jump out at 1:1. Click any clue below to see where <code>recast tells</code> inspects your video, then drag the slider to see what passes or triggers a flag.
+            On a phone screen these are easy to miss; at full size they give a clip away. Pick a clue to see where <code>recast tells</code> looks in the frame and which number trips a flag, then drag the slider to try other values.
           </p>
         </div>
 
         <div class="studio-bay">
           <div class="studio-bay-top">
-            <span class="bay-title">Frame Inspection Strip · 9:16 Vertical Default Geometry</span>
-            <span class="bay-scope">Illustration · Interactive simulation using exact box constants from tells.py</span>
+            <span class="bay-title">Where each clue is measured in a 9:16 frame</span>
+            <span class="bay-scope">Illustration. Boxes use the defaults in tells.py; the printed output below is real.</span>
           </div>
 
           <div class="contact-sheet-grid">
             <div class="film-strip-wrap">
-              <div class="strip-mobile-hint" aria-hidden="true">Swipe strip to inspect frames 01A to 05A</div>
+              <div class="strip-mobile-hint" aria-hidden="true">Swipe for all 5 clues</div>
               <div class="film-frames" id="frameStrip" role="group" aria-label="Five recast tells inspection frames"></div>
 
               <div class="cli-evidence">
                 <div class="cli-evidence-head">
-                  <span class="bay-title">Measured Output on Checked-In Samples</span>
+                  <span class="bay-title">Real output on two sample clips</span>
                   <div class="pill-tablist" id="cliTabList" role="tablist" aria-label="CLI command examples">
                     <button class="pill-tab" type="button" role="tab" id="cli-tab-tells" data-cli="tells" aria-selected="true" aria-controls="cliPanel">tells</button>
                     <button class="pill-tab" type="button" role="tab" id="cli-tab-eval" data-cli="eval" aria-selected="false" aria-controls="cliPanel">eval</button>
@@ -342,22 +342,22 @@
     <section class="band" id="benchmarks" aria-labelledby="bench-heading">
       <div class="container">
         <div class="band-head">
-          <h2 id="bench-heading">What happened when we ran 12 realism presets on one clip</h2>
+          <h2 id="bench-heading">10 of 12 finishing presets pushed our clip past real phone noise</h2>
           <p class="band-head-copy">
-            We ran three open-source finishing tools unmodified on one AI clip (576×1024, 16 fps, 5.56 s) under one shared H.264 encode and scored every output against two real phone clips.
+            We ran three open-source finishing tools, unmodified, on one AI clip (576×1024, 16 fps, 5.56 s), encoded every result the same way, and measured it against an iPhone clip and an Android clip. One clip is a small sample, so run the checker on your own footage.
           </p>
         </div>
 
         <div class="bench-toolbar">
           <div class="seg-group" id="benchTabList" role="tablist" aria-label="Benchmark dataset view">
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-presets" data-bench-tab="presets" aria-selected="true" aria-controls="benchTableHost">12 Finishing Presets</button>
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-full" data-bench-tab="full" aria-selected="false" aria-controls="benchTableHost">16 Controlled Tests</button>
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">Real Phone Band (n=2)</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-presets" data-bench-tab="presets" aria-selected="true" aria-controls="benchTableHost">12 presets</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-full" data-bench-tab="full" aria-selected="false" aria-controls="benchTableHost">All 16 runs</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">The 2 phone clips</button>
           </div>
           <div class="seg-group" id="benchSortGroup" role="group" aria-label="Sort benchmark rows">
-            <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Sort: Noise floor</button>
-            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort: Face kept</button>
-            <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Sort: Fidelity</button>
+            <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Sort by grain</button>
+            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort by face detail</button>
+            <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Sort by closeness</button>
           </div>
         </div>
 
@@ -365,23 +365,29 @@
         <div class="table-card">
           <div class="bench-takeaways" aria-label="Three main benchmark findings">
             <div class="takeaway-cell">
-              <div class="takeaway-stat is-flag">10 of 12 presets</div>
-              <p>Overshot the 0.76 Android clip (0.77 to 1.27) when grain landed on an already phone-band clip.</p>
+              <div class="takeaway-stat is-flag">10 of 12 too grainy</div>
+              <p>They measured 0.77 to 1.27, above the 0.76 Android clip. The untouched clip was already inside the phone range at 0.69.</p>
             </div>
             <div class="takeaway-cell">
               <div class="takeaway-stat is-flag">29% face detail lost</div>
-              <p>Denoising with <code>hqdn3d 4</code> hit floor 0.41 only by softening face sharpness to 0.71×.</p>
+              <p>Denoising with <code>hqdn3d 4</code> brought grain down to 0.41, but the face came out 29% softer (0.71×).</p>
             </div>
             <div class="takeaway-cell">
-              <div class="takeaway-stat is-pass">100% face detail kept</div>
-              <p>Plain 4 Mbps encode (<code>pn-a-encode</code>) stayed in band at 0.65 with 0.987 SSIM.</p>
+              <div class="takeaway-stat is-pass">Plain re-encode held up</div>
+              <p>A 4 Mbps H.264 re-encode (<code>pn-a-encode</code>) stayed in range at 0.65 and kept all face detail (1.00×).</p>
             </div>
           </div>
+          <dl class="bench-legend" aria-label="How to read the columns">
+            <div><dt>Grain</dt><dd>noise in flat areas; above 0.76 is grainier than both phones</dd></div>
+            <div><dt>Face kept</dt><dd>1.00× means no face detail lost</dd></div>
+            <div><dt>SSIM</dt><dd>closeness to the untouched clip; 1.000 is identical</dd></div>
+            <div><dt>Color ΔE</dt><dd>color shift; lower is closer</dd></div>
+          </dl>
           <div class="table-scroll" id="benchTableHost" tabindex="0" role="tabpanel" aria-labelledby="bench-tab-presets"></div>
         </div>
 
         <div class="bench-footnote">
-          <span>Sample scope: one AI clip vs one iPhone and one Android export. Camera Forensic Realism delivered the warmest color grade; overshoot began when grain landed on an already phone-band clip. Denoising with <code>hqdn3d 4</code> hit floor 0.41 only by wiping 29% of face detail (<code>0.71×</code>).</span>
+          <span>Sample: one AI clip against one iPhone and one Android export. Each tool does something well: Camera Forensic Realism gave the warmest color grade. The overshoot came from adding grain to a clip that was already in the phone range.</span>
           <span class="footnote-links">
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/presets-scorecard.json" target="_blank" rel="noopener">presets-scorecard.json</a>
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
@@ -401,7 +407,7 @@
         <div class="band-head">
           <h2 id="engine-heading">Swap the person in a video without losing hours to Colab crashes</h2>
           <p class="band-head-copy">
-            The SCAIL-2 batch engine (beta; needs Colab or NVIDIA A100 80 GB, 60 GiB RAM, about 118 GiB disk) fixes three real failure modes from our 14-clip runs: disconnects restarting from zero, frozen end frames ghosting the original actor, and loaders dropping 285 fine-detail layers.
+            For people running SCAIL-2 character replacement on Colab. It fixes three problems from our own 14-clip batch: a disconnect that restarts the render from zero, frozen frames at the end of a clip that bring the original actor back, and loaders that quietly drop 285 detail layers. Beta; needs an A100 80 GB, 60 GiB RAM and about 118 GiB of disk.
           </p>
         </div>
 
@@ -410,8 +416,8 @@
           <article class="lab-unit" aria-labelledby="lab-resume-title">
             <div class="lab-head">
               <div>
-                <h3 id="lab-resume-title">1. Resume right where Colab dropped</h3>
-                <p>The engine renders in 81 to 89 frame chunks and saves each chunk plus its 5-frame overlap tail to Drive with a SHA-256 hash. If Colab disconnects mid-clip, running the exact same command skips finished chunks and picks up immediately.</p>
+                <h3 id="lab-resume-title">Pick up where Colab dropped</h3>
+                <p>The engine renders each clip in windows of 81 to 89 frames (about 5 seconds) and saves every finished window to Google Drive with a SHA-256 checksum. After a disconnect, run the same command again: saved windows are checked and skipped, and rendering restarts at the one that was lost.</p>
               </div>
               <span class="lab-stamp">Interactive simulation</span>
             </div>
@@ -420,11 +426,11 @@
                 <div class="resume-btn-row">
                   <button class="btn btn-glass btn-sm" id="btnResumeStart" type="button">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><polygon points="4.5,3.5 13,8 4.5,12.5" fill="currentColor" stroke="none"/></svg>
-                    <span>1. Start run (W1 to W3)</span>
+                    <span>1. Start the render</span>
                   </button>
                   <button class="btn btn-danger-outline btn-sm" id="btnResumeDrop" type="button">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2L4 9h4l-1 5 5-7H8l1-5z"/></svg>
-                    <span>2. Drop Colab in W4</span>
+                    <span>2. Disconnect Colab</span>
                   </button>
                   <button class="btn btn-platinum btn-sm" id="btnResumeContinue" type="button">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"/></svg>
@@ -445,8 +451,8 @@
           <article class="lab-unit" aria-labelledby="lab-window-title">
             <div class="lab-head">
               <div>
-                <h3 id="lab-window-title">2. Stop frozen end frames from ghosting the old actor</h3>
-                <p>Fixed 81-frame chunks padded a 158-frame clip to 233 frames, leaving Window 3 with 1 real frame and 75 frozen copies that bled the original actor back in. Drag the slider to see how <code>--adaptive-windows</code> picks 81, 85, or 89 frames per clip to avoid giant static tails.</p>
+                <h3 id="lab-window-title">Stop frozen end frames from bringing back the original actor</h3>
+                <p>Clips rarely divide evenly into fixed windows. With 81-frame windows, a 158-frame clip ends on a window holding 1 real frame and 75 frozen copies of it, and the model painted the original actor back into those. <code>--adaptive-windows</code> picks 81, 85 or 89 frames per clip to keep that padding small. Drag the slider to try other lengths.</p>
               </div>
               <span class="lab-stamp">Exact pipeline_v2.py math (overlap 5)</span>
             </div>
@@ -459,17 +465,17 @@
                   </label>
                   <input id="frameSlider" type="range" min="49" max="320" value="158">
                   <div class="preset-frames-row" id="framePresetRow">
-                    <button class="preset-pill" type="button" data-frames="81" aria-pressed="false">81f (1 chunk)</button>
-                    <button class="preset-pill" type="button" data-frames="158" aria-pressed="true">158f (Ghost bug)</button>
-                    <button class="preset-pill" type="button" data-frames="236" aria-pressed="false">236f (3-chunk edge)</button>
-                    <button class="preset-pill" type="button" data-frames="312" aria-pressed="false">312f (Long clip)</button>
+                    <button class="preset-pill" type="button" data-frames="81" aria-pressed="false">81 frames</button>
+                    <button class="preset-pill" type="button" data-frames="158" aria-pressed="true">158 (the ghost)</button>
+                    <button class="preset-pill" type="button" data-frames="236" aria-pressed="false">236 frames</button>
+                    <button class="preset-pill" type="button" data-frames="312" aria-pressed="false">312 frames</button>
                   </div>
                 </div>
                 <div class="planner-metrics" id="plannerMetrics">
-                  <div class="pmetric"><div class="pmetric-k">Fixed 81f chunks</div><div class="pmetric-v" id="pmFixedWin">3 win</div></div>
-                  <div class="pmetric"><div class="pmetric-k">Frozen tail (fixed)</div><div class="pmetric-v" id="pmFixedTail">75f</div></div>
-                  <div class="pmetric"><div class="pmetric-k">Adaptive pick</div><div class="pmetric-v is-pass" id="pmAdaptPick">85f (2 win)</div></div>
-                  <div class="pmetric"><div class="pmetric-k">Frozen tail (saved)</div><div class="pmetric-v is-pass" id="pmAdaptTail">7f</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Fixed 81-frame windows</div><div class="pmetric-v" id="pmFixedWin">3 windows</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Frozen frames, fixed</div><div class="pmetric-v" id="pmFixedTail">75</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Adaptive pick</div><div class="pmetric-v is-pass" id="pmAdaptPick">85 frames × 2</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Frozen frames, adaptive</div><div class="pmetric-v is-pass" id="pmAdaptTail">7</div></div>
                 </div>
               </div>
 
@@ -491,10 +497,10 @@
                 </div>
 
                 <div class="filmstrip-legend">
-                  <span class="legend-item"><span class="legend-swatch" style="background:var(--overlap-bar);"></span>Overlap history (5f)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--overlap-bar);"></span>Overlap with the previous window (5 frames)</span>
                   <span class="legend-item"><span class="legend-swatch" style="background:var(--text-primary);"></span>Real source frames</span>
-                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#1e1213"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#ff6259" stroke-width="2.2"/></svg></span>Degenerate tail (&gt;40 pad frames)</span>
-                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#151820"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#8e96a6" stroke-width="2"/></svg></span>Normal end pad</span>
+                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#1e1213"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#ff6259" stroke-width="2.2"/></svg></span>Mostly frozen (over 40 padded frames)</span>
+                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#151820"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#8e96a6" stroke-width="2"/></svg></span>Small end padding</span>
                 </div>
               </div>
             </div>
@@ -504,8 +510,8 @@
           <article class="lab-unit" aria-labelledby="lab-adapter-title">
             <div class="lab-head">
               <div>
-                <h3 id="lab-adapter-title">3. Keep all 285 fine-detail layers other loaders drop</h3>
-                <p>Pair-only LoRA loaders silently skip standalone <code>.diff</code> and <code>.diff_b</code> bias layers, which softened hair in our renders. <code>engine_v2.py</code> verifies exact tensor counts on every load and refuses silent drops.</p>
+                <h3 id="lab-adapter-title">Keep the 285 detail layers other loaders drop</h3>
+                <p>The speed-up LoRAs for SCAIL-2 carry 285 extra <code>.diff</code> and <code>.diff_b</code> layers. Loaders that only read standard LoRA pairs skip them without a warning, which softened hair in our renders. <code>engine_v2.py</code> counts every layer on load and stops if any are missing.</p>
               </div>
               <span class="lab-stamp">Parsed from engine_v2.py</span>
             </div>
@@ -514,7 +520,7 @@
               <div class="profile-inspector">
                 <div>
                   <div class="bay-bar" style="margin-bottom:14px;">
-                    <span class="bay-title">Render Profile Inspector</span>
+                    <span class="bay-title">Render profiles</span>
                     <span class="bay-scope">pipeline_v2.py</span>
                   </div>
                   <div class="profile-tabs" id="profileTabs" role="tablist" aria-label="Render profiles"></div>
@@ -590,15 +596,15 @@
     <section class="band" id="run-it" aria-labelledby="limits-heading">
       <div class="container">
         <div class="band-head">
-          <h2 id="limits-heading">Honest scope, safe use, and code map</h2>
+          <h2 id="limits-heading">What we have not proven, and how to use it well</h2>
           <p class="band-head-copy">
-            The checker runs on CPU without loading GPU libraries at startup. Read our sample scope before tuning your own presets, and browse all 14 repository modules below.
+            Our numbers come from one AI clip and two phone clips. Here is what that does and does not tell you, how to use the engine responsibly, and where each part lives in the code.
           </p>
         </div>
 
         <div class="limits-grid">
           <div class="limits-col">
-            <h3>Measured limits</h3>
+            <h3>Limits</h3>
             <ul class="limits-list">
               <li>Our reference phone range comes from two clips (one iPhone, one Android). Measure a real clip from your own scene with <code>--reference-band</code> before tuning a production chain.</li>
               <li>Default skin and hair boxes assume vertical framing with the face near the top. Pass <code>--face</code>, <code>--hair</code>, and <code>--wall</code> fractions for other framing.</li>

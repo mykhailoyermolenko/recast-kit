@@ -641,14 +641,14 @@
       id: 'fps',
       frameNo: '01A',
       key: 'fps',
-      tell: 'Low frame rate',
-      threshold: '< 23.5 fps',
-      title: 'Frame Rate Cadence (fps)',
-      flagRule: 'Flagged < 23.5 fps',
+      tell: 'Choppy motion',
+      threshold: 'flag below 23.5 fps',
+      title: 'Choppy motion',
+      flagRule: 'Flags below 23.5 fps',
       geom: 'Stream header cadence vs 24–60 fps smartphone norm',
-      canvasCaption: 'FRAME STEP CADENCE COMPARISON',
-      desc: 'Read directly from the stream header. SCAIL-2 and other Wan-based video models default to 16 fps, while genuine smartphones record 24 to 60 fps. Low cadence is often the fastest tell to spot in motion.',
-      sliderLabel: 'Clip frame rate vs 30 fps phone',
+      canvasCaption: 'Motion steps per second, this clip vs a 30 fps phone',
+      desc: 'Read from the video file itself. SCAIL-2 and other Wan-based models render at 16 fps, while phones record 24 to 60 fps. A low frame rate is often the first thing people notice once the clip moves.',
+      sliderLabel: 'Frame rate',
       min: 12, max: 60, initial: 16,
       presets: [
         { label: 'Wan/SCAIL 16 fps', val: 16 },
@@ -662,14 +662,14 @@
       id: 'hf',
       frameNo: '02A',
       key: 'hf%',
-      tell: 'Softness / upscale',
-      threshold: '< 3.0% edges',
-      title: 'High-Frequency Edge Share (hf%)',
-      flagRule: 'Flagged < 3.0%',
+      tell: 'Soft detail',
+      threshold: 'flag below 3.0%',
+      title: 'Soft, upscaled detail',
+      flagRule: 'Flags below 3.0%',
       geom: 'Whole-frame 2D luma spectrum (> half-Nyquist fine detail)',
-      canvasCaption: '2D FREQUENCY SPECTRUM (HIGH-FREQ > HALF-NYQUIST)',
-      desc: 'Measures the share of fine edge energy (upper half of spatial frequencies) across the entire decoded frame. Soft latent decoding or heavy upscaling collapses high-frequency edges below 3%.',
-      sliderLabel: 'High-frequency edge share (%)',
+      canvasCaption: 'Frequency spectrum, fine detail on the outer ring',
+      desc: 'Measures how much of the whole frame is fine edge detail (the upper half of spatial frequencies). Soft decoding or heavy upscaling drops that share below 3%.',
+      sliderLabel: 'Share of fine edge detail',
       min: 10, max: 760, initial: 88,
       presets: [
         { label: 'Soft upscale 1.8%', val: 18 },
@@ -683,14 +683,14 @@
       id: 'skin',
       frameNo: '03A',
       key: 'skin',
-      tell: 'Plastic skin',
-      threshold: '< 0.0060',
-      title: 'Oklab Skin Micro-Texture (skin)',
-      flagRule: 'Flagged < 0.0060',
+      tell: 'Waxy skin',
+      threshold: 'flag below 0.0060',
+      title: 'Waxy skin',
+      flagRule: 'Flags below 0.0060',
       geom: `Default box: --face ${DATA.boxes.face.join(',')} (x0,x1,y0,y1)`,
-      canvasCaption: 'OKLAB SKIN-HUE PATCH HIGH-PASS PROFILE',
-      desc: `Computes mean local high-pass texture strictly on skin-hue pixels inside the face box (--face ${DATA.boxes.face.join(',')}). Values below 0.0060 indicate waxy, over-denoised, or smooth synthetic skin.`,
-      sliderLabel: 'Oklab skin texture magnitude (×10⁻⁴)',
+      canvasCaption: 'Skin patch texture profile',
+      desc: `Measures fine texture on skin-colored pixels inside the face box (--face ${DATA.boxes.face.join(',')}). Below 0.0060, skin reads as waxy, over-smoothed or denoised too hard.`,
+      sliderLabel: 'Skin texture',
       min: 20, max: 320, initial: 177,
       presets: [
         { label: 'Waxy AI 0.0038', val: 38 },
@@ -704,14 +704,14 @@
       id: 'hair',
       frameNo: '04A',
       key: 'hair',
-      tell: 'Hair shimmer',
-      threshold: '> 1.15 boil',
-      title: 'Temporal Hair Shimmer / Boil (hair)',
-      flagRule: 'Flagged > 1.15',
+      tell: 'Shimmering hair',
+      threshold: 'flag above 1.15',
+      title: 'Shimmering hair',
+      flagRule: 'Flags above 1.15',
       geom: `Default box: --hair ${DATA.boxes.hair.join(',')} (x0,x1,y0,y1)`,
-      canvasCaption: 'FRAME N vs FRAME N+1 STRAND STABILITY (--hair BOX)',
-      desc: `Compares frame-to-frame high-frequency changes normalized by spatial detail inside the hair box (--hair ${DATA.boxes.hair.join(',')}). Above 1.15, fine strands morph or flicker between frames.`,
-      sliderLabel: 'Temporal hair boil ratio',
+      canvasCaption: 'Hair strands, one frame vs the next',
+      desc: `Compares fine detail inside the hair box (--hair ${DATA.boxes.hair.join(',')}) from one frame to the next. Above 1.15, strands flicker or change shape between frames.`,
+      sliderLabel: 'Hair shimmer',
       min: 20, max: 180, initial: 98,
       presets: [
         { label: 'Clean phone 0.33', val: 33 },
@@ -725,14 +725,14 @@
       id: 'floor',
       frameNo: '05A',
       key: 'floor',
-      tell: 'Added grain',
-      threshold: '> 0.76 floor',
-      title: 'Native 8×8 Noise Floor (floor)',
-      flagRule: 'Flagged > 0.76',
+      tell: 'Too much grain',
+      threshold: 'flag above 0.76',
+      title: 'Too much grain',
+      flagRule: 'Flags above 0.76',
       geom: '5 native center crops (up to 640×640, 8×8 blocks, no scaling)',
-      canvasCaption: '1:1 8×8 LUMA BLOCKS (HIGHLIGHTED = FLATTEST 20%)',
-      desc: 'Samples five native-resolution center crops (up to 640×640, no scaling), splits them into 8×8 blocks, and takes the median spread of the flattest 20%. Synthetic grain lifts flat regions above 0.76.',
-      sliderLabel: 'Simulated 8×8 block noise floor',
+      canvasCaption: '8×8 blocks at full size, flattest 20% outlined',
+      desc: 'Finds the flattest parts of the picture (walls, sky, shadows) in five full-resolution crops and measures the noise left in them. Our two phone clips measured 0.00 and 0.76; added grain pushes the number higher.',
+      sliderLabel: 'Grain level (noise floor)',
       min: 0, max: 140, initial: 69,
       presets: [
         { label: 'iPhone 0.00', val: 0 },
@@ -854,8 +854,8 @@
           <span class="frame-state-lbl">${t.id === activeTellId ? '<span class="frame-state-dot" aria-hidden="true"></span>LOUPE' : '9:16'}</span>
         </div>
         <div class="frame-viewport">${drawFrameGraphic(t)}</div>
-        <div class="frame-key">${esc(t.key)}</div>
         <div class="frame-tell">${esc(t.tell)}</div>
+        <div class="frame-key">${esc(t.key)}</div>
         <div class="frame-threshold">${esc(t.threshold)}</div>
       </button>`
     ).join('');
@@ -900,7 +900,7 @@
 
   function syncLoupeControls() {
     const cfg = TELLS_CONFIG.find((t) => t.id === activeTellId);
-    loupeName.textContent = cfg.title;
+    loupeName.innerHTML = `${esc(cfg.title)} <span class="loupe-key">${esc(cfg.key)}</span>`;
     loupeFlag.textContent = cfg.flagRule;
     loupeGeom.textContent = cfg.geom;
     loupeDesc.textContent = cfg.desc;
@@ -965,64 +965,64 @@
       const fl = v / 100;
       const exact = MEASURED_DEAD_FLAT[v];
       const deadText = exact
-        ? `dead-flat ${fmt(exact.val, exact.val < 0.1 ? 2 : 1)}% (measured)`
-        : `sim. dead-flat ${fmt(Math.max(0.02, 2.2 * Math.exp(-3.4 * Math.max(0, fl - 0.65))), 1)}%`;
+        ? `${fmt(exact.val, exact.val < 0.1 ? 2 : 1)}% perfectly flat (measured)`
+        : `about ${fmt(Math.max(0.02, 2.2 * Math.exp(-3.4 * Math.max(0, fl - 0.65))), 1)}% perfectly flat (simulated)`;
       loupeSliderVal.textContent = fmt(fl);
-      loupeMetricReadout.textContent = `floor ${fmt(fl)} · ${deadText}`;
+      loupeMetricReadout.textContent = `grain ${fmt(fl)} · ${deadText}`;
       const flagged = fl > LIMIT;
-      loupeVerdictBadge.textContent = flagged ? 'OVER-NOISY (GRAIN TELL)' : 'IN REAL-PHONE BAND';
+      loupeVerdictBadge.textContent = flagged ? 'TOO GRAINY' : 'IN PHONE RANGE';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${fmt(fl)} noise floor, ${flagged ? 'over-noisy' : 'in real-phone band'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(fl)} grain, ${flagged ? 'too grainy' : 'in phone range'}`);
       setLoupeTip(flagged, flagged
-        ? 'Skip synthetic grain presets or turn grain down until flat regions drop at or below 0.76.'
-        : 'Flat background blocks already sit inside the two-phone range (0.00 to 0.76). No extra grain needed.'
+        ? 'Skip the grain preset, or turn it down until flat areas measure 0.76 or less.'
+        : 'Flat areas already sit inside the phone range (0.00 to 0.76). This clip does not need more grain.'
       );
     } else if (activeTellId === 'fps') {
       loupeSliderVal.textContent = `${v} fps`;
-      loupeMetricReadout.textContent = `cadence ${v} fps vs 30 fps phone`;
+      loupeMetricReadout.textContent = `${v} fps vs 30 fps phone`;
       const flagged = v < 23.5;
-      loupeVerdictBadge.textContent = flagged ? 'LOW-FPS CADENCE TELL' : 'IN REAL-PHONE BAND';
+      loupeVerdictBadge.textContent = flagged ? 'CHOPPY MOTION' : 'PHONE FRAME RATE';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'low-fps cadence tell' : 'in real-phone band'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'choppy motion' : 'phone frame rate'}`);
       setLoupeTip(flagged, flagged
-        ? 'Render natively at 24 to 30 fps, or interpolate with GIMM-VFI instead of FFmpeg minterpolate (which warps fingers).'
-        : 'Matches standard 24 to 60 fps smartphone playback cadence.'
+        ? 'Render at 24 to 30 fps if the model allows it, or interpolate with GIMM-VFI. FFmpeg minterpolate warped fingers and hair in our tests.'
+        : 'Inside the 24 to 60 fps that phones record.'
       );
     } else if (activeTellId === 'skin') {
       const sk = v / 10000;
       loupeSliderVal.textContent = sk.toFixed(4);
       loupeMetricReadout.textContent = `skin ${sk.toFixed(4)} (limit >= 0.0060)`;
       const flagged = sk < 0.006;
-      loupeVerdictBadge.textContent = flagged ? 'PLASTIC SKIN TELL' : 'NATURAL SKIN DETAIL';
+      loupeVerdictBadge.textContent = flagged ? 'WAXY SKIN' : 'SKIN TEXTURE OK';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${sk.toFixed(4)} skin texture, ${flagged ? 'plastic skin tell' : 'natural skin detail'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${sk.toFixed(4)} skin texture, ${flagged ? 'waxy skin' : 'skin texture ok'}`);
       setLoupeTip(flagged, flagged
-        ? 'Dial back denoisers like hqdn3d 4 (which cut face sharpness by 29% in our test) and verify 1:1 with recast compare --layout face.'
-        : 'Skin-hue pixels retain natural micro-texture above the 0.0060 waxy floor.'
+        ? 'Turn the denoiser down (hqdn3d 4 made the face 29% softer in our test) and check the face at full size with recast compare --layout face.'
+        : 'Skin keeps its fine texture, above the 0.0060 line.'
       );
     } else if (activeTellId === 'hair') {
       const hb = v / 100;
       loupeSliderVal.textContent = fmt(hb);
       loupeMetricReadout.textContent = `hair boil ${fmt(hb)} (limit <= 1.15)`;
       const flagged = hb > 1.15;
-      loupeVerdictBadge.textContent = flagged ? 'HAIR SHIMMER TELL' : 'STABLE STRANDS';
+      loupeVerdictBadge.textContent = flagged ? 'SHIMMERING HAIR' : 'STEADY HAIR';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${fmt(hb)} hair boil ratio, ${flagged ? 'hair shimmer tell' : 'stable strands'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(hb)} hair shimmer, ${flagged ? 'shimmering hair' : 'steady hair'}`);
       setLoupeTip(flagged, flagged
-        ? 'Fine strands flicker frame-to-frame. Inspect at 1:1 with recast compare --layout hair and check that adapter .diff layers loaded.'
-        : 'Hair edges stay coherent across frames at or below the 1.15 stability ceiling.'
+        ? 'Strands flicker from frame to frame. Check them at full size with recast compare --layout hair, and make sure the LoRA .diff layers loaded.'
+        : 'Hair holds its shape from frame to frame, at or below 1.15.'
       );
     } else if (activeTellId === 'hf') {
       const hf = v / 10;
       loupeSliderVal.textContent = `${fmt(hf, 1)}%`;
       loupeMetricReadout.textContent = `hf% ${fmt(hf, 1)}% (limit >= 3.0%)`;
       const flagged = hf < 3.0;
-      loupeVerdictBadge.textContent = flagged ? 'SOFT / UPSCALED TELL' : 'SHARP EDGE SPECTRUM';
+      loupeVerdictBadge.textContent = flagged ? 'SOFT DETAIL' : 'DETAIL OK';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${fmt(hf, 1)} percent high-frequency edges, ${flagged ? 'soft upscaled tell' : 'sharp edge spectrum'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(hf, 1)} percent fine edge detail, ${flagged ? 'soft detail' : 'detail ok'}`);
       setLoupeTip(flagged, flagged
-        ? 'Check for soft upscaling or double compression that wiped fine edges below 3.0%.'
-        : 'Frame keeps real high-frequency edge detail above the 3.0% softness floor.'
+        ? 'Look for a soft upscale or a second compression pass that wiped fine edges below 3.0%.'
+        : 'The frame keeps fine edge detail above 3.0%.'
       );
     }
   }
@@ -1365,7 +1365,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           <tr class="${isAi ? 'is-winner' : ''}">
             <td><strong>${esc(r.file)}</strong></td>
             <td class="num-col"><strong style="color:var(--text-primary);">${fmt(r.noise_floor)}</strong></td>
-            <td><span class="status-tag status-pass">${isAi ? 'Already inside band' : 'Reference clip'}</span></td>
+            <td><span class="status-tag status-pass">${isAi ? 'Already in range' : 'Phone reference'}</span></td>
             <td><code>${esc(r.role)}</code></td>
             <td class="num-col">${r.width}×${r.height}</td>
             <td class="num-col">${fmt(r.dead_flat_pct)}%</td>
@@ -1377,11 +1377,11 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           <thead>
             <tr>
               <th>Sample clip</th>
-              <th class="num-col">Noise floor</th>
+              <th class="num-col">Grain</th>
               <th>Note</th>
               <th>Role</th>
               <th class="num-col">Resolution</th>
-              <th class="num-col">Dead-flat 8×8</th>
+              <th class="num-col">Perfectly flat blocks</th>
               <th class="num-col">Median block SD</th>
             </tr>
           </thead>
@@ -1411,7 +1411,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       if (damagedFace) {
         badge = `<span class="status-tag status-flag">DETAIL LOSS (${Math.round((1 - r.face) * 100)}%)</span>`;
       } else if (inBand) {
-        badge = '<span class="status-tag status-pass">IN BAND</span>';
+        badge = '<span class="status-tag status-pass">IN RANGE</span>';
       } else {
         badge = `<span class="status-tag status-flag">+${overPct}% OVER</span>`;
       }
@@ -1441,8 +1441,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       <table class="data-table">
         <thead>
           <tr>
-            <th>Candidate</th>
-            <th>Noise (0.76 max)</th>
+            <th>Preset</th>
+            <th>Grain (phone max 0.76)</th>
             <th>Verdict</th>
             <th class="num-col">Face kept</th>
             <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
@@ -1490,9 +1490,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   const STATE_LABELS = {
     pending: 'Queued',
     rendering: 'Rendering…',
-    saved: 'Saved RGB',
-    skipped: 'Verified · Skipped',
-    lost: 'Dropped (Lost)',
+    saved: 'Saved to Drive',
+    skipped: 'Checked · skipped',
+    lost: 'Lost in disconnect',
   };
 
   let resumeTimers = [];
@@ -1515,7 +1515,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           </defs>
           <rect width="120" height="120" fill="url(#lostCellHatch${idx})"/>
         </svg>
-        <div class="win-id"><span>W${idx + 1} · 85f</span><span class="win-icon"></span></div>
+        <div class="win-id"><span>W${idx + 1} · 85 frames</span><span class="win-icon"></span></div>
         <div class="win-state"></div>
         <div class="win-hash"></div>
       </div>`
@@ -1578,7 +1578,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       cell.querySelector('.win-hash').textContent = committed
         ? `sha256:${HASHES[idx]}`
         : st === 'lost'
-          ? 'tail safe at W3'
+          ? 'renders again'
           : `waits for W${idx}`;
     });
     syncResumeButtons();
@@ -1590,26 +1590,26 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       simPhase = 'committed3';
       winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
       updateResumeDOM(
-        'State: W1 to W3 committed (ready for step 2)',
-        '<span class="cli-pass">Committed W1 to W3</span> lossless RGB + decoded overlap tails on Google Drive. Click <strong>2. Drop Colab in W4</strong> next.'
+        'W1 to W3 saved. Next: disconnect Colab (step 2).',
+        '<span class="cli-pass">Saved W1 to W3</span> to Google Drive with checksums. Click <strong>2. Disconnect Colab</strong> next.'
       );
       return;
     }
     simPhase = 'running1';
     winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
-    updateResumeDOM('State: rendering batch from window 1', 'Starting resumable batch on A100 80 GB with flock concurrency lock…');
+    updateResumeDOM('Rendering from window 1', 'Rendering on the A100. Each window is saved to Drive the moment it finishes…');
     const stepMs = 300;
     [0, 1, 2].forEach((i) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'rendering';
-        updateResumeDOM(`State: rendering W${i + 1}`, `Rendering window ${i + 1} (85 frames) with resident VAE/CLIP/T5 cache…`);
+        updateResumeDOM(`Rendering W${i + 1}`, `Rendering window ${i + 1} (85 frames)…`);
       }, i * stepMs * 2));
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'saved';
         if (i === 2) simPhase = 'committed3';
         updateResumeDOM(
-          i === 2 ? 'State: W1 to W3 committed (click step 2 to drop)' : `State: W1 to W${i + 1} committed`,
-          `<span class="cli-pass">Committed W${i + 1}</span> lossless RGB + decoded overlap tail -> sha256:${HASHES[i]} on Drive.`
+          i === 2 ? 'W1 to W3 saved. Next: disconnect Colab (step 2).' : `W1 to W${i + 1} saved`,
+          `<span class="cli-pass">Saved W${i + 1}</span> to Drive · sha256:${HASHES[i]}`
         );
       }, i * stepMs * 2 + stepMs));
     });
@@ -1621,8 +1621,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     simPhase = 'dropped';
     winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
     updateResumeDOM(
-      'State: Colab disconnected during W4 (1 window lost)',
-      '<span class="cli-flag">Session disconnected in W4.</span> Only uncommitted W4 is discarded. W1 to W3 remain hash-chained on Drive with W3 overlap tail intact.'
+      'Colab disconnected during W4. One window lost.',
+      '<span class="cli-flag">Disconnected in W4.</span> Only the unfinished W4 is lost. W1 to W3 are already on Drive with their checksums.'
     );
   });
 
@@ -1633,26 +1633,26 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       simPhase = 'complete';
       winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
       updateResumeDOM(
-        'State: all 6 windows committed (candidate.mp4 waiting for review)',
-        '<span class="cli-pass">Verified and skipped W1 to W3; rendered W4 to W6.</span> Candidate assembled and waiting for SHA-256 human review.'
+        'All 6 windows done. Waiting for a person to approve.',
+        '<span class="cli-pass">Checked and skipped W1 to W3, rendered W4 to W6.</span> The result waits as candidate.mp4 until a person approves it.'
       );
       return;
     }
     simPhase = 'resuming';
     const stepMs = 280;
-    updateResumeDOM('State: verifying saved SHA-256 chain…', 'Re-running the exact same command. Checking W1 to W3 hashes against checkpoint journal…');
+    updateResumeDOM('Checking saved windows…', 'Same command, run again. Checking W1 to W3 against their saved checksums…');
 
     [0, 1, 2].forEach((i) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'skipped';
-        updateResumeDOM(`State: verified W1 to W${i + 1}`, `<span class="cli-pass">Verified sha256:${HASHES[i]}</span> -> skipped W${i + 1}. Zero duplicate GPU compute.`);
+        updateResumeDOM(`Checked W1 to W${i + 1}`, `<span class="cli-pass">sha256:${HASHES[i]} matches.</span> Skipped W${i + 1}; no GPU time spent on it again.`);
       }, (i + 1) * stepMs));
     });
 
     [3, 4, 5].forEach((i, offset) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'rendering';
-        updateResumeDOM(`State: resuming at W${i + 1}`, `Loaded decoded overlap tail from W${i}. Rendering W${i + 1}…`);
+        updateResumeDOM(`Resuming at W${i + 1}`, `Rendering W${i + 1}, continuing from the last frames of W${i}…`);
       }, 3 * stepMs + offset * stepMs * 2 + 120));
 
       resumeTimers.push(setTimeout(() => {
@@ -1660,10 +1660,10 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         const done = i === 5;
         if (done) simPhase = 'complete';
         updateResumeDOM(
-          done ? 'State: all 6 windows committed (candidate.mp4 waiting for review)' : `State: committed W${i + 1}`,
+          done ? 'All 6 windows done. Waiting for a person to approve.' : `Saved W${i + 1}`,
           done
-            ? '<span class="cli-pass">Complete: 6 of 6 windows verified and assembled.</span> Waiting as candidate.mp4 for SHA-256 human acceptance review.'
-            : `<span class="cli-pass">Committed W${i + 1}</span> -> sha256:${HASHES[i]}.`
+            ? '<span class="cli-pass">All 6 windows done.</span> The result waits as candidate.mp4 until a person approves it.'
+            : `<span class="cli-pass">Saved W${i + 1}</span> to Drive · sha256:${HASHES[i]}`
         );
       }, 3 * stepMs + offset * stepMs * 2 + stepMs + 120));
     });
@@ -1676,8 +1676,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         simPhase = 'complete';
         winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
         updateResumeDOM(
-          'Complete: 3 chunks skipped by SHA-256 + 3 rendered (0 duplicate GPU work)',
-          '<span class="cli-pass">Full recovery complete:</span> W1 to W3 verified and skipped on Drive; W4 to W6 rendered and assembled as candidate.mp4.'
+          'Done: 3 windows skipped, 3 rendered, no GPU work repeated',
+          '<span class="cli-pass">Recovered.</span> W1 to W3 were checked and skipped; W4 to W6 rendered. The result waits as candidate.mp4 for approval.'
         );
         return;
       }
@@ -1695,13 +1695,13 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     clearResumeTimers();
     simPhase = 'idle';
     winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
-    updateResumeDOM('State: ready (0 of 6 windows rendered)', 'Click <strong>1. Start run (W1 to W3)</strong> to begin, then simulate a Colab disconnect and SHA-256 resume.');
+    updateResumeDOM('Ready: 0 of 6 windows rendered', 'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again.');
   });
 
   initResumeStrip();
   updateResumeDOM(
-    'Pre-loaded at W4 disconnect (3 saved): click Step 3 to resume, or Reset for 1 to 3',
-    '<span class="cli-flag">Colab dropped in W4.</span> W1 to W3 stay committed in a SHA-256 chain. Click <strong>3. Run same command again</strong> to watch W1 to W3 verify, skip, and finish W4 to W6.'
+    'Colab dropped in W4 with 3 windows saved. Click step 3 to resume, or Reset to start over.',
+    '<span class="cli-flag">Colab dropped in W4.</span> W1 to W3 are saved on Drive. Click <strong>3. Run same command again</strong> to watch them get checked and skipped while W4 to W6 render.'
   );
 
   /* ============================================================
@@ -1785,21 +1785,21 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const degenerate = fixed.padFrames > 40;
     const winWord = (c) => (c === 1 ? '1 window' : `${c} windows`);
 
-    pmFixedWin.textContent = `${fixed.count} win`;
+    pmFixedWin.textContent = winWord(fixed.count);
     pmFixedWin.className = `pmetric-v ${degenerate ? 'is-flag' : ''}`;
-    pmFixedTail.textContent = `${fixed.padFrames}f`;
+    pmFixedTail.textContent = String(fixed.padFrames);
     pmFixedTail.className = `pmetric-v ${degenerate ? 'is-flag' : ''}`;
-    pmAdaptPick.textContent = `${adapt.segLen}f (${adapt.count} win)`;
-    pmAdaptTail.textContent = `${adapt.padFrames}f`;
+    pmAdaptPick.textContent = `${adapt.segLen} frames × ${adapt.count}`;
+    pmAdaptTail.textContent = String(adapt.padFrames);
 
     frameSlider.setAttribute(
       'aria-valuetext',
-      `${n} frames (${secs} seconds): fixed ${fixed.padFrames} cloned frames, adaptive ${adapt.padFrames} cloned frames`
+      `${n} frames (${secs} seconds): fixed windows leave ${fixed.padFrames} frozen frames, adaptive leaves ${adapt.padFrames}`
     );
 
-    fixedTrackStat.textContent = `${winWord(fixed.count)} · ${fixed.padded} padded (${fixed.padFrames} cloned${degenerate ? ': ghosting risk' : ''})`;
+    fixedTrackStat.textContent = `${winWord(fixed.count)} · ${fixed.padFrames} frozen frames${degenerate ? ', ghost risk' : ''}`;
     fixedTrackStat.className = 'filmstrip-track-stat ' + (degenerate ? 'is-flag' : '');
-    adaptTrackStat.textContent = `${winWord(adapt.count)} at ${adapt.segLen}f · ${adapt.padded} padded (${adapt.padFrames} cloned)`;
+    adaptTrackStat.textContent = `${winWord(adapt.count)} of ${adapt.segLen} frames · ${adapt.padFrames} frozen frames`;
 
     renderFilmstripBars(fixedFilmstrip, fixed);
     renderFilmstripBars(adaptFilmstrip, adapt);
