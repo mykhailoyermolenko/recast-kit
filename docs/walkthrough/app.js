@@ -249,7 +249,7 @@
     'pn-a-encode': 'Re-encode 4 Mbps',
     'pn-b-micro': 'Phone Native micro',
     'pn-c-handheld': 'Phone Native handheld',
-    'pn-d-phonefile': 'Phone Native denoise',
+    'pn-d-phonefile': 'Phone Native light denoise',
     'cfr-a-neutral-light': 'Camera Forensic neutral',
     'cfr-b-standard': 'Camera Forensic standard',
     'cfr-c-natural-full': 'Camera Forensic natural',
