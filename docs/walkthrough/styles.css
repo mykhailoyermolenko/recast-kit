@@ -2642,6 +2642,33 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 500;
   color: var(--text-primary);
 }
+.adapter-load-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  vertical-align: 1px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(2px);
+  transition: opacity var(--dur-mid) var(--ease-out), transform var(--dur-mid) var(--ease-out), visibility 0s linear var(--dur-mid);
+}
+.adapter-row.is-on .adapter-load-tag {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.adapter-row .tensor-track {
+  transition: opacity var(--dur-mid) var(--ease-out);
+}
+.adapter-row:not(.is-on) .tensor-track {
+  opacity: 0.4;
+}
 .adapter-row-count {
   font-family: var(--font-mono);
   font-size: 0.79rem;
@@ -2702,8 +2729,8 @@ input[type="range"]::-moz-range-thumb {
   border-bottom: none;
 }
 .profile-kv td:first-child {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
   color: var(--text-muted);
   width: 38%;
 }

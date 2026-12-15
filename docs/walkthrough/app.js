@@ -1927,9 +1927,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       const pPct = (c.pairs / maxTensors) * 100;
       const dPct = (c.direct / maxTensors) * 100;
       return `
-        <div class="adapter-row">
+        <div class="adapter-row" data-adapter="${item.key}">
           <div class="adapter-row-top">
-            <span class="adapter-row-name">${esc(item.title)} (<code>${item.key}</code>)</span>
+            <span class="adapter-row-name">${esc(item.title)} (<code>${item.key}</code>)<span class="adapter-load-tag">In this profile</span></span>
             <span class="adapter-row-count">${c.pairs} LoRA pairs${c.direct ? ` + <span class="delta-highlight">${c.direct} direct .diff</span>` : ' + 0 direct'} = ${total}</span>
           </div>
           <div class="tensor-track" role="img" aria-label="${c.pairs} LoRA pairs and ${c.direct} direct diff tensors">
@@ -1941,10 +1941,10 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     }).join('');
 
   const PROFILES_VIEW = [
-    { id: 'fast', stack: "['t2v']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Fastest baseline (skips T2V patch_embedding.diff).' },
-    { id: 'fast-relight', stack: "['t2v', 'relight']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Default Colab runbook choice with official relighting LoRA.' },
-    { id: 'control16', stack: "['i2v']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps (89/5)', note: 'Full I2V delta stack (488 pairs + 285 .diff).' },
-    { id: 'hero-relight', stack: "['relight']", steps: '40', cfg: '4.0', shift: '5.0', fps: '16 fps', note: 'Undistilled BF16 UniPC quality ceiling (5× steps).' },
+    { id: 'fast', stack: ['t2v'], steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Quickest preview. Skips the one T2V layer that does not fit SCAIL-2 (patch_embedding.diff).' },
+    { id: 'fast-relight', stack: ['t2v', 'relight'], steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Default in the Colab notebook. The fast stack plus the official relighting LoRA.' },
+    { id: 'control16', stack: ['i2v'], steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps (89/5)', note: 'Loads the full I2V stack, all 488 pairs and 285 .diff layers.' },
+    { id: 'hero-relight', stack: ['relight'], steps: '40', cfg: '4.0', shift: '5.0', fps: '16 fps', note: 'Slowest, for best quality. 40 steps instead of 8, without the speed-up LoRA.' },
   ];
 
   const profileTabsEl = document.getElementById('profileTabs');
@@ -1982,12 +1982,15 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     profilePanelEl.setAttribute('aria-labelledby', `prof-tab-${activeProfileId}`);
     const p = PROFILES_VIEW.find((x) => x.id === activeProfileId);
     profileKvEl.innerHTML = `
-      <tr><td>Profile key</td><td>${esc(p.id)}</td></tr>
-      <tr><td>Adapter stack</td><td>${esc(p.stack)}</td></tr>
+      <tr><td>Profile</td><td>${esc(p.id)}</td></tr>
+      <tr><td>Adapters loaded</td><td>${p.stack.map(esc).join(' + ')}</td></tr>
       <tr><td><abbr title="Sampling steps / Classifier-Free Guidance / Flow-matching shift">Steps / CFG / Shift</abbr></td><td>${p.steps} / ${p.cfg} / ${p.shift}</td></tr>
-      <tr><td>Render cadence</td><td>${esc(p.fps)}</td></tr>
-      <tr><td>Role</td><td style="font-family:var(--font-body);color:var(--text-secondary);">${esc(p.note)}</td></tr>
+      <tr><td>Frame rate</td><td>${esc(p.fps)}</td></tr>
+      <tr><td>Use it for</td><td style="font-family:var(--font-body);color:var(--text-secondary);">${esc(p.note)}</td></tr>
     `;
+    adapterBarsEl.querySelectorAll('.adapter-row[data-adapter]').forEach((row) => {
+      row.classList.toggle('is-on', p.stack.includes(row.dataset.adapter));
+    });
     currentProfileCmdRaw = `recast modernize manifest --from manifest.json --profile ${p.id} --adaptive-windows --output run.json`;
     profileCmdEl.innerHTML = `<span class="install-prompt">$ </span>recast modernize manifest \\\n  --from manifest.json \\\n  --profile ${esc(p.id)} \\\n  --adaptive-windows \\\n  --output run.json`;
   }
