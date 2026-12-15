@@ -106,12 +106,12 @@
      ============================================================ */
   const INSTALL_SNIPPETS = {
     cpu: {
-      hint: 'Runs locally on CPU; no PyTorch or CUDA installed',
+      hint: 'Runs locally on CPU (Python 3.12+ & FFmpeg)',
       raw: 'pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast tells your_clip.mp4',
       html: '<span class="install-prompt">$ </span>pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast tells your_clip.mp4',
     },
     gpu: {
-      hint: 'Beta (155 CPU tests) · A100 80 GB, 60 GiB RAM, ~118 GiB disk',
+      hint: 'Beta (155 CPU tests) · Needs Colab A100 80 GB, 60 GiB RAM, ~118 GiB disk',
       raw: 'pip install "recast-kit @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast setup --cache /content/drive/MyDrive/recast-kit/models\nrecast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
       html: '<span class="install-prompt">$ </span>pip install "recast-kit @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast setup --cache /content/drive/MyDrive/recast-kit/models\n<span class="install-prompt">$ </span>recast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
     },
@@ -145,15 +145,15 @@
       heroPrimaryLabel.textContent = 'Open A100 Colab';
       heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
       heroSecondaryAction.href = '#engine';
-      heroSecondaryLabel.textContent = 'Engine recovery labs';
+      heroSecondaryLabel.textContent = 'Test crash recovery';
     } else {
-      heroPrimaryAction.href = '#checker';
-      heroPrimaryAction.removeAttribute('target');
-      heroPrimaryAction.removeAttribute('rel');
-      heroPrimaryLabel.textContent = 'Inspect the 5 tells';
-      heroPrimaryIcon.innerHTML = '<path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>';
-      heroSecondaryAction.href = '#engine';
-      heroSecondaryLabel.textContent = 'SCAIL-2 recovery';
+      heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb';
+      heroPrimaryAction.target = '_blank';
+      heroPrimaryAction.rel = 'noopener';
+      heroPrimaryLabel.textContent = 'Try free on Colab CPU';
+      heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
+      heroSecondaryAction.href = '#checker';
+      heroSecondaryLabel.textContent = 'Explore the 5 clues';
     }
   }
 
@@ -183,6 +183,18 @@
   const roFace = document.getElementById('roFace');
   const roSsim = document.getElementById('roSsim');
   const roStatus = document.getElementById('roStatus');
+  const heroStoryBadge = document.getElementById('heroStoryBadge');
+  const heroStoryText = document.getElementById('heroStoryText');
+
+  const HERO_STORY_COPY = {
+    'iphone': 'Lower bound of our two-phone reference band (0.00). Modern iPhone hardware compression leaves flat backgrounds clean.',
+    'android': 'Upper bound of our two-phone reference band (0.76). Any finishing preset pushing above this line reads noisier than our real phone clips.',
+    'ai_baseline': 'Inside real phone range (0.00 to 0.76) at 0.69. Adding film grain pushes flat areas past real camera noise.',
+    'pn-a-encode': 'Best balance on this clip: a plain 4 Mbps H.264 re-encode stayed in band (0.65) and kept 100% of face detail (1.00×).',
+    'pn-d-phonefile': 'Stayed inside the phone range at 0.47, but its light denoise cost 17% of face sharpness (0.83×).',
+    'cfr-b-standard': '29% noisier than our Android reference. Camera Forensic gave the warmest color grade, then overshot once synthetic grain landed.',
+    'camsim-c-balanced': '67% noisier than our Android reference (1.27). Heavy synthetic grain breaks up flat shadows and makes the clip look visibly artificial.',
+  };
 
   const PHONE_MAP = Object.fromEntries(DATA.phoneBand.map((r) => [
     r.file.includes('iphone') ? 'iphone' : r.file.includes('android') ? 'android' : 'ai_baseline',
@@ -512,6 +524,17 @@
     roStatus.textContent = pt.status;
     roStatus.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
 
+    if (heroStoryBadge && heroStoryText) {
+      heroStoryBadge.textContent = pt.pass ? 'PASS' : 'FLAG';
+      heroStoryBadge.className = 'story-tag ' + (pt.pass ? 'is-pass' : 'is-flag');
+      const overPct = Math.max(1, Math.round(((pt.floor - LIMIT) / LIMIT) * 100));
+      heroStoryText.textContent = HERO_STORY_COPY[id] || (
+        pt.pass
+          ? `${pt.title} stayed inside the two-phone range at ${fmt(pt.floor)} with ${pt.face} face detail kept.`
+          : `${pt.title} pushed noise to ${fmt(pt.floor)} (+${overPct}% above the 0.76 Android clip), triggering an over-noisy flag.`
+      );
+    }
+
     heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.preset === id));
     });
@@ -660,6 +683,7 @@
   const loupeSliderVal = document.getElementById('loupeSliderVal');
   const loupeSlider = document.getElementById('loupeSlider');
   const loupePresets = document.getElementById('loupePresets');
+  const loupeActionTip = document.getElementById('loupeActionTip');
   const loupeCmd = document.getElementById('loupeCmd');
   const loupeCopyBtn = document.getElementById('loupeCopyBtn');
   const loupeCopyLabel = document.getElementById('loupeCopyLabel');
@@ -855,6 +879,12 @@
     drawLoupe(performance.now());
   });
 
+  function setLoupeTip(flagged, msg) {
+    if (!loupeActionTip) return;
+    loupeActionTip.className = 'loupe-action-tip ' + (flagged ? 'is-flag' : '');
+    loupeActionTip.innerHTML = `<strong>${flagged ? 'What to fix:' : 'Looking good:'}</strong> ${esc(msg)}`;
+  }
+
   function updateLoupeReadout() {
     const v = tellValues[activeTellId];
     if (activeTellId === 'floor') {
@@ -869,6 +899,10 @@
       loupeVerdictBadge.textContent = flagged ? 'OVER-NOISY (GRAIN TELL)' : 'IN REAL-PHONE BAND';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
       loupeSlider.setAttribute('aria-valuetext', `${fmt(fl)} noise floor, ${flagged ? 'over-noisy' : 'in real-phone band'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Skip synthetic grain presets or turn grain down until flat regions drop at or below 0.76.'
+        : 'Flat background blocks already sit inside the two-phone range (0.00 to 0.76). No extra grain needed.'
+      );
     } else if (activeTellId === 'fps') {
       loupeSliderVal.textContent = `${v} fps`;
       loupeMetricReadout.textContent = `cadence ${v} fps vs 30 fps phone`;
@@ -876,6 +910,10 @@
       loupeVerdictBadge.textContent = flagged ? 'LOW-FPS CADENCE TELL' : 'IN REAL-PHONE BAND';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
       loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'low-fps cadence tell' : 'in real-phone band'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Render natively at 24 to 30 fps, or interpolate with GIMM-VFI instead of FFmpeg minterpolate (which warps fingers).'
+        : 'Matches standard 24 to 60 fps smartphone playback cadence.'
+      );
     } else if (activeTellId === 'skin') {
       const sk = v / 10000;
       loupeSliderVal.textContent = sk.toFixed(4);
@@ -884,6 +922,10 @@
       loupeVerdictBadge.textContent = flagged ? 'PLASTIC SKIN TELL' : 'NATURAL SKIN DETAIL';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
       loupeSlider.setAttribute('aria-valuetext', `${sk.toFixed(4)} skin texture, ${flagged ? 'plastic skin tell' : 'natural skin detail'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Dial back denoisers like hqdn3d 4 (which cut face sharpness by 29% in our test) and verify 1:1 with recast compare --layout face.'
+        : 'Skin-hue pixels retain natural micro-texture above the 0.0060 waxy floor.'
+      );
     } else if (activeTellId === 'hair') {
       const hb = v / 100;
       loupeSliderVal.textContent = fmt(hb);
@@ -892,6 +934,10 @@
       loupeVerdictBadge.textContent = flagged ? 'HAIR SHIMMER TELL' : 'STABLE STRANDS';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
       loupeSlider.setAttribute('aria-valuetext', `${fmt(hb)} hair boil ratio, ${flagged ? 'hair shimmer tell' : 'stable strands'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Fine strands flicker frame-to-frame. Inspect at 1:1 with recast compare --layout hair and check that adapter .diff layers loaded.'
+        : 'Hair edges stay coherent across frames at or below the 1.15 stability ceiling.'
+      );
     } else if (activeTellId === 'hf') {
       const hf = v / 10;
       loupeSliderVal.textContent = `${fmt(hf, 1)}%`;
@@ -900,6 +946,10 @@
       loupeVerdictBadge.textContent = flagged ? 'SOFT / UPSCALED TELL' : 'SHARP EDGE SPECTRUM';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
       loupeSlider.setAttribute('aria-valuetext', `${fmt(hf, 1)} percent high-frequency edges, ${flagged ? 'soft upscaled tell' : 'sharp edge spectrum'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Check for soft upscaling or double compression that wiped fine edges below 3.0%.'
+        : 'Frame keeps real high-frequency edge detail above the 3.0% softness floor.'
+      );
     }
   }
 
@@ -1318,12 +1368,12 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         <thead>
           <tr>
             <th>Candidate</th>
-            <th>Floor (0.76)</th>
-            <th>Status</th>
-            <th class="num-col">Face sharp</th>
+            <th>Noise (0.76 max)</th>
+            <th>Verdict</th>
+            <th class="num-col">Face kept</th>
             <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
-            <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Oklab ΔE</abbr></th>
-            <th>Source tool</th>
+            <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Color ΔE</abbr></th>
+            <th>Tool</th>
             <th class="num-col">kbps</th>
           </tr>
         </thead>
@@ -1359,6 +1409,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   const btnResumeStart = document.getElementById('btnResumeStart');
   const btnResumeDrop = document.getElementById('btnResumeDrop');
   const btnResumeContinue = document.getElementById('btnResumeContinue');
+  const btnResumeAuto = document.getElementById('btnResumeAuto');
   const btnResumeReset = document.getElementById('btnResumeReset');
 
   const HASHES = ['8f3a91c4', '4c91b7e2', 'e207d4a8', '91d3f05c', '3a72c8b1', '6f18e94d'];
@@ -1404,6 +1455,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     btnResumeStart.disabled = (simPhase === 'running1' || simPhase === 'resuming');
     btnResumeDrop.disabled = !(simPhase === 'committed3');
     btnResumeContinue.disabled = !(simPhase === 'dropped');
+    if (btnResumeAuto) btnResumeAuto.disabled = (simPhase === 'running1' || simPhase === 'resuming');
 
     [btnResumeStart, btnResumeDrop, btnResumeContinue].forEach((b) => {
       b.classList.remove('btn-platinum', 'btn-glass', 'btn-danger-outline');
@@ -1542,6 +1594,28 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       }, 3 * stepMs + offset * stepMs * 2 + stepMs + 120));
     });
   });
+
+  if (btnResumeAuto) {
+    btnResumeAuto.addEventListener('click', () => {
+      clearResumeTimers();
+      if (reducedMotion.matches) {
+        simPhase = 'complete';
+        winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
+        updateResumeDOM(
+          'Complete: 3 chunks skipped by SHA-256 + 3 rendered (0 duplicate GPU work)',
+          '<span class="cli-pass">Full recovery complete:</span> W1 to W3 verified and skipped on Drive; W4 to W6 rendered and assembled as candidate.mp4.'
+        );
+        return;
+      }
+      btnResumeStart.click();
+      resumeTimers.push(setTimeout(() => {
+        if (simPhase === 'committed3') btnResumeDrop.click();
+      }, 2150));
+      resumeTimers.push(setTimeout(() => {
+        if (simPhase === 'dropped') btnResumeContinue.click();
+      }, 3150));
+    });
+  }
 
   btnResumeReset.addEventListener('click', () => {
     clearResumeTimers();

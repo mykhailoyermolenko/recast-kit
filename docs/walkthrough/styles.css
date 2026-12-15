@@ -585,6 +585,15 @@ a.btn-ghost:hover {
   gap: 24px;
 }
 
+.hero-category {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  letter-spacing: -0.005em;
+}
+
 .hero-thesis h1 {
   font-size: clamp(2.15rem, 3.25vw, 3.25rem);
   font-weight: 600;
@@ -1058,13 +1067,99 @@ a.btn-ghost:hover {
   color: var(--signal-pass);
 }
 
-.hero-caption {
+.hero-verdict-story {
   position: relative;
   z-index: 1;
-  font-size: 0.84rem;
-  line-height: 1.56;
-  color: var(--text-muted);
-  max-width: 66ch;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 0.85rem;
+  line-height: 1.54;
+  color: var(--text-secondary);
+  min-height: 44px;
+}
+.story-tag {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+.story-tag.is-pass {
+  color: var(--signal-pass);
+}
+.story-tag.is-flag {
+  color: var(--signal-flag);
+}
+
+/* Two Tools at a Glance Visual Self-Selection Strip */
+.overview-strip-wrap {
+  position: relative;
+  z-index: 1;
+  margin-top: 32px;
+}
+.overview-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  box-shadow: var(--rim-top);
+  overflow: hidden;
+}
+.overview-track {
+  padding: 22px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.overview-track:first-child {
+  border-right: 1px solid var(--border-hairline);
+}
+.overview-track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.overview-track-head h2 {
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.track-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+}
+.track-badge.is-pass {
+  color: var(--signal-pass);
+  background: var(--signal-pass-soft);
+  border-color: var(--signal-pass-border);
+}
+.overview-flow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.overview-track p {
+  font-size: 0.89rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+  max-width: 56ch;
+}
+.overview-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 /* ============================================================
@@ -1480,6 +1575,23 @@ a.btn-ghost:hover {
   gap: 6px;
 }
 
+.loupe-action-tip {
+  font-size: 0.84rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+  padding: 10px 12px;
+  border-left: 2px solid var(--signal-pass);
+  background: rgba(52, 211, 153, 0.055);
+}
+.loupe-action-tip.is-flag {
+  border-left-color: var(--signal-flag);
+  background: rgba(255, 98, 89, 0.06);
+}
+.loupe-action-tip strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .cmd-inline-box {
   display: flex;
   align-items: flex-start;
@@ -1587,6 +1699,41 @@ input[type="range"]::-moz-range-thumb {
   border-radius: var(--r-lg);
   box-shadow: var(--rim-top);
   overflow: hidden;
+}
+
+.bench-takeaways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.012);
+}
+.takeaway-cell {
+  padding: 18px 22px;
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.takeaway-cell:last-child {
+  border-right: none;
+}
+.takeaway-stat {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.takeaway-stat.is-flag {
+  color: var(--signal-flag);
+}
+.takeaway-stat.is-pass {
+  color: var(--signal-pass);
+}
+.takeaway-cell p {
+  font-size: 0.84rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
 }
 
 .cand-name {
@@ -2760,9 +2907,24 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 940px) {
-  .hero-bench {
+  .hero-bench,
+  .overview-strip,
+  .bench-takeaways {
     grid-template-columns: 1fr;
+  }
+  .hero-bench {
     gap: 28px;
+  }
+  .overview-track:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .takeaway-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .takeaway-cell:last-child {
+    border-bottom: none;
   }
   .hero-thesis h1 {
     max-width: 18ch;
@@ -2939,6 +3101,8 @@ input[type="range"]::-moz-range-thumb {
   .strip-mobile-hint {
     display: block;
   }
+  .overview-track,
+  .takeaway-cell,
   .film-strip-wrap,
   .loupe-panel,
   .resume-stage,
@@ -2948,6 +3112,12 @@ input[type="range"]::-moz-range-thumb {
   .profile-inspector,
   .lab-head {
     padding: 16px;
+  }
+  .overview-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
   }
   .pill-tablist {
     width: 100%;
