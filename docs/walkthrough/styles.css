@@ -748,6 +748,11 @@ a.btn-ghost:hover {
   overflow: hidden;
   transition: height var(--dur-mid) var(--ease-out);
 }
+/* Keep the snippet at full height while the panel grows, so the panel edge
+   reveals it instead of squeezing it into a box with its own scrollbar. */
+.install-cmd-row.is-resizing > * {
+  flex-shrink: 0;
+}
 .install-prompt {
   color: var(--signal-pass);
   user-select: none;
@@ -2898,6 +2903,10 @@ input[type="range"]::-moz-range-thumb {
 .stage-btn:hover {
   background: rgba(255, 255, 255, 0.03);
 }
+/* The rail sits flush against the fold's clipped edges, so the focus ring sits inside each tab. */
+.stage-btn:focus-visible {
+  outline-offset: -4px;
+}
 .stage-btn[aria-selected="true"] {
   background: var(--bg-surface);
 }
@@ -3183,6 +3192,41 @@ input[type="range"]::-moz-range-thumb {
 .pipeline-disclosure[open] .codemap-chevron,
 .codemap-disclosure[open] .codemap-chevron {
   transform: rotate(180deg);
+}
+/* Folds ease open, and close a little faster, where the browser can animate
+   to an automatic height. Elsewhere they open at once. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .lab-more,
+  .notes-more,
+  .pipeline-disclosure,
+  .codemap-disclosure {
+    interpolate-size: allow-keywords;
+  }
+  .lab-more::details-content,
+  .notes-more::details-content,
+  .pipeline-disclosure::details-content,
+  .codemap-disclosure::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 200ms var(--ease-out),
+      content-visibility 200ms allow-discrete;
+  }
+  .lab-more[open]::details-content,
+  .notes-more[open]::details-content,
+  .pipeline-disclosure[open]::details-content,
+  .codemap-disclosure[open]::details-content {
+    block-size: auto;
+    transition-duration: 320ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lab-more::details-content,
+    .notes-more::details-content,
+    .pipeline-disclosure::details-content,
+    .codemap-disclosure::details-content {
+      transition: none;
+    }
+  }
 }
 .codemap-inner {
   padding: 20px 24px 24px;
