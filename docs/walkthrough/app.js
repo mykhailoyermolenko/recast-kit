@@ -618,9 +618,15 @@
      from the .sr-only twin, so the live region is not read frame by frame. */
   function paintGrainNums(v) {
     const txt = fmt(v);
+    // The color follows the shown value, so it flips as the count crosses the phone max.
+    const cls = v <= LIMIT ? 'is-pass' : 'is-flag';
     if (roFloorNum) roFloorNum.textContent = txt;
+    if (roFloor) roFloor.className = cls;
     const tagNum = grainTagSample && grainTagSample.querySelector('b');
-    if (tagNum) tagNum.textContent = txt;
+    if (tagNum) {
+      tagNum.textContent = txt;
+      tagNum.className = cls;
+    }
   }
 
   function setGrainTarget(floor) {
