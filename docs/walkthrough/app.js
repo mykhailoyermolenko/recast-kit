@@ -1606,13 +1606,13 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     }
     if (resumeSavedBadge) {
       if (savedCount === HASHES.length && skippedCount > 0) {
-        resumeSavedBadge.textContent = `${savedCount} of 6 verified · ${skippedCount} skipped (0 duplicate GPU work)`;
+        resumeSavedBadge.textContent = `6 of 6 windows on Drive · ${skippedCount} skipped, none rendered twice`;
         resumeSavedBadge.className = 'resume-saved-badge is-pass';
       } else if (hasLost) {
-        resumeSavedBadge.textContent = `${savedCount} of 6 chunks safe on Drive · 1 dropped`;
+        resumeSavedBadge.textContent = `${savedCount} of 6 windows safe on Drive · 1 lost`;
         resumeSavedBadge.className = 'resume-saved-badge is-flag';
       } else {
-        resumeSavedBadge.textContent = `${savedCount} of 6 chunks committed · 0 duplicate GPU work`;
+        resumeSavedBadge.textContent = `${savedCount} of 6 windows saved to Drive`;
         resumeSavedBadge.className = 'resume-saved-badge' + (savedCount > 0 ? ' is-pass' : '');
       }
     }
