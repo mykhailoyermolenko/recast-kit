@@ -133,6 +133,7 @@
 
   function renderInstallMode(mode) {
     currentInstallMode = mode;
+    if (installTabsEl) installTabsEl.dataset.mode = mode;
     installTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
     installPanel.setAttribute('aria-labelledby', mode === 'cpu' ? 'tab-cpu' : 'tab-gpu');
     installHint.textContent = INSTALL_SNIPPETS[mode].hint;
@@ -471,7 +472,7 @@
       });
     });
 
-    // Dedicated mobile calibration bar list (<= 640px) — flush hairline rows with labeled 0.76 ceiling
+    // Dedicated mobile calibration bar list (<= 640px): flush hairline rows with labeled 0.76 ceiling
     const mobIds = ['iphone', 'pn-a-encode', 'ai_baseline', 'android', 'cfr-b-standard', 'camsim-c-balanced'];
     const limitPct = ((LIMIT / 1.4) * 100).toFixed(1);
     heroMobileChart.innerHTML = `
@@ -1033,10 +1034,21 @@
     return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
   }
 
+  const LOUPE_LOGICAL_W = 420;
+  const LOUPE_LOGICAL_H = 210;
+
   function drawLoupe(ts) {
     const ctx = loupeCanvas.getContext('2d');
-    const W = loupeCanvas.width;
-    const H = loupeCanvas.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(LOUPE_LOGICAL_W * dpr);
+    const targetH = Math.round(LOUPE_LOGICAL_H * dpr);
+    if (loupeCanvas.width !== targetW || loupeCanvas.height !== targetH) {
+      loupeCanvas.width = targetW;
+      loupeCanvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = LOUPE_LOGICAL_W;
+    const H = LOUPE_LOGICAL_H;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = C.well;
     ctx.fillRect(0, 0, W, H);
@@ -1480,6 +1492,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   const resumeStripEl = document.getElementById('resumeStrip');
   const resumeLogEl = document.getElementById('resumeLog');
   const resumePhaseLabel = document.getElementById('resumePhaseLabel');
+  const resumeSavedBadge = document.getElementById('resumeSavedBadge');
+  const resumeProgressFill = document.getElementById('resumeProgressFill');
   const btnResumeStart = document.getElementById('btnResumeStart');
   const btnResumeDrop = document.getElementById('btnResumeDrop');
   const btnResumeContinue = document.getElementById('btnResumeContinue');
@@ -1581,6 +1595,27 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           ? 'renders again'
           : `waits for W${idx}`;
     });
+    const savedCount = winStates.filter((s) => s === 'saved' || s === 'skipped').length;
+    const skippedCount = winStates.filter((s) => s === 'skipped').length;
+    const hasLost = winStates.includes('lost');
+    if (resumeProgressFill) {
+      resumeProgressFill.style.transform = `scaleX(${(savedCount / HASHES.length).toFixed(4)})`;
+      resumeProgressFill.className = 'resume-progress-fill' + (
+        savedCount === HASHES.length ? ' is-pass' : hasLost ? ' is-flag' : ''
+      );
+    }
+    if (resumeSavedBadge) {
+      if (savedCount === HASHES.length && skippedCount > 0) {
+        resumeSavedBadge.textContent = `${savedCount} of 6 verified · ${skippedCount} skipped (0 duplicate GPU work)`;
+        resumeSavedBadge.className = 'resume-saved-badge is-pass';
+      } else if (hasLost) {
+        resumeSavedBadge.textContent = `${savedCount} of 6 chunks safe on Drive · 1 dropped`;
+        resumeSavedBadge.className = 'resume-saved-badge is-flag';
+      } else {
+        resumeSavedBadge.textContent = `${savedCount} of 6 chunks committed · 0 duplicate GPU work`;
+        resumeSavedBadge.className = 'resume-saved-badge' + (savedCount > 0 ? ' is-pass' : '');
+      }
+    }
     syncResumeButtons();
   }
 
@@ -2010,7 +2045,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         <span class="stage-name">${esc(s.short)}</span>
         <span class="stage-hw">${esc(s.hw)}</span>
       </button>`
-    ).join('');
+    ).join('') + '<span class="stage-rail-indicator" aria-hidden="true"></span>';
 
     stageRailEl.querySelectorAll('.stage-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2025,6 +2060,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   }
 
   function updateStageView() {
+    stageRailEl.style.setProperty('--stage-idx', String(activeStage));
     stageRailEl.querySelectorAll('.stage-btn').forEach((btn) => {
       btn.setAttribute('aria-selected', String(Number(btn.dataset.stage) === activeStage));
     });

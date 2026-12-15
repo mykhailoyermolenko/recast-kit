@@ -442,6 +442,13 @@ button {
   cursor: not-allowed;
 }
 
+.btn .icon {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.btn:hover:not(:disabled) .icon,
+a.btn:hover .icon {
+  transform: translateX(1.5px);
+}
 .btn-platinum,
 a.btn-platinum {
   background: var(--platinum);
@@ -454,8 +461,7 @@ a.btn-platinum {
 a.btn-platinum:hover {
   background: var(--platinum-hover);
   color: var(--text-on-platinum);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px -6px rgba(244, 246, 250, 0.35);
+  box-shadow: 0 8px 24px -6px rgba(244, 246, 250, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .btn-glass,
@@ -470,7 +476,6 @@ a.btn-glass:hover {
   background: rgba(255, 255, 255, 0.10);
   border-color: var(--border-hover);
   color: var(--text-primary);
-  transform: translateY(-1px);
 }
 
 .btn-ghost,
@@ -626,10 +631,26 @@ a.btn-ghost:hover {
 }
 
 .install-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   background: rgba(255, 255, 255, 0.018);
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.install-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  height: 2px;
+  background: var(--platinum);
+  pointer-events: none;
+  transform: translateX(0%);
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+.install-tabs[data-mode="gpu"] .install-tab-indicator {
+  transform: translateX(100%);
 }
 
 .install-tab {
@@ -651,9 +672,9 @@ a.btn-ghost:hover {
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.install-tab:last-child {
+.install-tab:last-of-type {
   border-right: none;
 }
 .install-tab:hover {
@@ -663,7 +684,6 @@ a.btn-ghost:hover {
 .install-tab[aria-selected="true"] {
   background: var(--bg-surface-2);
   color: var(--text-primary);
-  border-bottom-color: var(--platinum);
 }
 .install-tab-hw {
   font-family: var(--font-mono);
@@ -1238,6 +1258,16 @@ a.btn-ghost:hover {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  transition: background-color var(--dur-mid) var(--ease-out);
+}
+.overview-track:hover {
+  background: rgba(255, 255, 255, 0.016);
+}
+.overview-flow .flow-arrow {
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+.overview-track:hover .overview-flow .flow-arrow {
+  transform: translateX(2px);
 }
 .overview-track:first-child {
   border-right: 1px solid var(--border-hairline);
@@ -1340,7 +1370,7 @@ a.btn-ghost:hover {
 .overview-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 4px 18px;
   margin-top: auto;
   padding-top: 4px;
 }
@@ -2166,11 +2196,72 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
   flex-wrap: wrap;
 }
+.resume-telemetry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.resume-saved-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+}
+.resume-saved-badge.is-pass {
+  color: var(--signal-pass);
+  background: var(--signal-pass-soft);
+  border-color: var(--signal-pass-border);
+}
+.resume-saved-badge.is-flag {
+  color: var(--signal-flag);
+  background: var(--signal-flag-soft);
+  border-color: var(--signal-flag-border);
+}
 .resume-status-line {
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   font-size: 0.83rem;
   color: var(--text-secondary);
+}
+
+.resume-progress {
+  height: 3px;
+  margin: 0 -26px;
+  background: var(--track-well);
+  overflow: hidden;
+}
+.resume-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0.5);
+  background: var(--platinum);
+  transition: transform var(--dur-mid) var(--ease-out), background-color var(--dur-mid) var(--ease-out);
+}
+.resume-progress-fill.is-pass {
+  background: var(--signal-pass);
+}
+.resume-progress-fill.is-flag {
+  background: var(--signal-flag);
+}
+
+@keyframes studioSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.win-cell.is-rendering::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.14) 50%, transparent 100%);
+  animation: studioSheen 1.4s linear infinite;
 }
 
 .window-strip {
@@ -2382,8 +2473,20 @@ input[type="range"]::-moz-range-thumb {
   font-size: 0.79rem;
   color: var(--text-secondary);
 }
-.filmstrip-track-stat.is-flag { color: var(--signal-flag); }
-.filmstrip-track-stat.is-pass { color: var(--signal-pass); }
+.filmstrip-track-stat.is-flag {
+  color: var(--signal-flag);
+  background: var(--signal-flag-soft);
+  border: 1px solid var(--signal-flag-border);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+}
+.filmstrip-track-stat.is-pass {
+  color: var(--signal-pass);
+  background: var(--signal-pass-soft);
+  border: 1px solid var(--signal-pass-border);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+}
 
 .filmstrip-bar-list {
   display: flex;
@@ -2647,10 +2750,24 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .stage-rail {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   border-bottom: 1px solid var(--border-hairline);
   background: var(--bg-well);
+}
+
+.stage-rail-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 6);
+  height: 2px;
+  background: var(--platinum);
+  pointer-events: none;
+  z-index: 3;
+  transform: translateX(calc(var(--stage-idx, 0) * 100%));
+  transition: transform var(--dur-mid) var(--ease-out);
 }
 
 .stage-btn {
@@ -2667,7 +2784,7 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.stage-btn:last-child {
+.stage-btn:last-of-type {
   border-right: none;
 }
 .stage-btn:hover {
@@ -2684,6 +2801,7 @@ input[type="range"]::-moz-range-thumb {
   right: 0;
   height: 2px;
   background: var(--platinum);
+  opacity: 0;
 }
 .stage-idx {
   font-family: var(--font-mono);
@@ -3102,6 +3220,15 @@ input[type="range"]::-moz-range-thumb {
   .stage-rail {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .stage-rail-indicator {
+    display: none;
+  }
+  .stage-btn[aria-selected="true"]::before {
+    opacity: 1;
+  }
+  .resume-telemetry {
+    align-items: flex-start;
+  }
   .stage-btn {
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -3194,6 +3321,9 @@ input[type="range"]::-moz-range-thumb {
     left: 19px;
     top: -8px;
     transform: rotate(135deg);
+  }
+  .resume-progress {
+    margin: 0 -16px;
   }
   .window-strip {
     margin: 0 -16px 16px;
@@ -3302,11 +3432,14 @@ input[type="range"]::-moz-range-thumb {
   .install-tabs {
     grid-template-columns: 1fr;
   }
+  .install-tab-indicator {
+    display: none;
+  }
   .install-tab {
     border-right: none;
     border-bottom: 1px solid var(--border-hairline);
   }
-  .install-tab:last-child {
+  .install-tab:last-of-type {
     border-bottom: none;
   }
   .install-tab[aria-selected="true"] {

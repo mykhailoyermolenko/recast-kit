@@ -127,7 +127,7 @@
 
           <div class="hero-controls-stack">
             <div class="install-box">
-              <div class="install-tabs" role="tablist" aria-label="Quick start tool selector">
+              <div class="install-tabs" data-mode="cpu" role="tablist" aria-label="Quick start tool selector">
                 <button class="install-tab" type="button" role="tab" id="tab-cpu" aria-selected="true" aria-controls="install-panel" data-mode="cpu">
                   <span>Check a clip</span>
                   <span class="install-tab-hw">Free · any laptop, no GPU</span>
@@ -136,6 +136,7 @@
                   <span>Swap the person (beta)</span>
                   <span class="install-tab-hw">Needs an A100 80 GB</span>
                 </button>
+                <span class="install-tab-indicator" aria-hidden="true"></span>
               </div>
               <div class="install-cmd-row" id="install-panel" role="tabpanel" aria-labelledby="tab-cpu">
                 <div class="install-cmd-bar">
@@ -439,9 +440,15 @@
                   <button class="btn btn-ghost btn-sm" id="btnResumeAuto" type="button">Play full demo</button>
                   <button class="btn btn-ghost btn-sm" id="btnResumeReset" type="button">Reset</button>
                 </div>
-                <span class="resume-status-line" id="resumePhaseLabel"></span>
+                <div class="resume-telemetry">
+                  <span class="resume-saved-badge" id="resumeSavedBadge">3 of 6 chunks saved · 0 duplicate GPU work</span>
+                  <span class="resume-status-line" id="resumePhaseLabel"></span>
+                </div>
               </div>
 
+              <div class="resume-progress" aria-hidden="true">
+                <div class="resume-progress-fill" id="resumeProgressFill"></div>
+              </div>
               <div class="window-strip" id="resumeStrip"></div>
               <div class="resume-log" id="resumeLog" aria-live="polite"></div>
             </div>
