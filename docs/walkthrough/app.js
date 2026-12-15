@@ -145,7 +145,8 @@
       heroPrimaryAction.rel = 'noopener';
       heroPrimaryLabel.textContent = 'Open the A100 notebook';
       heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
-      heroSecondaryAction.href = '#engine';
+      heroSecondaryAction.href = '#lab-resume';
+      heroSecondaryAction.dataset.playResume = '';
       heroSecondaryLabel.textContent = 'Watch a disconnect recovery';
     } else {
       heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb';
@@ -154,6 +155,7 @@
       heroPrimaryLabel.textContent = 'Try the checker free in Colab';
       heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
       heroSecondaryAction.href = '#checker';
+      delete heroSecondaryAction.dataset.playResume;
       heroSecondaryLabel.textContent = 'See the 5 clues it checks';
     }
   }
@@ -1565,8 +1567,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   };
 
   let resumeTimers = [];
-  let simPhase = 'dropped';
-  let winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
+  let simPhase = 'idle';
+  let winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
 
   function clearResumeTimers() {
     resumeTimers.forEach((t) => clearTimeout(t));
@@ -1648,7 +1650,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         ? `sha256:${HASHES[idx]}`
         : st === 'lost'
           ? 'renders again'
-          : `waits for W${idx}`;
+          : st === 'rendering'
+            ? 'saves when done'
+            : idx === 0 ? 'renders first' : `waits for W${idx}`;
     });
     const savedCount = winStates.filter((s) => s === 'saved' || s === 'skipped').length;
     const skippedCount = winStates.filter((s) => s === 'skipped').length;
@@ -1661,7 +1665,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     }
     if (resumeSavedBadge) {
       if (savedCount === HASHES.length && skippedCount > 0) {
-        resumeSavedBadge.textContent = `6 of 6 windows on Drive · ${skippedCount} skipped, none rendered twice`;
+        resumeSavedBadge.textContent = `All 6 on Drive · ${skippedCount} skipped, none redone`;
         resumeSavedBadge.className = 'resume-saved-badge is-pass';
       } else if (hasLost) {
         resumeSavedBadge.textContent = `${savedCount} of 6 windows safe on Drive · 1 lost`;
@@ -1772,12 +1776,14 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         return;
       }
       btnResumeStart.click();
+      // Each step clears pending timers, so schedule the next step after the current one runs.
       resumeTimers.push(setTimeout(() => {
-        if (simPhase === 'committed3') btnResumeDrop.click();
+        if (simPhase !== 'committed3') return;
+        btnResumeDrop.click();
+        resumeTimers.push(setTimeout(() => {
+          if (simPhase === 'dropped') btnResumeContinue.click();
+        }, 1000));
       }, 2150));
-      resumeTimers.push(setTimeout(() => {
-        if (simPhase === 'dropped') btnResumeContinue.click();
-      }, 3150));
     });
   }
 
@@ -1790,9 +1796,17 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
 
   initResumeStrip();
   updateResumeDOM(
-    'Colab dropped in W4 with 3 windows saved. Click step 3 to resume, or Reset to start over.',
-    '<span class="cli-flag">Colab dropped in W4.</span> W1 to W3 are saved on Drive. Click <strong>3. Run same command again</strong> to watch them get checked and skipped while W4 to W6 render.'
+    'Ready: 0 of 6 windows rendered',
+    'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again. Or press <strong>Play full demo</strong>.'
   );
+
+  /* Links that promise a recovery ("Watch a disconnect recovery") play it once they land. */
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-play-resume]');
+    if (!link || !btnResumeAuto) return;
+    if (simPhase !== 'idle' && simPhase !== 'complete') return;
+    setTimeout(() => btnResumeAuto.click(), reducedMotion.matches ? 0 : 700);
+  });
 
   /* ============================================================
      8. LAB B: ADAPTIVE WINDOW FILMSTRIP PLANNER

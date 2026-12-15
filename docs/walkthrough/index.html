@@ -244,7 +244,7 @@
             </ol>
             <p>Every finished window of about 5 seconds is saved to Google Drive, so a Colab disconnect costs one window instead of the whole render. Nothing is released until a person approves it.</p>
             <div class="overview-links">
-              <a class="mono-link" href="#engine">Watch a disconnect recovery</a>
+              <a class="mono-link" href="#lab-resume" data-play-resume>Watch a disconnect recovery</a>
               <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
             </div>
           </div>
@@ -417,7 +417,7 @@
 
         <div class="engine-labs">
           <!-- LAB A: COLAB DISCONNECT & SHA-256 RESUME -->
-          <article class="lab-unit" aria-labelledby="lab-resume-title">
+          <article class="lab-unit" id="lab-resume" aria-labelledby="lab-resume-title">
             <div class="lab-head">
               <div>
                 <h3 id="lab-resume-title">Pick up where Colab dropped</h3>
@@ -444,7 +444,7 @@
                   <button class="btn btn-ghost btn-sm" id="btnResumeReset" type="button">Reset</button>
                 </div>
                 <div class="resume-telemetry">
-                  <span class="resume-saved-badge" id="resumeSavedBadge">3 of 6 windows saved to Drive</span>
+                  <span class="resume-saved-badge" id="resumeSavedBadge">0 of 6 windows saved to Drive</span>
                   <span class="resume-status-line" id="resumePhaseLabel"></span>
                 </div>
               </div>
