@@ -249,7 +249,7 @@
     'pn-a-encode': 'Re-encode 4 Mbps',
     'pn-b-micro': 'Phone Native micro',
     'pn-c-handheld': 'Phone Native handheld',
-    'pn-d-phonefile': 'Phone Native denoise',
+    'pn-d-phonefile': 'Phone Native light denoise',
     'cfr-a-neutral-light': 'Camera Forensic neutral',
     'cfr-b-standard': 'Camera Forensic standard',
     'cfr-c-natural-full': 'Camera Forensic natural',
@@ -260,13 +260,24 @@
     'camsim-d-generic': 'CamSim generic',
   };
 
+  /* Tag names under the swatch. The two labeled dots keep their chart labels;
+     the rest use their tool's name, as the preset pills do. */
   const HERO_SHORT_NAMES = {
     'iphone': 'iPhone',
     'android': 'Android',
     'ai_baseline': 'Untouched',
     'pn-a-encode': 'Re-encode',
+    'pn-b-micro': 'Phone Native',
+    'pn-c-handheld': 'Phone Native',
+    'pn-d-phonefile': 'Light denoise',
+    'cfr-a-neutral-light': 'Camera Forensic',
     'cfr-b-standard': 'Camera Forensic',
+    'cfr-c-natural-full': 'Camera Forensic',
+    'cfr-d-amber': 'Camera Forensic',
+    'camsim-a-grain': 'CamSim',
+    'camsim-b-subtle': 'CamSim',
     'camsim-c-balanced': 'CamSim',
+    'camsim-d-generic': 'CamSim',
   };
 
   function swarmOffsets(xs, gap = 24) {
@@ -571,7 +582,7 @@
     roFace.textContent = pt.face === 'ref' ? 'phone clip' : pt.face;
     roStatus.textContent = pt.pass ? 'Within the phone range' : 'Grainier than both phones';
     roStatus.className = 'grain-status ' + (pt.pass ? 'is-pass' : 'is-flag');
-    if (grainTagSample) grainTagSample.innerHTML = `${esc(HERO_SHORT_NAMES[id] || pt.title)} <b class="${pt.pass ? 'is-pass' : 'is-flag'}">${fmt(pt.floor)}</b>`;
+    if (grainTagSample) grainTagSample.innerHTML = `<span class="grain-tag-name">${esc(HERO_SHORT_NAMES[id] || pt.title)}</span> <b class="${pt.pass ? 'is-pass' : 'is-flag'}">${fmt(pt.floor)}</b>`;
     if (heroStoryText) {
       const overPct = Math.max(1, Math.round(((pt.floor - LIMIT) / LIMIT) * 100));
       heroStoryText.textContent = HERO_STORY_COPY[id] || (

@@ -1168,10 +1168,18 @@ a.btn-ghost:hover {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+/* In a narrow tag the name gives way and the number stays whole. */
 .grain-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 0.28em;
+  min-width: 0;
   font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
+}
+.grain-tag-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1179,6 +1187,7 @@ a.btn-ghost:hover {
   padding-left: 4px;
 }
 .grain-tag b {
+  flex: none;
   font-family: var(--font-mono);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1303,7 +1312,7 @@ a.btn-ghost:hover {
   gap: 10px;
   flex-wrap: wrap;
 }
-.overview-track-head h2 {
+.overview-track-head h3 {
   font-size: 1.06rem;
   font-weight: 600;
   letter-spacing: -0.015em;

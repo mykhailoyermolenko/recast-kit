@@ -205,8 +205,8 @@
                 <canvas class="grain-canvas" id="grainCanvas" width="320" height="120"></canvas>
               </div>
               <div class="grain-tags" aria-hidden="true">
-                <span class="grain-tag">Android phone <b>0.76</b></span>
-                <span class="grain-tag" id="grainTagSample">Untouched <b>0.69</b></span>
+                <span class="grain-tag"><span class="grain-tag-name">Android phone</span> <b>0.76</b></span>
+                <span class="grain-tag" id="grainTagSample"><span class="grain-tag-name">Untouched</span> <b>0.69</b></span>
               </div>
             </div>
             <div class="grain-readout" id="heroReadout" aria-live="polite">
@@ -225,10 +225,11 @@
 
       <!-- TWO TOOLS: WHICH ONE DO YOU NEED -->
       <div class="container overview-strip-wrap">
-        <div class="overview-strip" id="overview" aria-label="The two tools in RecastKit">
+        <h2 class="sr-only">The two tools in RecastKit</h2>
+        <div class="overview-strip" id="overview">
           <div class="overview-track">
             <div class="overview-track-head">
-              <h2>Check a clip</h2>
+              <h3>Check a clip</h3>
               <span class="track-badge is-pass">Free · any laptop</span>
             </div>
             <p class="overview-who">For anyone finishing AI video from Kling, Veo, Sora, Runway or Wan.</p>
@@ -246,7 +247,7 @@
 
           <div class="overview-track">
             <div class="overview-track-head">
-              <h2>Swap the person in a video</h2>
+              <h3>Swap the person in a video</h3>
               <span class="track-badge">Beta · A100 80 GB</span>
             </div>
             <p class="overview-who">For people running SCAIL-2 character replacement on Colab.</p>
@@ -407,7 +408,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
             </div>
             <div class="takeaway-cell">
               <div class="takeaway-stat is-flag">29% face detail lost</div>
-              <p>Denoising with <code>hqdn3d 4</code> brought grain down to 0.41, but the face came out 29% softer (0.71×).</p>
+              <p>A stronger denoise, <code>hqdn3d 4</code> (<code>pn-primary</code><span class="js-only">, under All 16 runs</span>), cut grain to 0.41 but made the face 29% softer (0.71×).</p>
             </div>
             <div class="takeaway-cell">
               <div class="takeaway-stat is-pass">Plain re-encode held up</div>
