@@ -3811,6 +3811,10 @@ input[type="range"]::-moz-range-thumb {
   .cand-name {
     font-size: 0.785rem;
   }
+  /* Long preset names (cfr-a-neutral-light) break after a hyphen instead of running under the verdict. */
+  .bench-cards .cand-name {
+    white-space: normal;
+  }
   .floor-meter {
     width: 82px;
     gap: 4px;
@@ -3961,6 +3965,16 @@ input[type="range"]::-moz-range-thumb {
 /* Very narrow phones (320px reflow): the wordmark folds to the logo so the menu button
    stays on screen, and the 3 steps stack with the arrow pointing down. */
 @media (max-width: 359px) {
+  /* Window notes wrap to a second line instead of clipping. */
+  .win-hash {
+    white-space: normal;
+  }
+  .hero-static-chart .mob-plot-head,
+  .hero-static-chart .mob-plot-row {
+    grid-template-columns: minmax(0, 1fr) 72px 40px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .brand-name {
     position: absolute;
     width: 1px;
