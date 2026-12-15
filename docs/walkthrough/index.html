@@ -171,7 +171,7 @@
           <div class="bay-glow" aria-hidden="true"></div>
           <figcaption class="bay-bar">
             <span class="plot-title" id="heroPlotTitle">Most presets made our AI clip grainier than real phones</span>
-            <span class="bay-scope">One AI clip, 12 presets from 3 open-source tools, measured against an iPhone and an Android clip. Pick a sample.</span>
+            <span class="bay-scope">One AI clip, 12 presets from 3 open-source tools, measured against an iPhone and an Android clip.<span class="js-only"> Pick a sample.</span></span>
           </figcaption>
 
           <div class="preset-strip" id="heroPresetStrip" role="group" aria-label="Pick a measured sample">
@@ -183,6 +183,21 @@
 
           <div class="hero-svg-wrap" id="heroChartHost"></div>
           <div class="hero-mobile-chart" id="heroMobileChart" aria-label="Measured noise floor list for mobile"></div>
+          <noscript>
+            <!-- generated:hero-list start -->
+            <div class="hero-static-chart">
+              <div class="mob-plot-head" aria-hidden="true"><span>Sample</span><span>Phone max</span><span>Grain</span></div>
+              <ul aria-label="Grain measured on each sample">
+                <li class="mob-plot-row"><span class="mob-plot-name">iPhone clip</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:0.0%"></span></span><span class="mob-plot-val is-pass">0.00</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Re-encode 4 Mbps</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:46.6%"></span></span><span class="mob-plot-val is-pass">0.65</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Untouched AI clip</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:49.1%"></span></span><span class="mob-plot-val is-pass">0.69</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Android clip</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:53.9%"></span></span><span class="mob-plot-val is-pass">0.76</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Camera Forensic standard</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-flag" style="width:69.7%"></span></span><span class="mob-plot-val is-flag">0.98</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">CamSim balanced</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-flag" style="width:90.4%"></span></span><span class="mob-plot-val is-flag">1.27</span></li>
+              </ul>
+            </div>
+            <!-- generated:hero-list end -->
+          </noscript>
 
           <div class="grain-verdict">
             <div class="grain-swatch-col">
@@ -405,7 +420,148 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
             <div><dt>SSIM</dt><dd>closeness to the untouched clip; 1.000 is identical</dd></div>
             <div><dt>Color ΔE</dt><dd>color shift; lower is closer</dd></div>
           </dl>
-          <div class="table-scroll" id="benchTableHost" tabindex="0" role="tabpanel" aria-labelledby="bench-tab-presets"></div>
+          <div class="table-scroll" id="benchTableHost" tabindex="0" role="tabpanel" aria-labelledby="bench-tab-presets">
+            <noscript>
+              <!-- generated:bench-table start -->
+              <table class="data-table bench-cards">
+                <thead>
+                  <tr>
+                    <th>Preset</th>
+                    <th>Grain (phone max 0.76)</th>
+                    <th>Verdict</th>
+                    <th class="num-col">Face sharpness</th>
+                    <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
+                    <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Color ΔE</abbr></th>
+                    <th>Tool</th>
+                    <th class="num-col">kbps</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">pn-d-phonefile</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-pass" style="width:33.6%"></div></div><span class="mono floor-num">0.47</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-pass">IN RANGE</span></td>
+                    <td class="num-col" data-label="Face">0.83×</td>
+                    <td class="num-col" data-label="SSIM">0.905</td>
+                    <td class="num-col" data-label="Color ΔE">2.15</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">2,692</td>
+                  </tr>
+                  <tr class="is-winner">
+                    <td class="c-name"><span class="cand-name">pn-a-encode</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-pass" style="width:46.6%"></div></div><span class="mono floor-num">0.65</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-pass">IN RANGE</span></td>
+                    <td class="num-col" data-label="Face">1.00×</td>
+                    <td class="num-col" data-label="SSIM">0.987</td>
+                    <td class="num-col" data-label="Color ΔE">0.79</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">4,391</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">pn-b-micro</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:55.3%"></div></div><span class="mono floor-num">0.77</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+2% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.99×</td>
+                    <td class="num-col" data-label="SSIM">0.984</td>
+                    <td class="num-col" data-label="Color ΔE">1.23</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">4,342</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">pn-c-handheld</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:59.0%"></div></div><span class="mono floor-num">0.83</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+9% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.92×</td>
+                    <td class="num-col" data-label="SSIM">0.904</td>
+                    <td class="num-col" data-label="Color ΔE">2.30</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">4,227</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-a-grain</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:59.8%"></div></div><span class="mono floor-num">0.84</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+10% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.98×</td>
+                    <td class="num-col" data-label="SSIM">0.985</td>
+                    <td class="num-col" data-label="Color ΔE">0.58</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">4,534</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-a-neutral-light</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:60.8%"></div></div><span class="mono floor-num">0.85</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+12% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.30×</td>
+                    <td class="num-col" data-label="SSIM">0.982</td>
+                    <td class="num-col" data-label="Color ΔE">1.99</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,359</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-c-natural-full</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:68.8%"></div></div><span class="mono floor-num">0.96</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+27% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.52×</td>
+                    <td class="num-col" data-label="SSIM">0.971</td>
+                    <td class="num-col" data-label="Color ΔE">3.24</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,911</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-d-amber</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:68.9%"></div></div><span class="mono floor-num">0.96</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+27% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.57×</td>
+                    <td class="num-col" data-label="SSIM">0.977</td>
+                    <td class="num-col" data-label="Color ΔE">2.44</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,601</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-b-standard</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:69.7%"></div></div><span class="mono floor-num">0.98</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+28% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.53×</td>
+                    <td class="num-col" data-label="SSIM">0.976</td>
+                    <td class="num-col" data-label="Color ΔE">2.35</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,819</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-b-subtle</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:77.2%"></div></div><span class="mono floor-num">1.08</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+42% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.89×</td>
+                    <td class="num-col" data-label="SSIM">0.975</td>
+                    <td class="num-col" data-label="Color ΔE">1.75</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">6,078</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-d-generic</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:89.8%"></div></div><span class="mono floor-num">1.26</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+65% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.30×</td>
+                    <td class="num-col" data-label="SSIM">0.921</td>
+                    <td class="num-col" data-label="Color ΔE">1.86</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">10,585</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-c-balanced</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:90.4%"></div></div><span class="mono floor-num">1.27</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+67% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.22×</td>
+                    <td class="num-col" data-label="SSIM">0.929</td>
+                    <td class="num-col" data-label="Color ΔE">2.35</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">10,044</td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- generated:bench-table end -->
+            </noscript>
+          </div>
           <button class="btn btn-glass bench-more" type="button" id="benchMoreBtn" aria-controls="benchTableHost" aria-expanded="false" hidden>Show all 12 presets</button>
           <p class="sr-only" id="benchStatus" aria-live="polite"></p>
         </div>

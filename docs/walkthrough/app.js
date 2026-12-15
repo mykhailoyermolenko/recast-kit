@@ -1520,14 +1520,14 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
                 <div class="floor-limit" style="left:${limitPct.toFixed(1)}%"></div>
                 <div class="floor-fill ${inBand ? 'is-pass' : 'is-flag'}" style="width:${barPct.toFixed(1)}%"></div>
               </div>
-              <span class="mono" style="width:48px;text-align:right;font-weight:600;color:var(--text-primary);white-space:nowrap;">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
+              <span class="mono floor-num">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
             </div>
           </td>
           <td class="c-verdict">${badge}</td>
           <td class="num-col" data-label="Face">${fmt(r.face)}×</td>
           <td class="num-col" data-label="SSIM">${fmt(r.ssim, 3)}</td>
           <td class="num-col" data-label="Color ΔE">${fmt(r.de)}</td>
-          <td class="c-tool" style="color:var(--text-secondary);white-space:nowrap;">${esc(repoNameFor(r.label))}</td>
+          <td class="c-tool">${esc(repoNameFor(r.label))}</td>
           <td class="num-col" data-label="kbps">${Math.round(r.kbps).toLocaleString()}</td>
         </tr>`;
     }).join('');

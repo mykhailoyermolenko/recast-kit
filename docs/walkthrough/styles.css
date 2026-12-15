@@ -1085,6 +1085,16 @@ a.btn-ghost:hover {
 .mob-bar-fill.is-flag {
   background: var(--signal-flag);
 }
+.mob-plot-val {
+  text-align: right;
+  font-weight: 600;
+}
+.mob-plot-val.is-pass {
+  color: var(--signal-pass);
+}
+.mob-plot-val.is-flag {
+  color: var(--signal-flag);
+}
 
 /* Synchronized Optical Datum Motion (Transform-Only Platinum Reticle: Zero sRGB Color Mud) */
 .datum-line,
@@ -2015,6 +2025,17 @@ input[type="range"]::-moz-range-thumb {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   margin-left: 2px;
+}
+.floor-num {
+  width: 48px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.c-tool {
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .table-scroll {
@@ -3309,6 +3330,28 @@ input[type="range"]::-moz-range-thumb {
    NO-JAVASCRIPT FALLBACKS
    These blocks only render from <noscript> in index.html.
    ============================================================ */
+.hero-static-chart {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.hero-static-chart ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hero-static-chart .mob-plot-head,
+.hero-static-chart .mob-plot-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 46px;
+}
+.hero-static-chart .mob-plot-head span:last-child {
+  text-align: right;
+}
+.hero-static-chart .mob-plot-row {
+  cursor: default;
+}
 .clue-list {
   list-style: none;
   margin: 0;
@@ -3666,6 +3709,10 @@ input[type="range"]::-moz-range-thumb {
   .hero-mobile-chart {
     display: flex;
   }
+  .hero-static-chart .mob-plot-head,
+  .hero-static-chart .mob-plot-row {
+    grid-template-columns: minmax(0, 1fr) 92px 46px;
+  }
   .stage-static {
     padding: 4px 16px 0;
   }
@@ -3937,9 +3984,9 @@ input[type="range"]::-moz-range-thumb {
 
 /* ============================================================
    WITHOUT JAVASCRIPT
-   <noscript> blocks in index.html carry the 5 clues, the resume end state
-   and the 6 stage names. These rules hide the controls that need a script
-   and close the gaps they leave.
+   <noscript> blocks in index.html carry a static grain list, the 5 clues,
+   the 12-preset table, the resume end state and the 6 stage names. These
+   rules hide the controls that need a script and close the gaps they leave.
    ============================================================ */
 @media (scripting: none) {
   .js-only,
@@ -3947,10 +3994,16 @@ input[type="range"]::-moz-range-thumb {
   .install-tabs,
   .copy-btn,
   [data-copy],
+  .preset-strip,
+  .hero-svg-wrap,
+  .hero-mobile-chart,
+  .grain-swatch-col,
+  .grain-note,
   .strip-mobile-hint,
   .film-frames,
   #cliTabList,
   .loupe-panel,
+  .bench-toolbar,
   .resume-controls,
   .resume-progress,
   #resumeStrip,
@@ -3960,6 +4013,7 @@ input[type="range"]::-moz-range-thumb {
   #stagePanel {
     display: none !important;
   }
+  .grain-verdict,
   .contact-sheet-grid {
     grid-template-columns: minmax(0, 1fr);
   }
