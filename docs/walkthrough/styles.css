@@ -1163,9 +1163,11 @@ a.btn-ghost:hover {
 .grain-swatch-col .grain-swatch {
   flex: 1;
 }
+/* Each tag sits at the outer edge of its half. The sample tag takes the room
+   the Android tag leaves, so long names fit at tablet widths too. */
 .grain-tags {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  justify-content: space-between;
   gap: 8px;
 }
 /* In a narrow tag the name gives way and the number stays whole. */
@@ -1183,8 +1185,11 @@ a.btn-ghost:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.grain-tag:first-child {
+  flex: none;
+}
 .grain-tag:last-child {
-  padding-left: 4px;
+  justify-content: flex-end;
 }
 .grain-tag b {
   flex: none;
