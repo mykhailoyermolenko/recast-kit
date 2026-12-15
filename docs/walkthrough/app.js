@@ -4,7 +4,6 @@
   const DATA = window.RECAST_DATA;
   if (!DATA) return;
 
-  const REPO = 'https://github.com/mykhailoyermolenko/recast-kit';
   const LIMIT = DATA.band.noise_floor_max; // 0.76
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1351,22 +1350,11 @@
   const cliReadEl = document.getElementById('cliRead');
 
   const CLI_VIEWS = {
+    // The "tells" view is written in index.html so it reads without JavaScript.
     tells: {
-      pre: `<span class="cli-dim">$ recast tells hf_space/samples/*.mp4</span>
-clip                       fps  hf%    skin  hair floor kbps verdict
---------------------------------------------------------------------
-sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
-sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span>`,
-      read: 'Look at the floor column. The over-grained AI sample reads 7.57, far above the 0.76 phone max, so it is flagged. The phone sample reads 0.00 and passes.',
-      cards: `
-        <div class="cli-mob-card">
-          <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
-          <div class="cli-mob-meta">floor <span class="cli-flag">7.57</span> · 30 fps · hf 75.2% · skin 0.0300 · hair 0.98 · 3,056 kbps</div>
-        </div>
-        <div class="cli-mob-card">
-          <div class="cli-mob-top"><strong>sample_clean_phone.mp4</strong><span class="cli-pass">IN BAND</span></div>
-          <div class="cli-mob-meta">floor <span class="cli-pass">0.00</span> · 30 fps · hf 8.8% · skin 0.0177 · hair 0.33 · 57 kbps</div>
-        </div>`,
+      pre: cliOutputEl.innerHTML,
+      read: cliReadEl ? cliReadEl.textContent : '',
+      cards: cliMobileCardsEl.innerHTML,
     },
     eval: {
       pre: `<span class="cli-dim">$ recast eval --src ai_baseline.mp4 --cand pn-primary.mp4 --json out.json</span>
@@ -1531,14 +1519,14 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
                 <div class="floor-limit" style="left:${limitPct.toFixed(1)}%"></div>
                 <div class="floor-fill ${inBand ? 'is-pass' : 'is-flag'}" style="width:${barPct.toFixed(1)}%"></div>
               </div>
-              <span class="mono" style="width:48px;text-align:right;font-weight:600;color:var(--text-primary);white-space:nowrap;">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
+              <span class="mono floor-num">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
             </div>
           </td>
           <td class="c-verdict">${badge}</td>
           <td class="num-col" data-label="Face">${fmt(r.face)}×</td>
           <td class="num-col" data-label="SSIM">${fmt(r.ssim, 3)}</td>
           <td class="num-col" data-label="Color ΔE">${fmt(r.de)}</td>
-          <td class="c-tool" style="color:var(--text-secondary);white-space:nowrap;">${esc(repoNameFor(r.label))}</td>
+          <td class="c-tool">${esc(repoNameFor(r.label))}</td>
           <td class="num-col" data-label="kbps">${Math.round(r.kbps).toLocaleString()}</td>
         </tr>`;
     }).join('');
@@ -2210,36 +2198,16 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   /* ============================================================
      11. FILTERABLE COLLAPSIBLE CODE MAP
      ============================================================ */
-  const CODE_MAP = [
-    { path: 'src/recast_kit/realism/tells.py', cat: 'checker', area: 'CPU Checker', role: 'Five-tell clip analyzer (fps, hf%, Oklab skin, hair boil, banding, verdict)' },
-    { path: 'src/recast_kit/realism/probe.py', cat: 'checker', area: 'CPU Checker', role: 'Native full-resolution 8×8 block noise floor and dead-flat percentage probe' },
-    { path: 'src/recast_kit/realism/evaluate.py', cat: 'checker', area: 'CPU Checker', role: 'Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair ratio' },
-    { path: 'src/recast_kit/realism/make_compare.py', cat: 'checker', area: 'CPU Checker', role: 'Synced 1×2, 2×2, and 1:1 face or hair crop inspection video generator' },
-    { path: 'src/recast_kit/jobs.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Character profile JSON loader, deterministic job fingerprinting, atomic JSON writes' },
-    { path: 'src/recast_kit/runtime.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Pinned SCAIL-2 setup, FSDP2 to BF16 converter (987 to 1,307 tensors), meta BF16 load' },
-    { path: 'src/recast_kit/pipeline_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Versioned render profiles, adaptive {81, 85, 89} window planner, lineage hashing' },
-    { path: 'src/recast_kit/engine_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Seekable sampler hooks, resident ConditioningCache, verified 488+285 delta fusion' },
-    { path: 'src/recast_kit/queue_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Resumable window journal, flock concurrency guard, Colab CU budget limiter' },
-    { path: 'src/recast_kit/finish_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Linear-light compositing, exposed-actor safety guard, post-VRAM adapter hooks' },
-    { path: 'src/recast_kit/qa_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Technical contract QC and SHA-256-bound human review and release publisher' },
-    { path: 'hf_space/app.py', cat: 'demos', area: 'Notebooks & Space', role: 'CPU Gradio Space demo source (single clip tells + pairwise A/B compare)' },
-    { path: 'notebooks/Try_the_checker.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Free Colab CPU notebook for uploading and scoring any clip without local setup' },
-    { path: 'notebooks/RecastKit_Colab.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Colab A100 80 GB notebook keeping weights and window checkpoints on Google Drive' },
-  ];
-
-  const codeMapBody = document.getElementById('codeMapBody');
+  /* The 14 module rows are written in index.html so they read without JavaScript;
+     the filter buttons only hide the rows outside the chosen area. */
+  const codeMapRows = Array.from(document.querySelectorAll('#codeMapBody tr[data-cat]'));
   const codeMapFilters = document.getElementById('codeMapFilters');
   let activeCodeCat = 'all';
 
   function renderCodeMap() {
-    const filtered = activeCodeCat === 'all' ? CODE_MAP : CODE_MAP.filter((r) => r.cat === activeCodeCat);
-    codeMapBody.innerHTML = filtered.map((r) => `
-      <tr>
-        <td><a href="${REPO}/blob/main/${esc(r.path)}" target="_blank" rel="noopener"><code>${esc(r.path)}</code></a></td>
-        <td class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${esc(r.area)}</td>
-        <td style="color:var(--text-secondary);">${esc(r.role)}</td>
-      </tr>`
-    ).join('');
+    codeMapRows.forEach((row) => {
+      row.hidden = activeCodeCat !== 'all' && row.dataset.cat !== activeCodeCat;
+    });
   }
 
   codeMapFilters.querySelectorAll('[data-cat]').forEach((btn) => {

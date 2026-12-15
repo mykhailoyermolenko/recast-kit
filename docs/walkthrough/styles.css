@@ -1085,6 +1085,16 @@ a.btn-ghost:hover {
 .mob-bar-fill.is-flag {
   background: var(--signal-flag);
 }
+.mob-plot-val {
+  text-align: right;
+  font-weight: 600;
+}
+.mob-plot-val.is-pass {
+  color: var(--signal-pass);
+}
+.mob-plot-val.is-flag {
+  color: var(--signal-flag);
+}
 
 /* Synchronized Optical Datum Motion (Transform-Only Platinum Reticle: Zero sRGB Color Mud) */
 .datum-line,
@@ -2016,6 +2026,17 @@ input[type="range"]::-moz-range-thumb {
   font-size: 0.78rem;
   margin-left: 2px;
 }
+.floor-num {
+  width: 48px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.c-tool {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
 
 .table-scroll {
   width: 100%;
@@ -2053,6 +2074,10 @@ input[type="range"]::-moz-range-thumb {
   background: rgba(255, 255, 255, 0.03);
 }
 .data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+/* The module filter hides rows in place, so the last row shown may not be the last child. */
+.data-table tbody tr:nth-last-child(1 of :not([hidden])) td {
   border-bottom: none;
 }
 .data-table tbody tr.is-winner {
@@ -3171,6 +3196,15 @@ input[type="range"]::-moz-range-thumb {
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
+.codemap-area {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.codemap-role {
+  color: var(--text-secondary);
+}
 
 /* Spotlight Close Band */
 .close-band {
@@ -3305,6 +3339,103 @@ input[type="range"]::-moz-range-thumb {
 /* ============================================================
    ATOMIC REDUCED MOTION SUPPRESSION
    ============================================================ */
+/* ============================================================
+   NO-JAVASCRIPT FALLBACKS
+   These blocks only render from <noscript> in index.html.
+   ============================================================ */
+.hero-static-chart {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.hero-static-chart ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hero-static-chart .mob-plot-head,
+.hero-static-chart .mob-plot-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 46px;
+}
+.hero-static-chart .mob-plot-head span:last-child {
+  text-align: right;
+}
+.hero-static-chart .mob-plot-row {
+  cursor: default;
+}
+.clue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.clue-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.clue-list li:first-child {
+  padding-top: 0;
+}
+.clue-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.clue-name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.clue-rule {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.clue-list p {
+  grid-column: 1 / -1;
+  max-width: 68ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.resume-static-cap {
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stage-static {
+  list-style: none;
+  margin: 0;
+  padding: 6px 24px 0;
+}
+.stage-static li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+.stage-static-k {
+  flex: none;
+  min-width: 72px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.stage-static-more {
+  padding: 14px 24px 20px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -3591,6 +3722,16 @@ input[type="range"]::-moz-range-thumb {
   .hero-mobile-chart {
     display: flex;
   }
+  .hero-static-chart .mob-plot-head,
+  .hero-static-chart .mob-plot-row {
+    grid-template-columns: minmax(0, 1fr) 92px 46px;
+  }
+  .stage-static {
+    padding: 4px 16px 0;
+  }
+  .stage-static-more {
+    padding: 12px 16px 18px;
+  }
   .preset-strip {
     display: none;
   }
@@ -3673,6 +3814,10 @@ input[type="range"]::-moz-range-thumb {
   }
   .cand-name {
     font-size: 0.785rem;
+  }
+  /* Long preset names (cfr-a-neutral-light) break after a hyphen instead of running under the verdict. */
+  .bench-cards .cand-name {
+    white-space: normal;
   }
   .floor-meter {
     width: 82px;
@@ -3824,6 +3969,16 @@ input[type="range"]::-moz-range-thumb {
 /* Very narrow phones (320px reflow): the wordmark folds to the logo so the menu button
    stays on screen, and the 3 steps stack with the arrow pointing down. */
 @media (max-width: 359px) {
+  /* Window notes wrap to a second line instead of clipping. */
+  .win-hash {
+    white-space: normal;
+  }
+  .hero-static-chart .mob-plot-head,
+  .hero-static-chart .mob-plot-row {
+    grid-template-columns: minmax(0, 1fr) 72px 40px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .brand-name {
     position: absolute;
     width: 1px;
@@ -3851,5 +4006,56 @@ input[type="range"]::-moz-range-thumb {
     left: 20px;
     top: -8px;
     transform: rotate(135deg);
+  }
+}
+
+/* ============================================================
+   WITHOUT JAVASCRIPT
+   <noscript> blocks in index.html carry a static grain list, the 5 clues,
+   the 12-preset table, the resume end state and the 6 stage names. These
+   rules hide the controls that need a script and close the gaps they leave.
+   ============================================================ */
+@media (scripting: none) {
+  .js-only,
+  .mobile-menu-btn,
+  .install-tabs,
+  .copy-btn,
+  [data-copy],
+  .preset-strip,
+  .hero-svg-wrap,
+  .hero-mobile-chart,
+  .grain-swatch-col,
+  .grain-note,
+  .strip-mobile-hint,
+  .film-frames,
+  #cliTabList,
+  .loupe-panel,
+  .bench-toolbar,
+  .resume-controls,
+  .resume-progress,
+  #resumeStrip,
+  #resumeLog,
+  .lab-more,
+  #stageRail,
+  #stagePanel,
+  #codeMapFilters {
+    display: none !important;
+  }
+  .grain-verdict,
+  .contact-sheet-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film-strip-wrap {
+    border-right: none;
+  }
+}
+/* At 1120px and below the strip's children sit directly in the stacked sheet. */
+@media (scripting: none) and (max-width: 1120px) {
+  .clue-list {
+    margin: var(--strip-pad-y, 22px) var(--strip-pad-x, 24px) 0;
+  }
+  .film-strip-wrap > .cli-evidence {
+    margin-top: 18px;
+    border-top: 1px solid var(--border-hairline);
   }
 }
