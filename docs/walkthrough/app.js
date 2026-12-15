@@ -137,8 +137,11 @@
 
   /* The two snippets differ in height. Rather than reserve blank space for the
      taller one, the panel eases from its old height to the new one, so the
-     content below glides instead of jumping. Reduced motion swaps instantly. */
+     content below glides instead of jumping. The new text fades in from the
+     first frame, so it never visibly jumps as it reflows inside the panel.
+     Reduced motion swaps instantly. */
   let installResizeTimer = null;
+  let installFades = [];
   function endInstallResize() {
     clearTimeout(installResizeTimer);
     installPanel.classList.remove('is-resizing');
@@ -147,6 +150,11 @@
   installPanel.addEventListener('transitionend', (e) => {
     if (e.target === installPanel && e.propertyName === 'height') endInstallResize();
   });
+  function fadeInInstallContent() {
+    installFades.forEach((a) => a.cancel());
+    installFades = [...installPanel.children, heroPrimaryLabel, heroSecondaryLabel]
+      .map((el) => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
+  }
 
   function renderInstallMode(mode, animate = false) {
     currentInstallMode = mode;
@@ -160,6 +168,7 @@
       el.hidden = el.dataset.mode !== mode;
     });
     if (animate && !reducedMotion.matches) {
+      fadeInInstallContent();
       const to = installPanel.getBoundingClientRect().height;
       if (Math.abs(to - from) > 1) {
         installPanel.style.height = `${from}px`;
