@@ -180,6 +180,8 @@
   const heroMobileChart = document.getElementById('heroMobileChart');
   const heroPresetStrip = document.getElementById('heroPresetStrip');
   const roFloor = document.getElementById('roFloor');
+  const roFloorNum = roFloor ? roFloor.querySelector('.tween-num') : null;
+  const roFloorSr = roFloor ? roFloor.querySelector('.sr-only') : null;
   const roFace = document.getElementById('roFace');
   const roStatus = document.getElementById('roStatus');
   const heroStoryText = document.getElementById('heroStoryText');
@@ -525,7 +527,7 @@
       el.setAttribute('tabindex', el.dataset.pointId === id ? '0' : '-1');
     });
 
-    roFloor.textContent = fmt(pt.floor);
+    roFloorSr.textContent = fmt(pt.floor);
     roFloor.className = pt.pass ? 'is-pass' : 'is-flag';
     roFace.textContent = pt.face === 'ref' ? 'phone clip' : pt.face;
     roStatus.textContent = pt.pass ? 'Within the phone range' : 'Grainier than both phones';
@@ -596,23 +598,36 @@
     ctx.putImageData(img, 0, 0);
   }
 
+  /* The swatch, the readout number and the tag under the swatch move as one.
+     The visible digits are aria-hidden; screen readers get the final value
+     from the .sr-only twin, so the live region is not read frame by frame. */
+  function paintGrainNums(v) {
+    const txt = fmt(v);
+    if (roFloorNum) roFloorNum.textContent = txt;
+    const tagNum = grainTagSample && grainTagSample.querySelector('b');
+    if (tagNum) tagNum.textContent = txt;
+  }
+
   function setGrainTarget(floor) {
     grainTarget = floor;
-    if (!grainCanvas) return;
-    if (reducedMotion.matches || grainShown === grainTarget) {
+    if (grainRaf) cancelAnimationFrame(grainRaf);
+    grainRaf = null;
+    if (!grainCanvas || reducedMotion.matches || grainShown === grainTarget) {
       grainShown = grainTarget;
-      drawGrain(grainShown);
+      if (grainCanvas) drawGrain(grainShown);
+      paintGrainNums(grainShown);
       return;
     }
-    if (grainRaf) cancelAnimationFrame(grainRaf);
     const from = grainShown;
     const start = performance.now();
     const dur = 420;
+    paintGrainNums(from);
     const step = (now) => {
       const t = Math.min(1, (now - start) / dur);
       const e = 1 - Math.pow(1 - t, 4);
-      grainShown = from + (grainTarget - from) * e;
+      grainShown = t < 1 ? from + (grainTarget - from) * e : grainTarget;
       drawGrain(grainShown);
+      paintGrainNums(grainShown);
       grainRaf = t < 1 ? requestAnimationFrame(step) : null;
     };
     grainRaf = requestAnimationFrame(step);
