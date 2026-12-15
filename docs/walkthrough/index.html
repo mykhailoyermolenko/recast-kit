@@ -685,62 +685,35 @@
         </details>
 
         <!-- SPOTLIGHT CLOSE ACTION BAND -->
-        <div class="close-band">
+        <div class="close-band" id="get-started">
           <div class="close-spotlight" aria-hidden="true"></div>
-          <div class="close-head">
-            <h2>Check your own clip on CPU, or help widen the phone range</h2>
-            <p class="close-lead">
-              Run the checker locally in under a minute or open the zero-install Colab CPU notebook. The single most useful contribution right now is a real phone clip measurement posted as JSON so our two-clip range grows across cameras and lighting.
-            </p>
-          </div>
-
-          <div class="action-tracks">
-            <div class="action-col">
-              <div>
-                <h3>Check a clip on your CPU</h3>
-                <p>Install the lightweight checker (Python 3.12+ and FFmpeg), run the free CPU Colab notebook, or launch the <code>hf_space</code> Gradio UI.</p>
-              </div>
-              <pre class="action-cmd">pip install \
-  "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"
+          <div class="close-grid">
+            <div class="close-main">
+              <h2>Check your own clip</h2>
+              <p class="close-lead">Run the checker free in Colab, or install it on your laptop with Python 3.12+ and FFmpeg. It gives a pass or a flag for each of the 5 clues.</p>
+              <pre class="action-cmd">pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"
 recast tells your_clip.mp4</pre>
               <div class="action-col-foot">
-                <a class="btn btn-platinum btn-sm" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">Open CPU Colab</a>
-                <button class="btn btn-glass btn-sm" type="button" data-copy='pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"&#10;recast tells your_clip.mp4'>Copy commands</button>
+                <a class="btn btn-platinum" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
+                  <span>Try the checker free in Colab</span>
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
+                </a>
+                <button class="btn btn-glass" type="button" data-copy='pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"&#10;recast tells your_clip.mp4'>Copy commands</button>
               </div>
             </div>
 
-            <div class="action-col">
-              <div>
-                <h3>Run SCAIL-2 on Colab A100</h3>
-                <p>Keeps pinned weights and SHA-256 window checkpoints on Google Drive. Needs an A100 80 GB, 60 GiB RAM, and about 118 GiB disk.</p>
-              </div>
-              <pre class="action-cmd">recast inventory --source inputs \
-  --character \
-    examples/demo-character.json \
-  --manifest manifest.json
-recast modernize manifest \
-  --from manifest.json \
-  --profile fast-relight \
-  --adaptive-windows \
-  --output run.json</pre>
-              <div class="action-col-foot">
-                <a class="btn btn-glass btn-sm" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open A100 Colab</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-copy="recast inventory --source inputs --character examples/demo-character.json --manifest manifest.json&#10;recast modernize manifest --from manifest.json --profile fast-relight --adaptive-windows --output run.json">Copy commands</button>
-              </div>
-            </div>
-
-            <div class="action-col">
-              <div>
-                <h3>Submit a real phone measurement</h3>
-                <p>Run <code>recast tells --json</code> on a few seconds of genuine phone footage you shot yourself and post the JSON with your phone model and scene type.</p>
-              </div>
-              <pre class="action-cmd">recast tells --json phone.json \
-  your_phone_clip.mp4</pre>
-              <div class="action-col-foot">
-                <a class="btn btn-glass btn-sm" href="https://github.com/mykhailoyermolenko/recast-kit/issues/new?template=benchmark_submission.md" target="_blank" rel="noopener">Post JSON</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-copy="recast tells --json phone.json your_phone_clip.mp4">Copy command</button>
-              </div>
-            </div>
+            <ul class="close-more">
+              <li>
+                <h3>Swap the person in a video (beta)</h3>
+                <p>Needs an A100 80 GB, 60 GiB RAM and about 118 GiB disk. The Colab notebook saves each finished window to Google Drive.</p>
+                <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
+              </li>
+              <li>
+                <h3>Shot a clip on your phone?</h3>
+                <p>Run <code>recast tells --json phone.json your_clip.mp4</code> on a few seconds of your own footage and post the JSON with your phone model. Our phone range comes from two clips, so each one helps.</p>
+                <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/issues/new?template=benchmark_submission.md" target="_blank" rel="noopener">Post a phone measurement</a>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
