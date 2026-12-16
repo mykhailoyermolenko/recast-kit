@@ -1613,11 +1613,18 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
 
   let resumeTimers = [];
   let simPhase = 'idle';
+  // True while "Play full demo" drives the steps; its button then reads "Stop the demo".
+  let autoDemo = false;
   let winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
 
   function clearResumeTimers() {
     resumeTimers.forEach((t) => clearTimeout(t));
     resumeTimers = [];
+  }
+
+  function setAutoDemo(on) {
+    autoDemo = on;
+    if (btnResumeAuto) btnResumeAuto.classList.toggle('is-on', on);
   }
 
   function initResumeStrip() {
@@ -1645,7 +1652,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     btnResumeStart.disabled = (simPhase === 'running1' || simPhase === 'resuming');
     btnResumeDrop.disabled = !(simPhase === 'committed3');
     btnResumeContinue.disabled = !(simPhase === 'dropped');
-    if (btnResumeAuto) btnResumeAuto.disabled = (simPhase === 'running1' || simPhase === 'resuming');
+    if (btnResumeAuto) btnResumeAuto.disabled = !autoDemo && (simPhase === 'running1' || simPhase === 'resuming');
 
     [btnResumeStart, btnResumeDrop, btnResumeContinue].forEach((b) => {
       b.classList.remove('btn-platinum', 'btn-glass', 'btn-danger-outline');
@@ -1723,15 +1730,30 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     syncResumeButtons();
   }
 
-  btnResumeStart.addEventListener('click', () => {
+  /* The end state of each animated step. Reduced motion jumps straight to it,
+     and so does stopping the full demo partway through a step. */
+  function settleFirstThreeSaved() {
+    simPhase = 'committed3';
+    winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
+    updateResumeDOM(
+      'Windows 1 to 3 saved. Next: disconnect Colab (step 2).',
+      '<span class="cli-pass">Saved windows 1 to 3</span> to Google Drive with checksums. Click <strong>2. Disconnect Colab</strong> next.'
+    );
+  }
+
+  function settleRecovered() {
+    simPhase = 'complete';
+    winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
+    updateResumeDOM(
+      'All 6 windows done. Waiting for a person to approve.',
+      '<span class="cli-pass">Checked and skipped windows 1 to 3, rendered windows 4 to 6.</span> The result waits as candidate.mp4 until a person approves it.'
+    );
+  }
+
+  function startRender() {
     clearResumeTimers();
     if (reducedMotion.matches) {
-      simPhase = 'committed3';
-      winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
-      updateResumeDOM(
-        'Windows 1 to 3 saved. Next: disconnect Colab (step 2).',
-        '<span class="cli-pass">Saved windows 1 to 3</span> to Google Drive with checksums. Click <strong>2. Disconnect Colab</strong> next.'
-      );
+      settleFirstThreeSaved();
       return;
     }
     simPhase = 'running1';
@@ -1752,9 +1774,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         );
       }, i * stepMs * 2 + stepMs));
     });
-  });
+  }
 
-  btnResumeDrop.addEventListener('click', () => {
+  function dropColab() {
     if (simPhase !== 'committed3') return;
     clearResumeTimers();
     simPhase = 'dropped';
@@ -1763,18 +1785,13 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       'Colab disconnected during window 4. One window lost.',
       '<span class="cli-flag">Disconnected in window 4.</span> Only the unfinished window 4 is lost. Windows 1 to 3 are already on Drive with their checksums.'
     );
-  });
+  }
 
-  btnResumeContinue.addEventListener('click', () => {
+  function continueRender() {
     if (simPhase !== 'dropped') return;
     clearResumeTimers();
     if (reducedMotion.matches) {
-      simPhase = 'complete';
-      winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
-      updateResumeDOM(
-        'All 6 windows done. Waiting for a person to approve.',
-        '<span class="cli-pass">Checked and skipped windows 1 to 3, rendered windows 4 to 6.</span> The result waits as candidate.mp4 until a person approves it.'
-      );
+      settleRecovered();
       return;
     }
     simPhase = 'resuming';
@@ -1797,7 +1814,10 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'saved';
         const done = i === 5;
-        if (done) simPhase = 'complete';
+        if (done) {
+          simPhase = 'complete';
+          setAutoDemo(false);
+        }
         updateResumeDOM(
           done ? 'All 6 windows done. Waiting for a person to approve.' : `Saved window ${i + 1}`,
           done
@@ -1806,34 +1826,64 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         );
       }, 3 * stepMs + offset * stepMs * 2 + stepMs + 120));
     });
-  });
+  }
 
+  function playAutoDemo() {
+    clearResumeTimers();
+    if (reducedMotion.matches) {
+      simPhase = 'complete';
+      winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
+      updateResumeDOM(
+        'Done: 3 windows skipped, 3 rendered, no GPU work repeated',
+        '<span class="cli-pass">Recovered.</span> Windows 1 to 3 were checked and skipped; windows 4 to 6 rendered. The result waits as candidate.mp4 for approval.'
+      );
+      return;
+    }
+    setAutoDemo(true);
+    startRender();
+    // Each step clears pending timers, so schedule the next step after the current one runs.
+    resumeTimers.push(setTimeout(() => {
+      if (simPhase !== 'committed3') return;
+      dropColab();
+      resumeTimers.push(setTimeout(() => {
+        if (simPhase === 'dropped') continueRender();
+      }, 1000));
+    }, 2150));
+  }
+
+  /* Stopping halts the motion at once: a step in progress jumps to its end,
+     and the numbered buttons take over from there. */
+  function stopAutoDemo() {
+    clearResumeTimers();
+    setAutoDemo(false);
+    if (simPhase === 'running1') settleFirstThreeSaved();
+    else if (simPhase === 'resuming') settleRecovered();
+    else syncResumeButtons();
+  }
+
+  // A step the person presses takes over from the full demo.
+  btnResumeStart.addEventListener('click', () => {
+    setAutoDemo(false);
+    startRender();
+  });
+  btnResumeDrop.addEventListener('click', () => {
+    setAutoDemo(false);
+    dropColab();
+  });
+  btnResumeContinue.addEventListener('click', () => {
+    setAutoDemo(false);
+    continueRender();
+  });
   if (btnResumeAuto) {
     btnResumeAuto.addEventListener('click', () => {
-      clearResumeTimers();
-      if (reducedMotion.matches) {
-        simPhase = 'complete';
-        winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
-        updateResumeDOM(
-          'Done: 3 windows skipped, 3 rendered, no GPU work repeated',
-          '<span class="cli-pass">Recovered.</span> Windows 1 to 3 were checked and skipped; windows 4 to 6 rendered. The result waits as candidate.mp4 for approval.'
-        );
-        return;
-      }
-      btnResumeStart.click();
-      // Each step clears pending timers, so schedule the next step after the current one runs.
-      resumeTimers.push(setTimeout(() => {
-        if (simPhase !== 'committed3') return;
-        btnResumeDrop.click();
-        resumeTimers.push(setTimeout(() => {
-          if (simPhase === 'dropped') btnResumeContinue.click();
-        }, 1000));
-      }, 2150));
+      if (autoDemo) stopAutoDemo();
+      else playAutoDemo();
     });
   }
 
   btnResumeReset.addEventListener('click', () => {
     clearResumeTimers();
+    setAutoDemo(false);
     simPhase = 'idle';
     winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
     updateResumeDOM('Ready · 6 windows of 85 frames', 'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again.');
@@ -1849,8 +1899,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   document.addEventListener('click', (e) => {
     const link = e.target.closest('[data-play-resume]');
     if (!link || !btnResumeAuto) return;
-    if (simPhase !== 'idle' && simPhase !== 'complete') return;
-    setTimeout(() => btnResumeAuto.click(), reducedMotion.matches ? 0 : 700);
+    if (autoDemo || (simPhase !== 'idle' && simPhase !== 'complete')) return;
+    // Tracked with the demo's own timers, so Reset or a step pressed before it fires cancels it.
+    resumeTimers.push(setTimeout(playAutoDemo, reducedMotion.matches ? 0 : 700));
   });
 
   /* ============================================================

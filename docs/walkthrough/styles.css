@@ -255,7 +255,7 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-p, li {
+p, li, dd {
   text-wrap: pretty;
 }
 p {
@@ -1163,9 +1163,11 @@ a.btn-ghost:hover {
 .grain-swatch-col .grain-swatch {
   flex: 1;
 }
+/* Each tag sits at the outer edge of its half. The sample tag takes the room
+   the Android tag leaves, so long names fit at tablet widths too. */
 .grain-tags {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  justify-content: space-between;
   gap: 8px;
 }
 /* In a narrow tag the name gives way and the number stays whole. */
@@ -1183,8 +1185,11 @@ a.btn-ghost:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.grain-tag:first-child {
+  flex: none;
+}
 .grain-tag:last-child {
-  padding-left: 4px;
+  justify-content: flex-end;
 }
 .grain-tag b {
   flex: none;
@@ -1270,6 +1275,13 @@ a.btn-ghost:hover {
 }
 .grain-nums dd.is-flag {
   color: var(--signal-flag);
+}
+/* Beside the swatch, face sharpness always starts its own row, so a longer
+   value such as "phone clip" never adds a row while you pick samples. */
+@media (min-width: 821px) {
+  .grain-nums div:last-child {
+    flex-basis: 100%;
+  }
 }
 .grain-note {
   position: relative;
@@ -2281,6 +2293,22 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+/* "Play full demo" becomes "Stop the demo" while it runs. Both labels share
+   one grid cell, so the button keeps the longer width and nothing beside it
+   shifts. The hidden label is left out of the button's accessible name. */
+.swap-label {
+  display: inline-grid;
+}
+.swap-label > span {
+  grid-area: 1 / 1;
+}
+.swap-label > span:last-child,
+.is-on > .swap-label > span:first-child {
+  visibility: hidden;
+}
+.is-on > .swap-label > span:last-child {
+  visibility: visible;
 }
 .resume-telemetry {
   display: flex;

@@ -205,7 +205,7 @@
                 <canvas class="grain-canvas" id="grainCanvas" width="320" height="120"></canvas>
               </div>
               <div class="grain-tags" aria-hidden="true">
-                <span class="grain-tag"><span class="grain-tag-name">Android phone</span> <b>0.76</b></span>
+                <span class="grain-tag"><span class="grain-tag-name">Android</span> <b>0.76</b></span>
                 <span class="grain-tag" id="grainTagSample"><span class="grain-tag-name">Untouched</span> <b>0.69</b></span>
               </div>
             </div>
@@ -596,7 +596,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
         <div class="band-head">
           <h2 id="engine-heading">Swap the person in a video without losing hours to Colab crashes</h2>
           <p class="band-head-copy">
-            For people running SCAIL-2 character replacement on Colab. It fixes three problems from our own 14-clip batch: a disconnect that restarts the render from zero, frozen frames at the end of a clip that bring the original actor back, and loaders that quietly drop 285 detail layers. Beta; needs an A100 80 GB, 60 GiB RAM and about 118 GiB of disk.
+            For people running SCAIL-2 character replacement on Colab. It fixes three problems from our own 14-clip batch: a disconnect that restarts the render from zero, frozen end frames that bring the original actor back, and loaders that drop 285 detail layers. Beta; needs an A100 80 GB, 60 GiB RAM and about 118 GiB of disk.
           </p>
         </div>
 
@@ -606,7 +606,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
             <div class="lab-head">
               <div>
                 <h3 id="lab-resume-title">Pick up where Colab dropped</h3>
-                <p>The engine renders each clip in windows of 81 to 89 frames (about 5 seconds) and saves every finished window to Google Drive with a SHA-256 checksum. After a disconnect, run the same command again: saved windows are checked and skipped, and rendering restarts at the one that was lost.</p>
+                <p>Each finished window of about 5 seconds is saved to Google Drive with a SHA-256 checksum. After a disconnect, run the same command: it checks the saved windows, skips them and restarts at the one that was lost.</p>
               </div>
               <span class="lab-stamp"><span class="js-only">Interactive simulation</span><noscript>Illustration</noscript></span>
             </div>
@@ -625,7 +625,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"/></svg>
                     <span>3. Run same command again</span>
                   </button>
-                  <button class="btn btn-ghost btn-sm" id="btnResumeAuto" type="button">Play full demo</button>
+                  <button class="btn btn-ghost btn-sm" id="btnResumeAuto" type="button"><span class="swap-label"><span>Play full demo</span><span>Stop the demo</span></span></button>
                   <button class="btn btn-ghost btn-sm" id="btnResumeReset" type="button">Reset</button>
                 </div>
                 <div class="resume-telemetry">
