@@ -116,6 +116,21 @@
     else failed();
   }
 
+  /* Shareable views: ?sample= opens the hero on a sample, ?clue= the loupe on a
+     clue, ?table= and ?sort= the benchmark table. The hash follows the section
+     last used, so a shared link lands there. replaceState keeps Back history
+     clean; unknown values are ignored. */
+  const pageQuery = new URLSearchParams(location.search);
+  function updateUrl(params, hash) {
+    const url = new URL(location.href);
+    Object.entries(params).forEach(([key, value]) => {
+      if (value == null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    });
+    if (hash) url.hash = hash;
+    try { history.replaceState(history.state, '', url); } catch (_) { /* some sandboxed frames refuse */ }
+  }
+
   /* ============================================================
      2. HERO INSTALL SWITCHER (FULL RUNNABLE COMMANDS)
      ============================================================ */
@@ -317,6 +332,8 @@
   const plotPoints = {};
   const plotOrder = [];
   let activeHeroId = 'ai_baseline';
+  if (Object.prototype.hasOwnProperty.call(HERO_PRESET_NAMES, pageQuery.get('sample'))) activeHeroId = pageQuery.get('sample');
+  let urlSample = activeHeroId;
 
   function buildHeroChart() {
     const W = 560;
@@ -575,6 +592,10 @@
     const pt = plotPoints[id];
     if (!pt) return;
     activeHeroId = id;
+    if (id !== urlSample) {
+      urlSample = id;
+      updateUrl({ sample: id === 'ai_baseline' ? null : id }, 'finding');
+    }
 
     const line = document.getElementById('heroDatumLine');
     const ring = document.getElementById('heroDatumRing');
@@ -853,6 +874,8 @@
   const loupeCopyLabel = document.getElementById('loupeCopyLabel');
 
   let activeTellId = 'floor';
+  if (TELLS_CONFIG.some((t) => t.id === pageQuery.get('clue'))) activeTellId = pageQuery.get('clue');
+  let urlClue = activeTellId;
   let currentLoupeCmdRaw = '';
   const tellValues = Object.fromEntries(TELLS_CONFIG.map((t) => [t.id, t.initial]));
   let loupeVisible = true;
@@ -976,6 +999,10 @@
   }
 
   function updateFrameStripState() {
+    if (activeTellId !== urlClue) {
+      urlClue = activeTellId;
+      updateUrl({ clue: activeTellId === 'floor' ? null : activeTellId }, 'checker');
+    }
     frameStripEl.querySelectorAll('.frame-card').forEach((btn) => {
       const id = btn.dataset.tell;
       const active = id === activeTellId;
@@ -1597,25 +1624,20 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     syncBenchMore(srcRows.length);
   }
 
-  /* The table's view lives in the URL (?table=full&sort=face#benchmarks), so a shared
-     link opens the view someone was reading. replaceState keeps Back history clean.
-     The view is restored before the tablist binds its roving tabindex. */
+  /* The table's view is restored from the URL before the tablist binds its roving
+     tabindex (see updateUrl). */
   const BENCH_TABS = ['presets', 'full', 'phones'];
   const BENCH_SORTS = ['floor', 'face', 'ssim'];
-  const benchQuery = new URLSearchParams(location.search);
-  if (BENCH_TABS.includes(benchQuery.get('table'))) activeBenchTab = benchQuery.get('table');
-  if (BENCH_SORTS.includes(benchQuery.get('sort'))) activeBenchSort = benchQuery.get('sort');
+  if (BENCH_TABS.includes(pageQuery.get('table'))) activeBenchTab = pageQuery.get('table');
+  if (BENCH_SORTS.includes(pageQuery.get('sort'))) activeBenchSort = pageQuery.get('sort');
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.benchTab === activeBenchTab)));
   benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === activeBenchSort)));
 
   function syncBenchUrl() {
-    const url = new URL(location.href);
-    if (activeBenchTab === 'presets') url.searchParams.delete('table');
-    else url.searchParams.set('table', activeBenchTab);
-    if (activeBenchSort === 'floor') url.searchParams.delete('sort');
-    else url.searchParams.set('sort', activeBenchSort);
-    url.hash = 'benchmarks';
-    try { history.replaceState(history.state, '', url); } catch (_) { /* some sandboxed frames refuse */ }
+    updateUrl({
+      table: activeBenchTab === 'presets' ? null : activeBenchTab,
+      sort: activeBenchSort === 'floor' ? null : activeBenchSort,
+    }, 'benchmarks');
   }
 
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((btn) => {
