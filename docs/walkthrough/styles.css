@@ -1822,12 +1822,13 @@ a.btn-ghost:hover {
   border-radius: var(--r-xs);
   image-rendering: pixelated;
 }
+/* The readout and the verdict each take their own line. Side by side, a longer
+   verdict ("SKIN TEXTURE OK") wrapped the bar and moved the slider mid-drag. */
 .loupe-badge-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-hairline);
