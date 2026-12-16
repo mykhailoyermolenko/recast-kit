@@ -2319,7 +2319,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     }
   });
 
-  const navLinks = document.querySelectorAll('.nav-link');
+  // The phone menu marks the current section too, so opening it shows where you are.
+  const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-list a[data-section]');
   const sections = ['finding', 'checker', 'benchmarks', 'engine', 'run-it']
     .map((id) => document.getElementById(id))
     .filter(Boolean);

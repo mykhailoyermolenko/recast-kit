@@ -570,6 +570,11 @@ a.btn-ghost:hover {
 .mobile-nav-list a:hover {
   color: var(--text-primary);
 }
+.mobile-nav-list a[aria-current="location"] {
+  color: var(--text-primary);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+}
 .mobile-nav-actions {
   display: flex;
   gap: 8px;
