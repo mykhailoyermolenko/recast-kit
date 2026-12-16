@@ -1417,6 +1417,18 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   bindTablistKeys(cliTabList);
   setCliTab('tells');
 
+  /* On phones the sample output folds behind a row that still shows both
+     results. Wider screens have no row to open it, so they always show it,
+     and turning a phone to a wider layout reopens it. */
+  const cliEvidence = document.getElementById('cliEvidence');
+  const phoneQuery = window.matchMedia('(max-width: 640px)');
+  if (cliEvidence) {
+    if (phoneQuery.matches) cliEvidence.open = false;
+    const reopenWhenWide = (e) => { if (!e.matches) cliEvidence.open = true; };
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', reopenWhenWide);
+    else if (phoneQuery.addListener) phoneQuery.addListener(reopenWhenWide);
+  }
+
   /* ============================================================
      6. BENCHMARK EXPLORER TABLE (PRIMARY METRICS UP FRONT)
      ============================================================ */
