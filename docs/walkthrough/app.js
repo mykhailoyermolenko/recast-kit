@@ -1900,7 +1900,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const link = e.target.closest('[data-play-resume]');
     if (!link || !btnResumeAuto) return;
     if (autoDemo || (simPhase !== 'idle' && simPhase !== 'complete')) return;
-    setTimeout(playAutoDemo, reducedMotion.matches ? 0 : 700);
+    // Tracked with the demo's own timers, so Reset or a step pressed before it fires cancels it.
+    resumeTimers.push(setTimeout(playAutoDemo, reducedMotion.matches ? 0 : 700));
   });
 
   /* ============================================================
