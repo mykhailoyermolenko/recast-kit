@@ -240,8 +240,8 @@
             </ol>
             <p>It flags choppy motion, soft detail, waxy skin, shimmering hair and too much grain, and shows whether a filter you tried helped or made things worse.</p>
             <div class="overview-links">
-              <a class="mono-link" href="#checker">See the 5 clues</a>
-              <a class="mono-link" href="#benchmarks">See all 12 presets we tested</a>
+              <a class="text-link" href="#checker">See the 5 clues</a>
+              <a class="text-link" href="#benchmarks">See all 12 presets we tested</a>
             </div>
           </div>
 
@@ -258,8 +258,8 @@
             </ol>
             <p>Every finished window of about 5 seconds is saved to Google Drive, so a Colab disconnect costs one window instead of the whole render. Nothing is released until a person approves it.</p>
             <div class="overview-links">
-              <a class="mono-link" href="#lab-resume" data-play-resume>Watch a disconnect recovery</a>
-              <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
+              <a class="text-link" href="#lab-resume" data-play-resume>Watch a disconnect recovery</a>
+              <a class="text-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
             </div>
           </div>
         </div>
@@ -390,12 +390,15 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
           <div class="seg-group" id="benchTabList" role="tablist" aria-label="Benchmark dataset view">
             <button class="seg-btn" type="button" role="tab" id="bench-tab-presets" data-bench-tab="presets" aria-selected="true" aria-controls="benchTableHost">12 presets</button>
             <button class="seg-btn" type="button" role="tab" id="bench-tab-full" data-bench-tab="full" aria-selected="false" aria-controls="benchTableHost">All 16 runs</button>
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">The 2 phone clips</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">2 phone clips</button>
           </div>
-          <div class="seg-group" id="benchSortGroup" role="group" aria-label="Sort benchmark rows">
-            <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Sort by grain</button>
-            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort by face sharpness</button>
-            <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Sort by closeness</button>
+          <div class="bench-sort" id="benchSort">
+            <span class="bench-sort-label" id="benchSortLabel">Sort by</span>
+            <div class="seg-group" id="benchSortGroup" role="group" aria-labelledby="benchSortLabel">
+              <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Grain</button>
+              <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Face sharpness</button>
+              <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Closeness</button>
+            </div>
           </div>
         </div>
 
@@ -570,8 +573,8 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
         <div class="bench-footnote">
           <span>Sample: one AI clip against one iPhone and one Android export. Camera Forensic Realism's color grade looked best to us. The overshoot came from adding grain to a clip that was already in the phone range.</span>
           <span class="footnote-links">
-            <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/presets-scorecard.json" target="_blank" rel="noopener">presets-scorecard.json</a>
-            <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
+            <a class="is-file" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/presets-scorecard.json" target="_blank" rel="noopener">presets-scorecard.json</a>
+            <a class="is-file" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/REALISM_BENCHMARK.md" target="_blank" rel="noopener">Full report</a>
           </span>
         </div>
@@ -663,7 +666,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
                 <h3 id="lab-window-title">Stop frozen end frames from bringing back the original actor</h3>
                 <p>Clips rarely divide evenly into fixed windows. With 81-frame windows, a 158-frame clip ends on a window of 5 overlap frames, 1 new real frame and 75 frozen copies of it, and the original actor showed through on that last real frame. <code>--adaptive-windows</code> picks 81, 85 or 89 frames per clip to keep that padding small.</p>
               </div>
-              <span class="lab-stamp">Exact pipeline_v2.py math (overlap 5)</span>
+              <span class="lab-stamp">Exact <span class="mono">pipeline_v2.py</span> math (overlap 5)</span>
             </div>
             <details class="lab-more" id="plannerDisclosure">
               <summary><span>Try other clip lengths</span><svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
@@ -725,7 +728,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
                 <h3 id="lab-adapter-title">Keep the 285 detail layers other loaders drop</h3>
                 <p>The speed-up LoRAs for SCAIL-2 carry 285 extra <code>.diff</code> and <code>.diff_b</code> layers. Loaders that only read standard LoRA pairs skip them without a warning, which softened hair in our renders. <code>engine_v2.py</code> counts every layer on load and stops if any are missing.</p>
               </div>
-              <span class="lab-stamp">Parsed from engine_v2.py</span>
+              <span class="lab-stamp">Parsed from <span class="mono">engine_v2.py</span></span>
             </div>
             <details class="lab-more" id="adapterDisclosure">
               <summary><span>See which adapters each profile loads</span><svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
@@ -782,7 +785,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
                   <li><span class="stage-static-k">Stage 05</span>Post-VRAM finishing and exact AAC restore</li>
                   <li><span class="stage-static-k">Stage 06</span>CPU tells check and SHA-256 release gate</li>
                 </ol>
-                <p class="stage-static-more">Each stage's inputs, outputs and fixes are in <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/MODERNIZATION.md" target="_blank" rel="noopener">docs/MODERNIZATION.md</a>.</p>
+                <p class="stage-static-more">Each stage's inputs, outputs and fixes are in <a class="text-link is-file" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/MODERNIZATION.md" target="_blank" rel="noopener">docs/MODERNIZATION.md</a>.</p>
               </noscript>
             </div>
           </details>
@@ -792,7 +795,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
         <div class="notes-block">
           <div class="notes-head">
             <h3>Five field notes from our 14-clip SCAIL-2 batch</h3>
-            <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/FIELD_NOTES.md" target="_blank" rel="noopener">Read docs/FIELD_NOTES.md</a>
+            <a class="text-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/FIELD_NOTES.md" target="_blank" rel="noopener">Read <span class="mono">docs/FIELD_NOTES.md</span></a>
           </div>
           <details class="notes-more" id="notesDisclosure">
             <summary><span>Read the 5 notes</span><svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
@@ -872,7 +875,7 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
                 <button class="seg-btn" type="button" data-cat="qa" aria-pressed="false">Finish &amp; QA</button>
                 <button class="seg-btn" type="button" data-cat="demos" aria-pressed="false">Notebooks</button>
               </div>
-              <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/AGENTS.md" target="_blank" rel="noopener">Full agent map in AGENTS.md</a>
+              <a class="text-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/AGENTS.md" target="_blank" rel="noopener">Full agent map in <span class="mono">AGENTS.md</span></a>
             </div>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Repository modules table">
               <table class="data-table" id="codeMapTable">
@@ -982,12 +985,12 @@ recast tells your_clip.mp4</pre>
               <li>
                 <h3>Swap the person in a video (beta)</h3>
                 <p>Needs an A100 80 GB, 60 GiB RAM and about 118 GiB disk. The Colab notebook saves each finished window to Google Drive.</p>
-                <a class="mono-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
+                <a class="text-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
               </li>
               <li>
                 <h3>Shot a clip on your phone?</h3>
                 <p>Run <code>recast tells --json phone.json your_clip.mp4</code> on a few seconds of your own footage and post the JSON with your phone model. Our phone range comes from two clips, so each one helps.</p>
-                <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/issues/new?template=benchmark_submission.md" target="_blank" rel="noopener">Post a phone measurement</a>
+                <a class="text-link" href="https://github.com/mykhailoyermolenko/recast-kit/issues/new?template=benchmark_submission.md" target="_blank" rel="noopener">Post a phone measurement</a>
               </li>
             </ul>
           </div>
