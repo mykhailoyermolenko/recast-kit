@@ -1569,12 +1569,34 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     syncBenchMore(srcRows.length);
   }
 
+  /* The table's view lives in the URL (?table=full&sort=face#benchmarks), so a shared
+     link opens the view someone was reading. replaceState keeps Back history clean.
+     The view is restored before the tablist binds its roving tabindex. */
+  const BENCH_TABS = ['presets', 'full', 'phones'];
+  const BENCH_SORTS = ['floor', 'face', 'ssim'];
+  const benchQuery = new URLSearchParams(location.search);
+  if (BENCH_TABS.includes(benchQuery.get('table'))) activeBenchTab = benchQuery.get('table');
+  if (BENCH_SORTS.includes(benchQuery.get('sort'))) activeBenchSort = benchQuery.get('sort');
+  benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.benchTab === activeBenchTab)));
+  benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === activeBenchSort)));
+
+  function syncBenchUrl() {
+    const url = new URL(location.href);
+    if (activeBenchTab === 'presets') url.searchParams.delete('table');
+    else url.searchParams.set('table', activeBenchTab);
+    if (activeBenchSort === 'floor') url.searchParams.delete('sort');
+    else url.searchParams.set('sort', activeBenchSort);
+    url.hash = 'benchmarks';
+    try { history.replaceState(history.state, '', url); } catch (_) { /* some sandboxed frames refuse */ }
+  }
+
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeBenchTab = btn.dataset.benchTab;
       benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
       renderBenchTable();
       announceBench();
+      syncBenchUrl();
     });
   });
   bindTablistKeys(benchTabList);
@@ -1585,6 +1607,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       renderBenchTable();
       announceBench();
+      syncBenchUrl();
     });
   });
 
