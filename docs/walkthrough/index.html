@@ -390,12 +390,15 @@ sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</
           <div class="seg-group" id="benchTabList" role="tablist" aria-label="Benchmark dataset view">
             <button class="seg-btn" type="button" role="tab" id="bench-tab-presets" data-bench-tab="presets" aria-selected="true" aria-controls="benchTableHost">12 presets</button>
             <button class="seg-btn" type="button" role="tab" id="bench-tab-full" data-bench-tab="full" aria-selected="false" aria-controls="benchTableHost">All 16 runs</button>
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">The 2 phone clips</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">2 phone clips</button>
           </div>
-          <div class="seg-group" id="benchSortGroup" role="group" aria-label="Sort benchmark rows">
-            <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Sort by grain</button>
-            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort by face sharpness</button>
-            <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Sort by closeness</button>
+          <div class="bench-sort" id="benchSort">
+            <span class="bench-sort-label" id="benchSortLabel">Sort by</span>
+            <div class="seg-group" id="benchSortGroup" role="group" aria-labelledby="benchSortLabel">
+              <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Grain</button>
+              <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Face sharpness</button>
+              <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Closeness</button>
+            </div>
           </div>
         </div>
 

@@ -1423,6 +1423,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   const benchTabList = document.getElementById('benchTabList');
   const benchHost = document.getElementById('benchTableHost');
   const benchSortGroup = document.getElementById('benchSortGroup');
+  const benchSort = document.getElementById('benchSort');
   let activeBenchTab = 'presets';
   let activeBenchSort = 'floor';
 
@@ -1439,7 +1440,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const tab = benchTabList.querySelector('[aria-selected="true"]');
     const sort = benchSortGroup.querySelector('[aria-pressed="true"]');
     const parts = [tab ? tab.textContent.trim() : ''];
-    if (activeBenchTab !== 'phones' && sort) parts.push(sort.textContent.trim().toLowerCase());
+    if (activeBenchTab !== 'phones' && sort) parts.push(`sorted by ${sort.textContent.trim().toLowerCase()}`);
     benchStatus.textContent = `Showing ${parts.filter(Boolean).join(', ')}`;
   }
 
@@ -1465,7 +1466,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   }
 
   function renderBenchTable() {
-    benchSortGroup.style.display = activeBenchTab === 'phones' ? 'none' : '';
+    // The phone clips have nothing to sort, so the whole "Sort by" control hides.
+    benchSort.style.display = activeBenchTab === 'phones' ? 'none' : '';
     benchHost.setAttribute('aria-labelledby', `bench-tab-${activeBenchTab}`);
 
     if (activeBenchTab === 'phones') {
