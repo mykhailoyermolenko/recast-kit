@@ -178,17 +178,27 @@ a {
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
 
-.mono-link,
+/* Link labels are prose, so they use the UI sans. A link whose whole label is a
+   file name keeps mono (.is-file); a file name inside a label sits in a .mono span. */
+.text-link,
 .footnote-links a {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
   color: var(--text-secondary);
   text-decoration: underline;
   text-decoration-color: var(--border-default);
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
-.mono-link:hover,
+.text-link.is-file,
+.footnote-links a.is-file {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.text-link .mono {
+  font-size: 0.93em;
+}
+.text-link:hover,
 .footnote-links a:hover {
   color: var(--text-primary);
   text-decoration-color: var(--platinum);
@@ -276,7 +286,7 @@ button {
   color: var(--text-on-platinum);
   padding: 10px 18px;
   border-radius: var(--r-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -2267,7 +2277,7 @@ input[type="range"]::-moz-range-thumb {
   max-width: 64ch;
 }
 .lab-stamp {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.78rem;
   color: var(--text-muted);
   background: rgba(255, 255, 255, 0.035);
@@ -3781,11 +3791,13 @@ input[type="range"]::-moz-range-thumb {
     gap: 6px 16px;
   }
   .footer-links a,
-  .mono-link,
+  .text-link,
   .footnote-links a,
   #codeMapTable a {
     display: inline-flex;
     align-items: center;
+    /* Keeps the space before a .mono file name inside a link label. */
+    gap: 0.28em;
     min-height: 44px;
     padding: 0 4px;
   }
