@@ -66,7 +66,7 @@
   /* ============================================================
      1. COPY TO CLIPBOARD HELPER
      ============================================================ */
-  function copyText(text, btn, labelEl) {
+  function copyText(text, btn, labelEl, sourceEl) {
     const show = (msg, ok) => {
       const target = labelEl || btn;
       const prev = target.dataset.origLabel || target.textContent;
@@ -78,16 +78,31 @@
         target.textContent = prev;
       }, 1500);
     };
+    // Both copy routes failed: select the command on the page so one keypress copies it.
+    const failed = () => {
+      if (!sourceEl || !window.getSelection) {
+        show('Select & copy', false);
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(sourceEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      show(touch ? 'Text selected' : /mac/i.test(platform) ? 'Press ⌘C' : 'Press Ctrl+C', false);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text)
         .then(() => show('Copied', true))
-        .catch(() => fallbackCopy(text, show));
+        .catch(() => fallbackCopy(text, show, failed));
     } else {
-      fallbackCopy(text, show);
+      fallbackCopy(text, show, failed);
     }
   }
 
-  function fallbackCopy(text, show) {
+  function fallbackCopy(text, show, failed) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -97,7 +112,23 @@
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
     document.body.removeChild(ta);
-    show(ok ? 'Copied' : 'Select & copy', ok);
+    if (ok) show('Copied', true);
+    else failed();
+  }
+
+  /* Shareable views: ?sample= opens the hero on a sample, ?clue= the loupe on a
+     clue, ?table= and ?sort= the benchmark table. The hash follows the section
+     last used, so a shared link lands there. replaceState keeps Back history
+     clean; unknown values are ignored. */
+  const pageQuery = new URLSearchParams(location.search);
+  function updateUrl(params, hash) {
+    const url = new URL(location.href);
+    Object.entries(params).forEach(([key, value]) => {
+      if (value == null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    });
+    if (hash) url.hash = hash;
+    try { history.replaceState(history.state, '', url); } catch (_) { /* some sandboxed frames refuse */ }
   }
 
   /* ============================================================
@@ -204,11 +235,11 @@
   renderInstallMode('cpu');
 
   heroCopyBtn.addEventListener('click', () => {
-    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel);
+    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel, installCode);
   });
 
   document.querySelectorAll('[data-copy]').forEach((btn) => {
-    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn, null, document.getElementById(btn.dataset.copySource || '')));
   });
 
   /* ============================================================
@@ -301,6 +332,8 @@
   const plotPoints = {};
   const plotOrder = [];
   let activeHeroId = 'ai_baseline';
+  if (Object.prototype.hasOwnProperty.call(HERO_PRESET_NAMES, pageQuery.get('sample'))) activeHeroId = pageQuery.get('sample');
+  let urlSample = activeHeroId;
 
   function buildHeroChart() {
     const W = 560;
@@ -559,6 +592,10 @@
     const pt = plotPoints[id];
     if (!pt) return;
     activeHeroId = id;
+    if (id !== urlSample) {
+      urlSample = id;
+      updateUrl({ sample: id === 'ai_baseline' ? null : id }, 'finding');
+    }
 
     const line = document.getElementById('heroDatumLine');
     const ring = document.getElementById('heroDatumRing');
@@ -837,6 +874,8 @@
   const loupeCopyLabel = document.getElementById('loupeCopyLabel');
 
   let activeTellId = 'floor';
+  if (TELLS_CONFIG.some((t) => t.id === pageQuery.get('clue'))) activeTellId = pageQuery.get('clue');
+  let urlClue = activeTellId;
   let currentLoupeCmdRaw = '';
   const tellValues = Object.fromEntries(TELLS_CONFIG.map((t) => [t.id, t.initial]));
   let loupeVisible = true;
@@ -960,6 +999,10 @@
   }
 
   function updateFrameStripState() {
+    if (activeTellId !== urlClue) {
+      urlClue = activeTellId;
+      updateUrl({ clue: activeTellId === 'floor' ? null : activeTellId }, 'checker');
+    }
     frameStripEl.querySelectorAll('.frame-card').forEach((btn) => {
       const id = btn.dataset.tell;
       const active = id === activeTellId;
@@ -1008,7 +1051,7 @@
   }
 
   loupeCopyBtn.addEventListener('click', () => {
-    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel);
+    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel, loupeCmd);
   });
 
   function syncPresetHighlight() {
@@ -1581,25 +1624,20 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     syncBenchMore(srcRows.length);
   }
 
-  /* The table's view lives in the URL (?table=full&sort=face#benchmarks), so a shared
-     link opens the view someone was reading. replaceState keeps Back history clean.
-     The view is restored before the tablist binds its roving tabindex. */
+  /* The table's view is restored from the URL before the tablist binds its roving
+     tabindex (see updateUrl). */
   const BENCH_TABS = ['presets', 'full', 'phones'];
   const BENCH_SORTS = ['floor', 'face', 'ssim'];
-  const benchQuery = new URLSearchParams(location.search);
-  if (BENCH_TABS.includes(benchQuery.get('table'))) activeBenchTab = benchQuery.get('table');
-  if (BENCH_SORTS.includes(benchQuery.get('sort'))) activeBenchSort = benchQuery.get('sort');
+  if (BENCH_TABS.includes(pageQuery.get('table'))) activeBenchTab = pageQuery.get('table');
+  if (BENCH_SORTS.includes(pageQuery.get('sort'))) activeBenchSort = pageQuery.get('sort');
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.benchTab === activeBenchTab)));
   benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === activeBenchSort)));
 
   function syncBenchUrl() {
-    const url = new URL(location.href);
-    if (activeBenchTab === 'presets') url.searchParams.delete('table');
-    else url.searchParams.set('table', activeBenchTab);
-    if (activeBenchSort === 'floor') url.searchParams.delete('sort');
-    else url.searchParams.set('sort', activeBenchSort);
-    url.hash = 'benchmarks';
-    try { history.replaceState(history.state, '', url); } catch (_) { /* some sandboxed frames refuse */ }
+    updateUrl({
+      table: activeBenchTab === 'presets' ? null : activeBenchTab,
+      sort: activeBenchSort === 'floor' ? null : activeBenchSort,
+    }, 'benchmarks');
   }
 
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((btn) => {
@@ -2116,7 +2154,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       });
     });
     profileCopyBtn.addEventListener('click', () => {
-      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel);
+      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel, profileCmdEl);
     });
     bindTablistKeys(profileTabsEl);
     updateProfileView();
