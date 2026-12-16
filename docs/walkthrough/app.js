@@ -66,7 +66,7 @@
   /* ============================================================
      1. COPY TO CLIPBOARD HELPER
      ============================================================ */
-  function copyText(text, btn, labelEl) {
+  function copyText(text, btn, labelEl, sourceEl) {
     const show = (msg, ok) => {
       const target = labelEl || btn;
       const prev = target.dataset.origLabel || target.textContent;
@@ -78,16 +78,31 @@
         target.textContent = prev;
       }, 1500);
     };
+    // Both copy routes failed: select the command on the page so one keypress copies it.
+    const failed = () => {
+      if (!sourceEl || !window.getSelection) {
+        show('Select & copy', false);
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(sourceEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      show(touch ? 'Text selected' : /mac/i.test(platform) ? 'Press ⌘C' : 'Press Ctrl+C', false);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text)
         .then(() => show('Copied', true))
-        .catch(() => fallbackCopy(text, show));
+        .catch(() => fallbackCopy(text, show, failed));
     } else {
-      fallbackCopy(text, show);
+      fallbackCopy(text, show, failed);
     }
   }
 
-  function fallbackCopy(text, show) {
+  function fallbackCopy(text, show, failed) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -97,7 +112,8 @@
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
     document.body.removeChild(ta);
-    show(ok ? 'Copied' : 'Select & copy', ok);
+    if (ok) show('Copied', true);
+    else failed();
   }
 
   /* ============================================================
@@ -204,11 +220,11 @@
   renderInstallMode('cpu');
 
   heroCopyBtn.addEventListener('click', () => {
-    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel);
+    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel, installCode);
   });
 
   document.querySelectorAll('[data-copy]').forEach((btn) => {
-    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn, null, document.getElementById(btn.dataset.copySource || '')));
   });
 
   /* ============================================================
@@ -1008,7 +1024,7 @@
   }
 
   loupeCopyBtn.addEventListener('click', () => {
-    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel);
+    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel, loupeCmd);
   });
 
   function syncPresetHighlight() {
@@ -2116,7 +2132,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       });
     });
     profileCopyBtn.addEventListener('click', () => {
-      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel);
+      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel, profileCmdEl);
     });
     bindTablistKeys(profileTabsEl);
     updateProfileView();
