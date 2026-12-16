@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RecastKit: CPU AI Video Checker and Resumable SCAIL-2 Engine</title>
-  <meta name="description" content="A CPU-only checker that measures five AI video tells against real phone footage, paired with a resumable SCAIL-2 14B character-replacement batch engine.">
+  <meta name="description" content="See what makes an AI clip look generated before you add grain. A free CPU checker compares your clip with real phone footage; a beta SCAIL-2 engine swaps the person in a video and resumes after Colab disconnects.">
   <meta name="theme-color" content="#07080a">
   <meta property="og:type" content="website">
   <meta property="og:title" content="RecastKit: CPU AI Video Checker and Resumable SCAIL-2 Engine">
-  <meta property="og:description" content="A CPU-only checker that measures five AI video tells against real phone footage, paired with a resumable SCAIL-2 14B character-replacement batch engine.">
+  <meta property="og:description" content="See what makes an AI clip look generated before you add grain. A free CPU checker compares your clip with real phone footage; a beta SCAIL-2 engine swaps the person in a video and resumes after Colab disconnects.">
   <meta property="og:url" content="https://mykhailoyermolenko.github.io/recast-kit/">
   <meta property="og:image" content="https://mykhailoyermolenko.github.io/recast-kit/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="RecastKit: CPU AI Video Checker and Resumable SCAIL-2 Engine">
-  <meta name="twitter:description" content="Measure five AI video tells against real phone footage on CPU, paired with a resumable SCAIL-2 14B batch engine.">
+  <meta name="twitter:description" content="See what makes an AI clip look generated before you add grain. Free CPU checker, measured against real phone footage.">
   <meta name="twitter:image" content="https://mykhailoyermolenko.github.io/recast-kit/og-card.png">
   <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
@@ -71,19 +71,18 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary sections">
-        <a class="nav-link" href="#finding" data-section="finding">Finding</a>
-        <a class="nav-link" href="#checker" data-section="checker">Checker</a>
+        <a class="nav-link" href="#checker" data-section="checker">5 clues</a>
         <a class="nav-link" href="#benchmarks" data-section="benchmarks">Benchmarks</a>
-        <a class="nav-link" href="#engine" data-section="engine">Engine</a>
-        <a class="nav-link" href="#run-it" data-section="run-it">Run It</a>
+        <a class="nav-link" href="#engine" data-section="engine">Swap engine</a>
+        <a class="nav-link" href="#run-it" data-section="run-it">Limits</a>
       </nav>
 
       <div class="masthead-actions">
-        <a class="btn btn-ghost btn-sm" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
-          <span>Colab CPU</span>
+        <a class="btn btn-platinum btn-sm masthead-cta" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
+          <span>Try the checker</span>
           <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
         </a>
-        <a class="btn btn-glass btn-sm" href="https://github.com/mykhailoyermolenko/recast-kit" target="_blank" rel="noopener">
+        <a class="btn btn-ghost btn-sm masthead-gh" href="https://github.com/mykhailoyermolenko/recast-kit" target="_blank" rel="noopener">
           <svg class="icon icon-sm icon-fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 0 0-2.05 12.67c.32.06.44-.14.44-.31v-1.1c-1.8.39-2.18-.87-2.18-.87-.3-.75-.72-.95-.72-.95-.59-.4.04-.4.04-.4.65.05 1 .67 1 .67.58 1 1.52.71 1.89.54.06-.42.23-.71.41-.87-1.44-.16-2.95-.72-2.95-3.2 0-.71.25-1.29.67-1.74-.07-.16-.29-.82.06-1.72 0 0 .55-.18 1.79.66a6.2 6.2 0 0 1 3.26 0c1.24-.84 1.79-.66 1.79-.66.35.9.13 1.56.06 1.72.42.45.67 1.03.67 1.74 0 2.49-1.52 3.04-2.96 3.2.23.2.44.6.44 1.21v1.8c0 .17.12.37.44.31A6.5 6.5 0 0 0 8 1.5z"/></svg>
           <span>GitHub</span>
         </a>
@@ -96,15 +95,13 @@
 
     <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
       <div class="mobile-nav-list">
-        <a href="#finding">Finding</a>
-        <a href="#checker">Checker</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#engine">Engine</a>
-        <a href="#run-it">Run It</a>
+        <a href="#checker" data-section="checker">5 clues</a>
+        <a href="#benchmarks" data-section="benchmarks">Benchmarks</a>
+        <a href="#engine" data-section="engine">Swap engine</a>
+        <a href="#run-it" data-section="run-it">Limits</a>
       </div>
       <div class="mobile-nav-actions">
-        <a class="btn btn-glass" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">Colab CPU</a>
-        <a class="btn btn-platinum" href="https://github.com/mykhailoyermolenko/recast-kit" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn btn-glass" href="https://github.com/mykhailoyermolenko/recast-kit" target="_blank" rel="noopener">RecastKit on GitHub</a>
       </div>
     </nav>
   </header>
@@ -118,102 +115,153 @@
       <div class="container hero-bench">
         <div class="hero-thesis">
           <div>
-            <h1 id="hero-heading">Measure what gives an AI clip away before you add grain.</h1>
+            <h1 id="hero-heading">See why an AI clip looks fake before you add grain.</h1>
             <p class="hero-lead">
-              RecastKit pairs a CPU-only checker (<code>recast tells</code>, <code>recast eval</code>) that measures five video tells against real phone footage with a SCAIL-2 character-replacement batch engine that resumes after Colab disconnects.
+              People add film grain to make AI video look like phone footage. On our test clip, 10 of 12 grain and camera presets made it grainier than both real phones we measured. RecastKit checks a clip for grain and four other giveaways on any laptop, in seconds.
             </p>
+            <p class="hero-lead hero-lead-sub">Also inside: a beta SCAIL-2 engine that swaps the person in a video and resumes after Colab disconnects.</p>
           </div>
 
           <div class="hero-controls-stack">
+            <div class="hero-links">
+              <a class="btn btn-platinum" id="heroPrimaryAction" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
+                <span id="heroPrimaryLabel">Try the checker free in Colab</span>
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
+              </a>
+              <a class="btn btn-glass" id="heroSecondaryAction" href="#checker">
+                <span id="heroSecondaryLabel">See the 5 clues it checks</span>
+                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>
+              </a>
+            </div>
+
             <div class="install-box">
-              <div class="install-tabs" role="tablist" aria-label="Quick start tool selector">
+              <div class="install-tabs" data-mode="cpu" role="tablist" aria-label="Quick start tool selector">
                 <button class="install-tab" type="button" role="tab" id="tab-cpu" aria-selected="true" aria-controls="install-panel" data-mode="cpu">
-                  <span>CPU Checker</span>
-                  <span class="install-tab-hw">Python 3.12+ · FFmpeg · CPU</span>
+                  <span>Check a clip</span>
+                  <span class="install-tab-hw">Free · any laptop, no GPU</span>
                 </button>
                 <button class="install-tab" type="button" role="tab" id="tab-gpu" aria-selected="false" aria-controls="install-panel" data-mode="gpu">
-                  <span>SCAIL-2 Engine</span>
-                  <span class="install-tab-hw">Colab · A100 80 GB (beta)</span>
+                  <span>Swap the person (beta)</span>
+                  <span class="install-tab-hw">Needs an A100 80 GB</span>
                 </button>
+                <span class="install-tab-indicator" aria-hidden="true"></span>
               </div>
               <div class="install-cmd-row" id="install-panel" role="tabpanel" aria-labelledby="tab-cpu">
                 <div class="install-cmd-bar">
-                  <span class="install-cmd-hint" id="installHint">Runs locally on CPU; no PyTorch or CUDA installed</span>
+                  <span class="install-cmd-hint" id="installHint">About 3 s for a 5 s 720p clip on an 8-core laptop · Python 3.12+ and FFmpeg</span>
                   <button class="copy-btn" id="heroCopyBtn" type="button" aria-label="Copy install commands">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>
                     <span id="heroCopyLabel">Copy</span>
                   </button>
                 </div>
-                <pre class="install-code" id="installCode"></pre>
+                <pre class="install-code" id="installCode"><span class="install-prompt">$ </span>pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"
+<span class="install-prompt">$ </span>recast tells your_clip.mp4</pre>
               </div>
-            </div>
-
-            <div class="hero-links">
-              <a class="btn btn-platinum" id="heroPrimaryAction" href="#checker">
-                <span id="heroPrimaryLabel">Inspect the 5 tells</span>
-                <svg class="icon icon-sm" id="heroPrimaryIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/></svg>
-              </a>
-              <a class="btn btn-glass" id="heroSecondaryAction" href="#engine">
-                <span id="heroSecondaryLabel">SCAIL-2 recovery</span>
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/REALISM_BENCHMARK.md" target="_blank" rel="noopener">
-                <span>Raw scorecards</span>
-                <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
-              </a>
             </div>
           </div>
 
-          <ul class="hero-fact-line" aria-label="Project specifications">
-            <li>155 CPU tests (25 to 30 s)</li>
-            <li>12 measured presets</li>
-            <li>2 phone refs (0.00 to 0.76)</li>
-            <li>MIT license</li>
+          <ul class="hero-fact-line" aria-label="Project facts">
+            <li>Free, MIT license</li>
+            <li>12 presets measured</li>
+            <li>155 passing tests on CPU</li>
           </ul>
         </div>
 
-        <div class="hero-plot-bay" id="heroPlotBay" data-state="pass" aria-label="Measured 12-preset noise floor calibration chart">
+        <figure class="hero-plot-bay" id="heroPlotBay" data-state="pass" aria-labelledby="heroPlotTitle">
           <div class="bay-glow" aria-hidden="true"></div>
-          <div class="bay-bar">
-            <span class="bay-title">Measured Noise Floor Calibration</span>
-            <span class="bay-scope">1 AI clip (576×1024, 16 fps) · 12 presets · 2 phones</span>
-          </div>
+          <figcaption class="bay-bar">
+            <span class="plot-title" id="heroPlotTitle">Most presets made our AI clip grainier than real phones</span>
+            <span class="bay-scope">One AI clip, 12 presets from 3 open-source tools, measured against an iPhone and an Android clip.<span class="js-only"> Pick a sample.</span></span>
+          </figcaption>
 
-          <div class="preset-strip" id="heroPresetStrip" role="group" aria-label="Highlight measured sample">
-            <button class="preset-pill is-pass" type="button" data-preset="ai_baseline" aria-pressed="true"><span class="pill-dot" aria-hidden="true"></span>AI raw 0.69</button>
-            <button class="preset-pill is-pass" type="button" data-preset="pn-a-encode" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span>4 Mbps 0.65</button>
-            <button class="preset-pill is-flag" type="button" data-preset="cfr-b-standard" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span>CFR Std 0.98</button>
-            <button class="preset-pill is-flag" type="button" data-preset="camsim-c-balanced" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span>CamSim 1.27</button>
+          <div class="preset-strip" id="heroPresetStrip" role="group" aria-label="Pick a measured sample">
+            <button class="preset-pill is-pass" type="button" data-preset="ai_baseline" aria-pressed="true"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">Untouched</span><span class="pill-num">0.69</span></button>
+            <button class="preset-pill is-pass" type="button" data-preset="pn-a-encode" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">Re-encode</span><span class="pill-num">0.65</span></button>
+            <button class="preset-pill is-flag" type="button" data-preset="cfr-b-standard" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">Camera Forensic</span><span class="pill-num">0.98</span></button>
+            <button class="preset-pill is-flag" type="button" data-preset="camsim-c-balanced" aria-pressed="false"><span class="pill-dot" aria-hidden="true"></span><span class="pill-name">CamSim</span><span class="pill-num">1.27</span></button>
           </div>
 
           <div class="hero-svg-wrap" id="heroChartHost"></div>
           <div class="hero-mobile-chart" id="heroMobileChart" aria-label="Measured noise floor list for mobile"></div>
+          <noscript>
+            <!-- generated:hero-list start -->
+            <div class="hero-static-chart">
+              <div class="mob-plot-head" aria-hidden="true"><span>Sample</span><span>Phone max</span><span>Grain</span></div>
+              <ul aria-label="Grain measured on each sample">
+                <li class="mob-plot-row"><span class="mob-plot-name">iPhone clip</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:0.0%"></span></span><span class="mob-plot-val is-pass">0.00</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Re-encode 4 Mbps</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:46.6%"></span></span><span class="mob-plot-val is-pass">0.65</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Untouched AI clip</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:49.1%"></span></span><span class="mob-plot-val is-pass">0.69</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Android clip</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-pass" style="width:53.9%"></span></span><span class="mob-plot-val is-pass">0.76</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">Camera Forensic standard</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-flag" style="width:69.7%"></span></span><span class="mob-plot-val is-flag">0.98</span></li>
+                <li class="mob-plot-row"><span class="mob-plot-name">CamSim balanced</span><span class="mob-bar-track" aria-hidden="true"><span class="mob-bar-limit" style="left:54.3%"></span><span class="mob-bar-fill is-flag" style="width:90.4%"></span></span><span class="mob-plot-val is-flag">1.27</span></li>
+              </ul>
+            </div>
+            <!-- generated:hero-list end -->
+          </noscript>
 
-          <div class="hero-readout" id="heroReadout" aria-live="polite">
-            <div class="readout-cell">
-              <div class="readout-k">Sample</div>
-              <div class="readout-v" id="roLabel">AI untouched</div>
+          <div class="grain-verdict">
+            <div class="grain-swatch-col">
+              <div class="grain-swatch" aria-hidden="true">
+                <canvas class="grain-canvas" id="grainCanvas" width="320" height="120"></canvas>
+              </div>
+              <div class="grain-tags" aria-hidden="true">
+                <span class="grain-tag"><span class="grain-tag-name">Android</span> <b>0.76</b></span>
+                <span class="grain-tag" id="grainTagSample"><span class="grain-tag-name">Untouched</span> <b>0.69</b></span>
+              </div>
             </div>
-            <div class="readout-cell">
-              <div class="readout-k">Floor</div>
-              <div class="readout-v is-pass" id="roFloor">0.69</div>
+            <div class="grain-readout" id="heroReadout" aria-live="polite">
+              <p class="grain-status is-pass" id="roStatus">Within the phone range</p>
+              <p class="grain-story" id="heroStoryText">The untouched AI clip measured 0.69, already inside the 0.00 to 0.76 range of the two phone clips. Adding grain moves it out.</p>
+              <dl class="grain-nums">
+                <div><dt>Grain</dt><dd class="is-pass" id="roFloor"><span class="tween-num" aria-hidden="true">0.69</span><span class="sr-only">0.69</span></dd></div>
+                <div><dt>Phone max</dt><dd>0.76</dd></div>
+                <div><dt>Face sharpness</dt><dd id="roFace">1.00×</dd></div>
+              </dl>
             </div>
-            <div class="readout-cell">
-              <div class="readout-k">Face</div>
-              <div class="readout-v" id="roFace">1.00×</div>
+          </div>
+          <p class="grain-note">Swatch is an illustration: flat grey drawn with each sample's measured grain, scaled up 12× so the difference is visible. The numbers are measured.</p>
+        </figure>
+      </div>
+
+      <!-- TWO TOOLS: WHICH ONE DO YOU NEED -->
+      <div class="container overview-strip-wrap">
+        <h2 class="sr-only">The two tools in RecastKit</h2>
+        <div class="overview-strip" id="overview">
+          <div class="overview-track">
+            <div class="overview-track-head">
+              <h3>Check a clip</h3>
+              <span class="track-badge is-pass">Free · any laptop</span>
             </div>
-            <div class="readout-cell">
-              <div class="readout-k"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr> · <abbr title="Oklab perceptual color shift (lower is closer to source)">ΔE</abbr></div>
-              <div class="readout-v" id="roSsim">baseline</div>
-            </div>
-            <div class="readout-cell">
-              <div class="readout-k">vs 0.76</div>
-              <div class="readout-v is-pass" id="roStatus">In band</div>
+            <p class="overview-who">For anyone finishing AI video from Kling, Veo, Sora, Runway or Wan.</p>
+            <ol class="overview-flow" aria-label="How the checker works">
+              <li><span class="flow-step-k">You give it</span><span class="flow-step-v">a video file</span></li>
+              <li class="is-key is-pass"><span class="flow-step-k">It measures</span><span class="flow-step-v">5 clues on your CPU</span></li>
+              <li><span class="flow-step-k">You get</span><span class="flow-step-v">pass or flag for each</span></li>
+            </ol>
+            <p>It flags choppy motion, soft detail, waxy skin, shimmering hair and too much grain, and shows whether a filter you tried helped or made things worse.</p>
+            <div class="overview-links">
+              <a class="text-link" href="#checker">See the 5 clues</a>
+              <a class="text-link" href="#benchmarks">See all 12 presets we tested</a>
             </div>
           </div>
 
-          <p class="hero-caption">
-            Select any sample above to lock its telemetry. The untouched AI clip already sat inside the two-phone range (0.00 iPhone to 0.76 Android) at 0.69; ten of 12 unmodified presets pushed it past 0.76, where <code>recast tells</code> flags it as over-noisy.
-          </p>
+          <div class="overview-track">
+            <div class="overview-track-head">
+              <h3>Swap the person in a video</h3>
+              <span class="track-badge">Beta · A100 80 GB</span>
+            </div>
+            <p class="overview-who">For people running SCAIL-2 character replacement on Colab.</p>
+            <ol class="overview-flow" aria-label="How the engine works">
+              <li><span class="flow-step-k">You give it</span><span class="flow-step-v">videos + a character</span></li>
+              <li class="is-key is-delta"><span class="flow-step-k">It renders</span><span class="flow-step-v">about 5 s at a time</span></li>
+              <li><span class="flow-step-k">You approve</span><span class="flow-step-v">each final video</span></li>
+            </ol>
+            <p>Every finished window of about 5 seconds is saved to Google Drive, so a Colab disconnect costs one window instead of the whole render. Nothing is released until a person approves it.</p>
+            <div class="overview-links">
+              <a class="text-link" href="#lab-resume" data-play-resume>Watch a disconnect recovery</a>
+              <a class="text-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -226,37 +274,31 @@
     <section class="band" id="checker" aria-labelledby="checker-heading">
       <div class="container">
         <div class="band-head">
-          <h2 id="checker-heading">Where each <code>recast tells</code> check looks</h2>
+          <h2 id="checker-heading">Five clues that make an AI clip look fake</h2>
           <p class="band-head-copy">
-            Eyeballing a generated clip at phone size misses grain overshoot and softened skin that show up at 1:1. Select any frame on the inspection strip to view its exact default geometry from <code>tells.py</code> and test the threshold in the live loupe.
+            On a phone screen these are easy to miss; at full size they give a clip away.<span class="js-only"> Pick a clue to see where <code>recast tells</code> looks in the frame and which number trips a flag, then drag the slider to try other values.</span>
           </p>
         </div>
 
         <div class="studio-bay">
           <div class="studio-bay-top">
-            <span class="bay-title">Frame Inspection Strip · 9:16 Vertical Default Geometry</span>
-            <span class="bay-scope">Illustration · Interactive simulation using exact box constants from tells.py</span>
+            <span class="bay-title"><span class="js-only">Where each clue is measured in a 9:16 frame</span><noscript>The 5 clues and when each one flags</noscript></span>
+            <span class="bay-scope"><span class="js-only">Illustration. Boxes use the defaults in tells.py; the printed output below is real.</span><noscript>The printed output below is real.</noscript></span>
           </div>
 
           <div class="contact-sheet-grid">
             <div class="film-strip-wrap">
-              <div class="strip-mobile-hint" aria-hidden="true">Swipe strip to inspect frames 01A to 05A</div>
+              <div class="strip-mobile-hint" aria-hidden="true">Swipe for all 5 clues</div>
               <div class="film-frames" id="frameStrip" role="group" aria-label="Five recast tells inspection frames"></div>
-
-              <div class="cli-evidence">
-                <div class="cli-evidence-head">
-                  <span class="bay-title">Measured Output on Checked-In Samples</span>
-                  <div class="pill-tablist" id="cliTabList" role="tablist" aria-label="CLI command examples">
-                    <button class="pill-tab" type="button" role="tab" id="cli-tab-tells" data-cli="tells" aria-selected="true" aria-controls="cliPanel">tells</button>
-                    <button class="pill-tab" type="button" role="tab" id="cli-tab-eval" data-cli="eval" aria-selected="false" aria-controls="cliPanel">eval</button>
-                    <button class="pill-tab" type="button" role="tab" id="cli-tab-compare" data-cli="compare" aria-selected="false" aria-controls="cliPanel">compare</button>
-                  </div>
-                </div>
-                <div id="cliPanel" role="tabpanel" aria-labelledby="cli-tab-tells">
-                  <pre class="cli-output" id="cliOutput" tabindex="0" role="region" aria-label="Measured CLI output"></pre>
-                  <div class="cli-mobile-cards" id="cliMobileCards"></div>
-                </div>
-              </div>
+              <noscript>
+                <ol class="clue-list" aria-label="The 5 clues recast tells measures">
+                  <li><span class="clue-name">Choppy motion</span><span class="clue-rule">Flags below 23.5 fps</span><p>Read from the video file. SCAIL-2 and other Wan-based models render at 16 fps by default; phones record 24 to 60 fps.</p></li>
+                  <li><span class="clue-name">Soft detail</span><span class="clue-rule">Flags below 3.0% edges</span><p>The share of the frame that is fine edge detail. Soft decoding or heavy upscaling drops it below 3%.</p></li>
+                  <li><span class="clue-name">Waxy skin</span><span class="clue-rule">Flags below 0.0060</span><p>Fine texture on skin-colored pixels inside the face box. Lower reads as waxy or denoised too hard.</p></li>
+                  <li><span class="clue-name">Shimmering hair</span><span class="clue-rule">Flags above 1.15</span><p>How much the fine detail in the hair box changes from one frame to the next. Higher means strands flicker.</p></li>
+                  <li><span class="clue-name">Too much grain</span><span class="clue-rule">Flags above 0.76</span><p>Noise left in the flattest parts of the picture. Our two phone clips measured 0.00 and 0.76.</p></li>
+                </ol>
+              </noscript>
             </div>
 
             <div class="loupe-panel">
@@ -287,6 +329,8 @@
                 <div class="loupe-presets-grid" id="loupePresets"></div>
               </div>
 
+              <p class="loupe-action-tip" id="loupeActionTip" aria-live="polite"></p>
+
               <div class="cmd-inline-box">
                 <pre class="loupe-cmd-snippet" id="loupeCmd"></pre>
                 <button class="copy-btn copy-btn-compact" id="loupeCopyBtn" type="button" aria-label="Copy checker command">
@@ -294,6 +338,42 @@
                 </button>
               </div>
             </div>
+
+            <details class="cli-evidence" id="cliEvidence" open>
+              <summary class="cli-summary">
+                <span class="cli-summary-text">
+                  <span class="cli-summary-title">Real output on two sample clips</span>
+                  <span class="cli-summary-preview"><span class="nowrap">AI sample <span class="cli-flag">7.57 OVER-NOISY</span></span> · <span class="nowrap">phone sample <span class="cli-pass">0.00 IN BAND</span></span></span>
+                </span>
+                <svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </summary>
+              <div class="cli-evidence-head">
+                <span class="bay-title">Real output on two sample clips</span>
+                <div class="pill-tablist" id="cliTabList" role="tablist" aria-label="CLI command examples">
+                  <button class="pill-tab" type="button" role="tab" id="cli-tab-tells" data-cli="tells" aria-selected="true" aria-controls="cliPanel">tells</button>
+                  <button class="pill-tab" type="button" role="tab" id="cli-tab-eval" data-cli="eval" aria-selected="false" aria-controls="cliPanel">eval</button>
+                  <button class="pill-tab" type="button" role="tab" id="cli-tab-compare" data-cli="compare" aria-selected="false" aria-controls="cliPanel">compare</button>
+                </div>
+              </div>
+              <div id="cliPanel" role="tabpanel" aria-labelledby="cli-tab-tells">
+                <pre class="cli-output" id="cliOutput" tabindex="0" role="region" aria-label="Measured CLI output"><span class="cli-dim">$ recast tells hf_space/samples/*.mp4</span>
+clip                       fps  hf%    skin  hair floor kbps verdict
+--------------------------------------------------------------------
+sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
+sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span></pre>
+                <div class="cli-mobile-cards" id="cliMobileCards">
+                  <div class="cli-mob-card">
+                    <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
+                    <div class="cli-mob-meta">floor <span class="cli-flag">7.57</span> · 30 fps · hf 75.2% · skin 0.0300 · hair 0.98 · 3,056 kbps</div>
+                  </div>
+                  <div class="cli-mob-card">
+                    <div class="cli-mob-top"><strong>sample_clean_phone.mp4</strong><span class="cli-pass">IN BAND</span></div>
+                    <div class="cli-mob-meta">floor <span class="cli-pass">0.00</span> · 30 fps · hf 8.8% · skin 0.0177 · hair 0.33 · 57 kbps</div>
+                  </div>
+                </div>
+                <p class="cli-read" id="cliRead">Look at the floor column. The over-grained AI sample reads 7.57, far above the 0.76 phone max, so it is flagged. The phone sample reads 0.00 and passes.</p>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -307,37 +387,211 @@
     <section class="band" id="benchmarks" aria-labelledby="bench-heading">
       <div class="container">
         <div class="band-head">
-          <h2 id="bench-heading">Every measured preset and controlled arm</h2>
+          <h2 id="bench-heading">10 of 12 finishing presets pushed our clip past real phone noise</h2>
           <p class="band-head-copy">
-            Three open-source finishing tools (Phone Native, CamSim v2, Camera Forensic Realism) were run unmodified on one AI clip (576×1024, 16 fps, 5.56 s) under one shared H.264 contract and scored with <code>recast eval</code> and the 8×8 probe against two real phone exports.
+            We ran three open-source finishing tools, unmodified, on one AI clip (576×1024, 16 fps, 5.56 s), encoded every result the same way, and measured it against an iPhone clip and an Android clip. One clip is a small sample, so run the checker on your own footage.
           </p>
         </div>
 
         <div class="bench-toolbar">
           <div class="seg-group" id="benchTabList" role="tablist" aria-label="Benchmark dataset view">
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-presets" data-bench-tab="presets" aria-selected="true" aria-controls="benchTableHost">12 Finishing Presets</button>
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-full" data-bench-tab="full" aria-selected="false" aria-controls="benchTableHost">16 Controlled Arms</button>
-            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">Real Phone Band (n=2)</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-presets" data-bench-tab="presets" aria-selected="true" aria-controls="benchTableHost">12 presets</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-full" data-bench-tab="full" aria-selected="false" aria-controls="benchTableHost">All 16 runs</button>
+            <button class="seg-btn" type="button" role="tab" id="bench-tab-phones" data-bench-tab="phones" aria-selected="false" aria-controls="benchTableHost">2 phone clips</button>
           </div>
-          <div class="seg-group" id="benchSortGroup" role="group" aria-label="Sort benchmark rows">
-            <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Sort: Noise floor</button>
-            <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Sort: Face detail</button>
-            <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Sort: SSIM</button>
+          <div class="bench-sort" id="benchSort">
+            <span class="bench-sort-label" id="benchSortLabel">Sort by</span>
+            <div class="seg-group" id="benchSortGroup" role="group" aria-labelledby="benchSortLabel">
+              <button class="seg-btn" type="button" data-sort="floor" aria-pressed="true">Grain</button>
+              <button class="seg-btn" type="button" data-sort="face" aria-pressed="false">Face sharpness</button>
+              <button class="seg-btn" type="button" data-sort="ssim" aria-pressed="false">Closeness</button>
+            </div>
           </div>
         </div>
 
-        <div class="table-mobile-hint" aria-hidden="true">Scroll table horizontally for face detail, SSIM, Oklab ΔE, and bitrate</div>
+        <div class="table-mobile-hint" aria-hidden="true">Scroll table horizontally for face sharpness, SSIM, color shift, and bitrate</div>
         <div class="table-card">
-          <div class="table-scroll" id="benchTableHost" tabindex="0" role="tabpanel" aria-labelledby="bench-tab-presets"></div>
+          <div class="bench-takeaways" aria-label="Three main benchmark findings">
+            <div class="takeaway-cell">
+              <div class="takeaway-stat is-flag">10 of 12 too grainy</div>
+              <p>They measured 0.77 to 1.27, above the 0.76 Android clip. The untouched clip was already inside the phone range at 0.69.</p>
+            </div>
+            <div class="takeaway-cell">
+              <div class="takeaway-stat is-flag">29% face detail lost</div>
+              <p>A stronger denoise, <code>hqdn3d 4</code> (<code>pn-primary</code><span class="js-only">, under All 16 runs</span>), cut grain to 0.41 but made the face 29% softer (0.71×).</p>
+            </div>
+            <div class="takeaway-cell">
+              <div class="takeaway-stat is-pass">Plain re-encode held up</div>
+              <p>A 4 Mbps H.264 re-encode (<code>pn-a-encode</code>) stayed in range at 0.65 and kept face detail intact (1.00×).</p>
+            </div>
+          </div>
+          <dl class="bench-legend" aria-label="How to read the columns">
+            <div><dt>Grain</dt><dd>noise in flat areas; above 0.76 is grainier than both phones</dd></div>
+            <div><dt>Face sharpness</dt><dd>1.00× matches the untouched clip; lower is softer, higher is sharper or grainier</dd></div>
+            <div><dt>SSIM</dt><dd>closeness to the untouched clip; 1.000 is identical</dd></div>
+            <div><dt>Color ΔE</dt><dd>color shift; lower is closer</dd></div>
+          </dl>
+          <div class="table-scroll" id="benchTableHost" tabindex="0" role="tabpanel" aria-labelledby="bench-tab-presets">
+            <noscript>
+              <!-- generated:bench-table start -->
+              <table class="data-table bench-cards">
+                <thead>
+                  <tr>
+                    <th>Preset</th>
+                    <th>Grain (phone max 0.76)</th>
+                    <th>Verdict</th>
+                    <th class="num-col">Face sharpness</th>
+                    <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
+                    <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Color ΔE</abbr></th>
+                    <th>Tool</th>
+                    <th class="num-col">kbps</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">pn-d-phonefile</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-pass" style="width:33.6%"></div></div><span class="mono floor-num">0.47</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-pass">IN RANGE</span></td>
+                    <td class="num-col" data-label="Face">0.83×</td>
+                    <td class="num-col" data-label="SSIM">0.905</td>
+                    <td class="num-col" data-label="Color ΔE">2.15</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">2,692</td>
+                  </tr>
+                  <tr class="is-winner">
+                    <td class="c-name"><span class="cand-name">pn-a-encode</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-pass" style="width:46.6%"></div></div><span class="mono floor-num">0.65</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-pass">IN RANGE</span></td>
+                    <td class="num-col" data-label="Face">1.00×</td>
+                    <td class="num-col" data-label="SSIM">0.987</td>
+                    <td class="num-col" data-label="Color ΔE">0.79</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">4,391</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">pn-b-micro</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:55.3%"></div></div><span class="mono floor-num">0.77</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+2% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.99×</td>
+                    <td class="num-col" data-label="SSIM">0.984</td>
+                    <td class="num-col" data-label="Color ΔE">1.23</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">4,342</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">pn-c-handheld</span><span class="cand-tool">Phone Native</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:59.0%"></div></div><span class="mono floor-num">0.83</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+9% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.92×</td>
+                    <td class="num-col" data-label="SSIM">0.904</td>
+                    <td class="num-col" data-label="Color ΔE">2.30</td>
+                    <td class="c-tool">Phone Native</td>
+                    <td class="num-col" data-label="kbps">4,227</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-a-grain</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:59.8%"></div></div><span class="mono floor-num">0.84</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+10% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.98×</td>
+                    <td class="num-col" data-label="SSIM">0.985</td>
+                    <td class="num-col" data-label="Color ΔE">0.58</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">4,534</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-a-neutral-light</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:60.8%"></div></div><span class="mono floor-num">0.85</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+12% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.30×</td>
+                    <td class="num-col" data-label="SSIM">0.982</td>
+                    <td class="num-col" data-label="Color ΔE">1.99</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,359</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-c-natural-full</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:68.8%"></div></div><span class="mono floor-num">0.96</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+27% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.52×</td>
+                    <td class="num-col" data-label="SSIM">0.971</td>
+                    <td class="num-col" data-label="Color ΔE">3.24</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,911</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-d-amber</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:68.9%"></div></div><span class="mono floor-num">0.96</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+27% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.57×</td>
+                    <td class="num-col" data-label="SSIM">0.977</td>
+                    <td class="num-col" data-label="Color ΔE">2.44</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,601</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">cfr-b-standard</span><span class="cand-tool">Camera Forensic</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:69.7%"></div></div><span class="mono floor-num">0.98</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+28% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.53×</td>
+                    <td class="num-col" data-label="SSIM">0.976</td>
+                    <td class="num-col" data-label="Color ΔE">2.35</td>
+                    <td class="c-tool">Camera Forensic</td>
+                    <td class="num-col" data-label="kbps">4,819</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-b-subtle</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:77.2%"></div></div><span class="mono floor-num">1.08</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+42% OVER</span></td>
+                    <td class="num-col" data-label="Face">0.89×</td>
+                    <td class="num-col" data-label="SSIM">0.975</td>
+                    <td class="num-col" data-label="Color ΔE">1.75</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">6,078</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-d-generic</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:89.8%"></div></div><span class="mono floor-num">1.26</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+65% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.30×</td>
+                    <td class="num-col" data-label="SSIM">0.921</td>
+                    <td class="num-col" data-label="Color ΔE">1.86</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">10,585</td>
+                  </tr>
+                  <tr>
+                    <td class="c-name"><span class="cand-name">camsim-c-balanced</span><span class="cand-tool">CamSim v2</span></td>
+                    <td class="c-wide"><div class="floor-meter"><div class="floor-track" aria-hidden="true"><div class="floor-limit" style="left:54.3%"></div><div class="floor-fill is-flag" style="width:90.4%"></div></div><span class="mono floor-num">1.27</span></div></td>
+                    <td class="c-verdict"><span class="status-tag status-flag">+67% OVER</span></td>
+                    <td class="num-col" data-label="Face">1.22×</td>
+                    <td class="num-col" data-label="SSIM">0.929</td>
+                    <td class="num-col" data-label="Color ΔE">2.35</td>
+                    <td class="c-tool">CamSim v2</td>
+                    <td class="num-col" data-label="kbps">10,044</td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- generated:bench-table end -->
+            </noscript>
+          </div>
+          <button class="btn btn-glass bench-more" type="button" id="benchMoreBtn" aria-controls="benchTableHost" aria-expanded="false" hidden>Show all 12 presets</button>
+          <p class="sr-only" id="benchStatus" aria-live="polite"></p>
         </div>
 
         <div class="bench-footnote">
-          <span>Sample scope: one AI clip vs one iPhone and one Android export. Camera Forensic Realism delivered the warmest color grade; overshoot began when grain landed on an already phone-band clip. Denoising with <code>hqdn3d 4</code> hit floor 0.41 only by wiping 29% of face detail (<code>0.71×</code>).</span>
+          <span>Sample: one AI clip against one iPhone and one Android export. Camera Forensic Realism's color grade looked best to us. The overshoot came from adding grain to a clip that was already in the phone range.</span>
           <span class="footnote-links">
-            <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/presets-scorecard.json" target="_blank" rel="noopener">presets-scorecard.json</a>
-            <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
+            <a class="is-file" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/presets-scorecard.json" target="_blank" rel="noopener">presets-scorecard.json</a>
+            <a class="is-file" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/benchmarks/realism/full-scorecard.json" target="_blank" rel="noopener">full-scorecard.json</a>
             <a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/REALISM_BENCHMARK.md" target="_blank" rel="noopener">Full report</a>
           </span>
+        </div>
+
+        <div class="bench-next">
+          <p class="bench-next-copy"><strong>See where your own clip lands.</strong> The checker runs free in Colab, or on your laptop with Python 3.12+ and FFmpeg.</p>
+          <a class="btn btn-platinum" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
+            <span>Try the checker free in Colab</span>
+            <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
+          </a>
         </div>
       </div>
     </section>
@@ -350,44 +604,65 @@
     <section class="band" id="engine" aria-labelledby="engine-heading">
       <div class="container">
         <div class="band-head">
-          <h2 id="engine-heading">How the SCAIL-2 engine survives disconnects and silent bugs</h2>
+          <h2 id="engine-heading">Swap the person in a video without losing hours to Colab crashes</h2>
           <p class="band-head-copy">
-            Running 14B character replacement on rented Colab A100 80 GB GPUs (beta; 60 GiB RAM, ~118 GiB disk) exposed three failure modes: disconnects restarting from zero, 75-frame cloned tails ghosting the original actor, and loaders silently skipping 285 adapter deltas. Test each fix below.
+            For people running SCAIL-2 character replacement on Colab. It fixes three problems from our own 14-clip batch: a disconnect that restarts the render from zero, frozen end frames that bring the original actor back, and loaders that drop 285 detail layers. Beta; needs an A100 80 GB, 60 GiB RAM and about 118 GiB of disk.
           </p>
         </div>
 
         <div class="engine-labs">
           <!-- LAB A: COLAB DISCONNECT & SHA-256 RESUME -->
-          <article class="lab-unit" aria-labelledby="lab-resume-title">
+          <article class="lab-unit" id="lab-resume" aria-labelledby="lab-resume-title">
             <div class="lab-head">
               <div>
-                <h3 id="lab-resume-title">Window-level SHA-256 resume journal</h3>
-                <p>Each 81 to 89 frame window saves lossless RGB and its decoded overlap tail chained by SHA-256. A Colab disconnect costs at most one in-flight window; running the exact same command checks saved hashes and resumes immediately.</p>
+                <h3 id="lab-resume-title">Pick up where Colab dropped</h3>
+                <p>Each finished window of about 5 seconds is saved to Google Drive with a SHA-256 checksum. After a disconnect, run the same command: it checks the saved windows, skips them and restarts at the one that was lost.</p>
               </div>
-              <span class="lab-stamp">Interactive simulation</span>
+              <span class="lab-stamp"><span class="js-only">Interactive simulation</span><noscript>Illustration</noscript></span>
             </div>
             <div class="resume-stage">
               <div class="resume-controls">
                 <div class="resume-btn-row">
                   <button class="btn btn-glass btn-sm" id="btnResumeStart" type="button">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><polygon points="4.5,3.5 13,8 4.5,12.5" fill="currentColor" stroke="none"/></svg>
-                    <span>1. Start run (W1 to W3)</span>
+                    <span>1. Start the render</span>
                   </button>
                   <button class="btn btn-danger-outline btn-sm" id="btnResumeDrop" type="button">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2L4 9h4l-1 5 5-7H8l1-5z"/></svg>
-                    <span>2. Drop Colab in W4</span>
+                    <span>2. Disconnect Colab</span>
                   </button>
                   <button class="btn btn-platinum btn-sm" id="btnResumeContinue" type="button">
                     <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"/></svg>
                     <span>3. Run same command again</span>
                   </button>
+                  <button class="btn btn-ghost btn-sm" id="btnResumeAuto" type="button"><span class="swap-label"><span>Play full demo</span><span>Stop the demo</span></span></button>
                   <button class="btn btn-ghost btn-sm" id="btnResumeReset" type="button">Reset</button>
                 </div>
-                <span class="resume-status-line" id="resumePhaseLabel"></span>
+                <div class="resume-telemetry">
+                  <span class="resume-saved-badge" id="resumeSavedBadge">0 of 6 windows saved to Drive</span>
+                  <span class="resume-status-line" id="resumePhaseLabel"></span>
+                </div>
               </div>
 
+              <div class="resume-progress" aria-hidden="true">
+                <div class="resume-progress-fill" id="resumeProgressFill"></div>
+              </div>
               <div class="window-strip" id="resumeStrip"></div>
               <div class="resume-log" id="resumeLog" aria-live="polite"></div>
+              <noscript>
+                <div class="resume-static">
+                  <p class="resume-static-cap">How the demo ends: Colab dropped during window 4, then the same command ran again.</p>
+                  <div class="window-strip">
+                    <div class="win-cell is-skipped"><div class="win-id"><span>Window 1</span></div><div class="win-state">Checked · skipped</div><div class="win-hash">saved earlier</div></div>
+                    <div class="win-cell is-skipped"><div class="win-id"><span>Window 2</span></div><div class="win-state">Checked · skipped</div><div class="win-hash">saved earlier</div></div>
+                    <div class="win-cell is-skipped"><div class="win-id"><span>Window 3</span></div><div class="win-state">Checked · skipped</div><div class="win-hash">saved earlier</div></div>
+                    <div class="win-cell is-saved"><div class="win-id"><span>Window 4</span></div><div class="win-state">Saved to Drive</div><div class="win-hash">rendered again</div></div>
+                    <div class="win-cell is-saved"><div class="win-id"><span>Window 5</span></div><div class="win-state">Saved to Drive</div><div class="win-hash">rendered on rerun</div></div>
+                    <div class="win-cell is-saved"><div class="win-id"><span>Window 6</span></div><div class="win-state">Saved to Drive</div><div class="win-hash">rendered on rerun</div></div>
+                  </div>
+                  <p class="resume-log">Windows 1 to 3 were checked against their SHA-256 checksums and skipped; windows 4 to 6 rendered. The result waits as <code>candidate.mp4</code> for approval.</p>
+                </div>
+              </noscript>
             </div>
           </article>
 
@@ -395,11 +670,13 @@
           <article class="lab-unit" aria-labelledby="lab-window-title">
             <div class="lab-head">
               <div>
-                <h3 id="lab-window-title">Adaptive {81, 85, 89} window planner</h3>
-                <p>Fixed 81-frame windows padded a 158-frame clip to 233 frames, leaving Window 3 with 5 history frames, 1 real frame, and 75 static end copies that ghosted the source actor. Drag the clip length to watch <code>--adaptive-windows</code> (5-frame overlap override) eliminate degenerate tails.</p>
+                <h3 id="lab-window-title">Stop frozen end frames from bringing back the original actor</h3>
+                <p>Clips rarely divide evenly into fixed windows. With 81-frame windows, a 158-frame clip ends on a window of 5 overlap frames, 1 new real frame and 75 frozen copies of it, and the original actor showed through on that last real frame. <code>--adaptive-windows</code> picks 81, 85 or 89 frames per clip to keep that padding small.</p>
               </div>
-              <span class="lab-stamp">Exact pipeline_v2.py math (overlap 5)</span>
+              <span class="lab-stamp">Exact <span class="mono">pipeline_v2.py</span> math (overlap 5)</span>
             </div>
+            <details class="lab-more" id="plannerDisclosure">
+              <summary><span>Try other clip lengths</span><svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
             <div class="window-planner">
               <div class="planner-controls">
                 <div class="planner-slider-card">
@@ -409,17 +686,17 @@
                   </label>
                   <input id="frameSlider" type="range" min="49" max="320" value="158">
                   <div class="preset-frames-row" id="framePresetRow">
-                    <button class="preset-pill" type="button" data-frames="81" aria-pressed="false">81f (1 win)</button>
-                    <button class="preset-pill" type="button" data-frames="158" aria-pressed="true">158f (Ghost bug)</button>
-                    <button class="preset-pill" type="button" data-frames="236" aria-pressed="false">236f (3 win edge)</button>
-                    <button class="preset-pill" type="button" data-frames="312" aria-pressed="false">312f (Long clip)</button>
+                    <button class="preset-pill" type="button" data-frames="81" aria-pressed="false">81 frames</button>
+                    <button class="preset-pill" type="button" data-frames="158" aria-pressed="true">158 (the ghost)</button>
+                    <button class="preset-pill" type="button" data-frames="236" aria-pressed="false">236 frames</button>
+                    <button class="preset-pill" type="button" data-frames="312" aria-pressed="false">312 frames</button>
                   </div>
                 </div>
                 <div class="planner-metrics" id="plannerMetrics">
-                  <div class="pmetric"><div class="pmetric-k">Fixed 81/5</div><div class="pmetric-v" id="pmFixedWin">3 win</div></div>
-                  <div class="pmetric"><div class="pmetric-k">Fixed tail</div><div class="pmetric-v" id="pmFixedTail">75f</div></div>
-                  <div class="pmetric"><div class="pmetric-k">Adaptive pick</div><div class="pmetric-v is-pass" id="pmAdaptPick">85f (2 win)</div></div>
-                  <div class="pmetric"><div class="pmetric-k">Adaptive tail</div><div class="pmetric-v is-pass" id="pmAdaptTail">7f</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Fixed 81-frame windows</div><div class="pmetric-v" id="pmFixedWin">3 windows</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Frozen frames, fixed</div><div class="pmetric-v" id="pmFixedTail">75</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Adaptive pick</div><div class="pmetric-v is-pass" id="pmAdaptPick">85 frames × 2</div></div>
+                  <div class="pmetric"><div class="pmetric-k">Frozen frames, adaptive</div><div class="pmetric-v is-pass" id="pmAdaptTail">7</div></div>
                 </div>
               </div>
 
@@ -441,31 +718,34 @@
                 </div>
 
                 <div class="filmstrip-legend">
-                  <span class="legend-item"><span class="legend-swatch" style="background:var(--overlap-bar);"></span>Overlap history (5f)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--overlap-bar);"></span>Overlap with the previous window (5 frames)</span>
                   <span class="legend-item"><span class="legend-swatch" style="background:var(--text-primary);"></span>Real source frames</span>
-                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#1e1213"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#ff6259" stroke-width="2.2"/></svg></span>Degenerate tail (&gt;40 pad frames)</span>
-                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#151820"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#8e96a6" stroke-width="2"/></svg></span>Normal end pad</span>
+                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#1e1213"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#ff6259" stroke-width="2.2"/></svg></span>Mostly frozen (over 40 padded frames)</span>
+                  <span class="legend-item"><span class="legend-swatch"><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" fill="#151820"/><path d="M-2 10L10 -2M0 16L16 0M6 16L16 6" stroke="#8e96a6" stroke-width="2"/></svg></span>Small end padding</span>
                 </div>
               </div>
             </div>
+            </details>
           </article>
 
           <!-- LAB C: COMPLETE ADAPTER DELTA FUSION & PROFILES -->
           <article class="lab-unit" aria-labelledby="lab-adapter-title">
             <div class="lab-head">
               <div>
-                <h3 id="lab-adapter-title">Complete adapter delta fusion and render profiles</h3>
-                <p>Pair-only LoRA loaders silently skip standalone <code>.diff</code> and <code>.diff_b</code> tensors, which softened hair in our runs. <code>engine_v2.py</code> verifies exact tensor counts on every load and refuses silent drops.</p>
+                <h3 id="lab-adapter-title">Keep the 285 detail layers other loaders drop</h3>
+                <p>The speed-up LoRAs for SCAIL-2, small adapter files that adjust the model's weights, carry 285 extra <code>.diff</code> and <code>.diff_b</code> layers: direct changes to weights and biases, kept outside the usual LoRA pairs. Loaders that only read the pairs skip them without a warning, which softened hair in our renders. <code>engine_v2.py</code> counts every layer on load and stops if any are missing.</p>
               </div>
-              <span class="lab-stamp">Parsed from engine_v2.py</span>
+              <span class="lab-stamp">Parsed from <span class="mono">engine_v2.py</span></span>
             </div>
+            <details class="lab-more" id="adapterDisclosure">
+              <summary><span>See which adapters each profile loads</span><svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
             <div class="adapter-grid">
               <div class="adapter-bars" id="adapterBars"></div>
               <div class="profile-inspector">
                 <div>
                   <div class="bay-bar" style="margin-bottom:14px;">
-                    <span class="bay-title">Render Profile Inspector</span>
-                    <span class="bay-scope">pipeline_v2.py</span>
+                    <span class="bay-title">Render profiles</span>
+                    <span class="bay-scope">Pick one to mark the adapters it loads</span>
                   </div>
                   <div class="profile-tabs" id="profileTabs" role="tablist" aria-label="Render profiles"></div>
                   <div id="profilePanel" role="tabpanel" aria-labelledby="prof-tab-fast-relight">
@@ -485,27 +765,47 @@
                 </div>
               </div>
             </div>
+            </details>
           </article>
         </div>
 
         <!-- 6-STAGE PIPELINE STEPPER -->
         <div class="pipeline-block">
           <div class="pipeline-subhead">
-            <h3>Six stages from raw clip to hash-bound release</h3>
-            <p>Technical completion verifies duration, dimensions, decode, and audio sync. Publishing always requires a SHA-256 human review record.</p>
+            <h3>How one batch runs from raw video to approved master</h3>
+            <p>Automated checks verify duration, dimensions, decode, and audio sync. Publishing always waits for a human review record matched by SHA-256.</p>
           </div>
-          <div class="pipeline-shell">
-            <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
-            <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
-          </div>
+          <details class="pipeline-shell pipeline-disclosure" id="pipelineDisclosure">
+            <summary class="codemap-summary">
+              <span>Step through the 6 stages</span>
+              <svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </summary>
+            <div class="pipeline-inner">
+              <div class="stage-rail" id="stageRail" role="tablist" aria-label="Six pipeline stages"></div>
+              <div class="stage-panel" id="stagePanel" role="tabpanel" aria-labelledby="stage-tab-0" aria-live="polite"></div>
+              <noscript>
+                <ol class="stage-static">
+                  <li><span class="stage-static-k">Stage 01</span>Inventory and character profile</li>
+                  <li><span class="stage-static-k">Stage 02</span>Canvas normalize and subject masking</li>
+                  <li><span class="stage-static-k">Stage 03</span>Zero-copy meta BF16 load and adapter fusion</li>
+                  <li><span class="stage-static-k">Stage 04</span>Seekable adaptive windows and SHA-256 chain</li>
+                  <li><span class="stage-static-k">Stage 05</span>Post-VRAM finishing and exact AAC restore</li>
+                  <li><span class="stage-static-k">Stage 06</span>CPU tells check and SHA-256 release gate</li>
+                </ol>
+                <p class="stage-static-more">Each stage's inputs, outputs and fixes are in <a class="text-link is-file" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/MODERNIZATION.md" target="_blank" rel="noopener">docs/MODERNIZATION.md</a>.</p>
+              </noscript>
+            </div>
+          </details>
         </div>
 
         <!-- 5 FIELD NOTES (UNBOXED EDITORIAL LEDGER ON OBSIDIAN CANVAS) -->
         <div class="notes-block">
           <div class="notes-head">
             <h3>Five field notes from our 14-clip SCAIL-2 batch</h3>
-            <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/FIELD_NOTES.md" target="_blank" rel="noopener">Read docs/FIELD_NOTES.md</a>
+            <a class="text-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/docs/FIELD_NOTES.md" target="_blank" rel="noopener">Read <span class="mono">docs/FIELD_NOTES.md</span></a>
           </div>
+          <details class="notes-more" id="notesDisclosure">
+            <summary><span>Read the 5 notes</span><svg class="icon codemap-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
           <ol class="notes-ledger">
             <li class="note-row">
               <h4>Grain presets overshot real-phone noise</h4>
@@ -528,6 +828,7 @@
               <p>Keeping <code>composite: false</code> preserved organic hair fringes; <code>finish_v2.py</code> enforces linear-light blending with an exposed-actor guard when clean plates exist.</p>
             </li>
           </ol>
+          </details>
         </div>
       </div>
     </section>
@@ -540,15 +841,15 @@
     <section class="band" id="run-it" aria-labelledby="limits-heading">
       <div class="container">
         <div class="band-head">
-          <h2 id="limits-heading">Measured limits, responsible use, and code map</h2>
+          <h2 id="limits-heading">What we have not proven, and how to use it well</h2>
           <p class="band-head-copy">
-            The checker runs CPU-only with lazy GPU imports never loaded at startup. Read the sample scope before tuning production presets to our numbers, and inspect every module below.
+            Our numbers come from one AI clip and two phone clips. Here is what that does and does not tell you, how to use the engine responsibly, and where each part lives in the code.
           </p>
         </div>
 
         <div class="limits-grid">
           <div class="limits-col">
-            <h3>Measured limits</h3>
+            <h3>Limits</h3>
             <ul class="limits-list">
               <li>Our reference phone range comes from two clips (one iPhone, one Android). Measure a real clip from your own scene with <code>--reference-band</code> before tuning a production chain.</li>
               <li>Default skin and hair boxes assume vertical framing with the face near the top. Pass <code>--face</code>, <code>--hair</code>, and <code>--wall</code> fractions for other framing.</li>
@@ -581,7 +882,7 @@
                 <button class="seg-btn" type="button" data-cat="qa" aria-pressed="false">Finish &amp; QA</button>
                 <button class="seg-btn" type="button" data-cat="demos" aria-pressed="false">Notebooks</button>
               </div>
-              <a class="mono-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/AGENTS.md" target="_blank" rel="noopener">Full agent map in AGENTS.md</a>
+              <a class="text-link" href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/AGENTS.md" target="_blank" rel="noopener">Full agent map in <span class="mono">AGENTS.md</span></a>
             </div>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Repository modules table">
               <table class="data-table" id="codeMapTable">
@@ -592,69 +893,113 @@
                     <th>Responsibility</th>
                   </tr>
                 </thead>
-                <tbody id="codeMapBody"></tbody>
+                <tbody id="codeMapBody">
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/tells.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>tells<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Five-tell clip analyzer (fps, hf%, Oklab skin, hair boil, banding, verdict)</td>
+                  </tr>
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/probe.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>probe<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Native full-resolution 8×8 block noise floor and dead-flat percentage probe</td>
+                  </tr>
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/evaluate.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>evaluate<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair ratio</td>
+                  </tr>
+                  <tr data-cat="checker">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/realism/make_compare.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>realism/<wbr>make_compare<wbr>.py</code></a></td>
+                    <td class="codemap-area">CPU Checker</td>
+                    <td class="codemap-role">Synced 1×2, 2×2, and 1:1 face or hair crop inspection video generator</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/jobs.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>jobs<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Character profile JSON loader, deterministic job fingerprinting, atomic JSON writes</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/runtime.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>runtime<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Pinned SCAIL-2 setup, FSDP2 to BF16 converter (987 to 1,307 tensors), meta BF16 load</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/pipeline_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>pipeline_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Versioned render profiles, adaptive {81, 85, 89} window planner, lineage hashing</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/engine_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>engine_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Seekable sampler hooks, resident ConditioningCache, verified 488+285 delta fusion</td>
+                  </tr>
+                  <tr data-cat="engine">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/queue_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>queue_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">SCAIL-2 Engine</td>
+                    <td class="codemap-role">Resumable window journal, flock concurrency guard, Colab CU budget limiter</td>
+                  </tr>
+                  <tr data-cat="qa">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/finish_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>finish_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">Finish &amp; QA</td>
+                    <td class="codemap-role">Linear-light compositing, exposed-actor safety guard, post-VRAM adapter hooks</td>
+                  </tr>
+                  <tr data-cat="qa">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/src/recast_kit/qa_v2.py" target="_blank" rel="noopener"><code>src/<wbr>recast_kit/<wbr>qa_v2<wbr>.py</code></a></td>
+                    <td class="codemap-area">Finish &amp; QA</td>
+                    <td class="codemap-role">Technical contract QC and SHA-256-bound human review and release publisher</td>
+                  </tr>
+                  <tr data-cat="demos">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/hf_space/app.py" target="_blank" rel="noopener"><code>hf_space/<wbr>app<wbr>.py</code></a></td>
+                    <td class="codemap-area">Notebooks &amp; Space</td>
+                    <td class="codemap-role">CPU Gradio Space demo source (single clip tells + pairwise A/B compare)</td>
+                  </tr>
+                  <tr data-cat="demos">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener"><code>notebooks/<wbr>Try_the_checker<wbr>.ipynb</code></a></td>
+                    <td class="codemap-area">Notebooks &amp; Space</td>
+                    <td class="codemap-role">Free Colab CPU notebook for uploading and scoring any clip without local setup</td>
+                  </tr>
+                  <tr data-cat="demos">
+                    <td><a href="https://github.com/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener"><code>notebooks/<wbr>RecastKit_Colab<wbr>.ipynb</code></a></td>
+                    <td class="codemap-area">Notebooks &amp; Space</td>
+                    <td class="codemap-role">Colab A100 80 GB notebook keeping weights and window checkpoints on Google Drive</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>
         </details>
 
         <!-- SPOTLIGHT CLOSE ACTION BAND -->
-        <div class="close-band">
+        <div class="close-band" id="get-started">
           <div class="close-spotlight" aria-hidden="true"></div>
-          <div class="close-head">
-            <h2>Measure your own clip, run a batch, or widen the phone band</h2>
-            <p class="close-lead">
-              Start on your CPU in under a minute, or try the zero-install CPU Colab notebook and Gradio Space. The most useful contribution right now is a real smartphone measurement posted as JSON so the two-clip reference range grows across devices and scenes.
-            </p>
-          </div>
-
-          <div class="action-tracks">
-            <div class="action-col">
-              <div>
-                <h3>Check a clip on your CPU</h3>
-                <p>Install the lightweight checker (Python 3.12+ and FFmpeg), run the free CPU Colab notebook, or launch the <code>hf_space</code> Gradio UI.</p>
-              </div>
-              <pre class="action-cmd">pip install \
-  "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"
+          <div class="close-grid">
+            <div class="close-main">
+              <h2>Check your own clip</h2>
+              <p class="close-lead">Run the checker free in Colab, or install it on your laptop with Python 3.12+ and FFmpeg. It gives a pass or a flag for each of the 5 clues.</p>
+              <pre class="action-cmd" id="closeCmd">pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"
 recast tells your_clip.mp4</pre>
               <div class="action-col-foot">
-                <a class="btn btn-platinum btn-sm" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">Open CPU Colab</a>
-                <button class="btn btn-glass btn-sm" type="button" data-copy='pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"&#10;recast tells your_clip.mp4'>Copy commands</button>
+                <a class="btn btn-platinum" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb" target="_blank" rel="noopener">
+                  <span>Try the checker free in Colab</span>
+                  <svg class="icon icon-sm" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>
+                </a>
+                <button class="btn btn-glass" type="button" data-copy-source="closeCmd" data-copy='pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"&#10;recast tells your_clip.mp4'>Copy commands</button>
               </div>
             </div>
 
-            <div class="action-col">
-              <div>
-                <h3>Run SCAIL-2 on Colab A100</h3>
-                <p>Keeps pinned weights and SHA-256 window checkpoints on Google Drive. Needs an A100 80 GB, 60 GiB RAM, and about 118 GiB disk.</p>
-              </div>
-              <pre class="action-cmd">recast inventory --source inputs \
-  --character \
-    examples/demo-character.json \
-  --manifest manifest.json
-recast modernize manifest \
-  --from manifest.json \
-  --profile fast-relight \
-  --adaptive-windows \
-  --output run.json</pre>
-              <div class="action-col-foot">
-                <a class="btn btn-glass btn-sm" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open A100 Colab</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-copy="recast inventory --source inputs --character examples/demo-character.json --manifest manifest.json&#10;recast modernize manifest --from manifest.json --profile fast-relight --adaptive-windows --output run.json">Copy commands</button>
-              </div>
-            </div>
-
-            <div class="action-col">
-              <div>
-                <h3>Submit a real phone measurement</h3>
-                <p>Run <code>recast tells --json</code> on a few seconds of genuine phone footage you shot yourself and post the JSON with your phone model and scene type.</p>
-              </div>
-              <pre class="action-cmd">recast tells --json phone.json \
-  your_phone_clip.mp4</pre>
-              <div class="action-col-foot">
-                <a class="btn btn-glass btn-sm" href="https://github.com/mykhailoyermolenko/recast-kit/issues/new?template=benchmark_submission.md" target="_blank" rel="noopener">Post JSON</a>
-                <button class="btn btn-ghost btn-sm" type="button" data-copy="recast tells --json phone.json your_phone_clip.mp4">Copy command</button>
-              </div>
-            </div>
+            <ul class="close-more">
+              <li>
+                <h3>Swap the person in a video (beta)</h3>
+                <p>Needs an A100 80 GB, 60 GiB RAM and about 118 GiB disk. The Colab notebook saves each finished window to Google Drive.</p>
+                <a class="text-link" href="https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb" target="_blank" rel="noopener">Open the A100 notebook</a>
+              </li>
+              <li>
+                <h3>Shot a clip on your phone?</h3>
+                <p>Run <code>recast tells --json phone.json your_clip.mp4</code> on a few seconds of your own footage and post the JSON with your phone model. Our phone range comes from two clips, so each one helps.</p>
+                <a class="text-link" href="https://github.com/mykhailoyermolenko/recast-kit/issues/new?template=benchmark_submission.md" target="_blank" rel="noopener">Post a phone measurement</a>
+              </li>
+            </ul>
           </div>
         </div>
       </div>

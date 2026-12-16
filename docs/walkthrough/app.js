@@ -4,7 +4,6 @@
   const DATA = window.RECAST_DATA;
   if (!DATA) return;
 
-  const REPO = 'https://github.com/mykhailoyermolenko/recast-kit';
   const LIMIT = DATA.band.noise_floor_max; // 0.76
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -67,7 +66,7 @@
   /* ============================================================
      1. COPY TO CLIPBOARD HELPER
      ============================================================ */
-  function copyText(text, btn, labelEl) {
+  function copyText(text, btn, labelEl, sourceEl) {
     const show = (msg, ok) => {
       const target = labelEl || btn;
       const prev = target.dataset.origLabel || target.textContent;
@@ -79,16 +78,31 @@
         target.textContent = prev;
       }, 1500);
     };
+    // Both copy routes failed: select the command on the page so one keypress copies it.
+    const failed = () => {
+      if (!sourceEl || !window.getSelection) {
+        show('Select & copy', false);
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(sourceEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      show(touch ? 'Text selected' : /mac/i.test(platform) ? 'Press ⌘C' : 'Press Ctrl+C', false);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text)
         .then(() => show('Copied', true))
-        .catch(() => fallbackCopy(text, show));
+        .catch(() => fallbackCopy(text, show, failed));
     } else {
-      fallbackCopy(text, show);
+      fallbackCopy(text, show, failed);
     }
   }
 
-  function fallbackCopy(text, show) {
+  function fallbackCopy(text, show, failed) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -98,7 +112,23 @@
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
     document.body.removeChild(ta);
-    show(ok ? 'Copied' : 'Select & copy', ok);
+    if (ok) show('Copied', true);
+    else failed();
+  }
+
+  /* Shareable views: ?sample= opens the hero on a sample, ?clue= the loupe on a
+     clue, ?table= and ?sort= the benchmark table. The hash follows the section
+     last used, so a shared link lands there. replaceState keeps Back history
+     clean; unknown values are ignored. */
+  const pageQuery = new URLSearchParams(location.search);
+  function updateUrl(params, hash) {
+    const url = new URL(location.href);
+    Object.entries(params).forEach(([key, value]) => {
+      if (value == null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    });
+    if (hash) url.hash = hash;
+    try { history.replaceState(history.state, '', url); } catch (_) { /* some sandboxed frames refuse */ }
   }
 
   /* ============================================================
@@ -106,12 +136,12 @@
      ============================================================ */
   const INSTALL_SNIPPETS = {
     cpu: {
-      hint: 'Runs locally on CPU; no PyTorch or CUDA installed',
+      hint: 'About 3 s for a 5 s 720p clip on an 8-core laptop · Python 3.12+ and FFmpeg',
       raw: 'pip install "recast-kit[eval] @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast tells your_clip.mp4',
       html: '<span class="install-prompt">$ </span>pip install "recast-kit[eval] @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast tells your_clip.mp4',
     },
     gpu: {
-      hint: 'Beta (155 CPU tests) · A100 80 GB, 60 GiB RAM, ~118 GiB disk',
+      hint: 'Beta · A100 80 GB (Colab works), 60 GiB RAM, about 118 GiB disk',
       raw: 'pip install "recast-kit @ git+https://github.com/mykhailoyermolenko/recast-kit.git"\nrecast setup --cache /content/drive/MyDrive/recast-kit/models\nrecast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
       html: '<span class="install-prompt">$ </span>pip install "recast-kit @ git+https://github.com/<wbr>mykhailoyermolenko/<wbr>recast-kit.git"\n<span class="install-prompt">$ </span>recast setup --cache /content/drive/MyDrive/recast-kit/models\n<span class="install-prompt">$ </span>recast inventory --source inputs --character examples/demo-character.json --manifest manifest.json',
     },
@@ -127,48 +157,89 @@
   const installPanel = document.getElementById('install-panel');
   const heroPrimaryAction = document.getElementById('heroPrimaryAction');
   const heroPrimaryLabel = document.getElementById('heroPrimaryLabel');
-  const heroPrimaryIcon = document.getElementById('heroPrimaryIcon');
   const heroSecondaryAction = document.getElementById('heroSecondaryAction');
   const heroSecondaryLabel = document.getElementById('heroSecondaryLabel');
 
-  function renderInstallMode(mode) {
+  installHint.innerHTML = Object.keys(INSTALL_SNIPPETS)
+    .map((m) => `<span class="install-variant" data-mode="${m}">${esc(INSTALL_SNIPPETS[m].hint)}</span>`).join('');
+  installCode.innerHTML = Object.keys(INSTALL_SNIPPETS)
+    .map((m) => `<span class="install-variant" data-mode="${m}">${INSTALL_SNIPPETS[m].html}</span>`).join('');
+
+  /* The two snippets differ in height. Rather than reserve blank space for the
+     taller one, the panel eases from its old height to the new one, so the
+     content below glides instead of jumping. The new text fades in from the
+     first frame, so it never visibly jumps as it reflows inside the panel.
+     Reduced motion swaps instantly. */
+  let installResizeTimer = null;
+  let installFades = [];
+  function endInstallResize() {
+    clearTimeout(installResizeTimer);
+    installPanel.classList.remove('is-resizing');
+    installPanel.style.height = '';
+  }
+  installPanel.addEventListener('transitionend', (e) => {
+    if (e.target === installPanel && e.propertyName === 'height') endInstallResize();
+  });
+  function fadeInInstallContent() {
+    installFades.forEach((a) => a.cancel());
+    installFades = [...installPanel.children, heroPrimaryLabel, heroSecondaryLabel]
+      .map((el) => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
+  }
+
+  function renderInstallMode(mode, animate = false) {
     currentInstallMode = mode;
+    if (installTabsEl) installTabsEl.dataset.mode = mode;
     installTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
     installPanel.setAttribute('aria-labelledby', mode === 'cpu' ? 'tab-cpu' : 'tab-gpu');
-    installHint.textContent = INSTALL_SNIPPETS[mode].hint;
-    installCode.innerHTML = INSTALL_SNIPPETS[mode].html;
+
+    const from = installPanel.getBoundingClientRect().height;
+    endInstallResize();
+    installPanel.querySelectorAll('.install-variant[data-mode]').forEach((el) => {
+      el.hidden = el.dataset.mode !== mode;
+    });
+    if (animate && !reducedMotion.matches) {
+      fadeInInstallContent();
+      const to = installPanel.getBoundingClientRect().height;
+      if (Math.abs(to - from) > 1) {
+        installPanel.style.height = `${from}px`;
+        installPanel.classList.add('is-resizing');
+        installPanel.getBoundingClientRect();
+        installPanel.style.height = `${to}px`;
+        installResizeTimer = setTimeout(endInstallResize, 420);
+      }
+    }
 
     if (mode === 'gpu') {
       heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/RecastKit_Colab.ipynb';
       heroPrimaryAction.target = '_blank';
       heroPrimaryAction.rel = 'noopener';
-      heroPrimaryLabel.textContent = 'Open A100 Colab';
-      heroPrimaryIcon.innerHTML = '<path d="M5 11L11 5M6 5h5v5"/>';
-      heroSecondaryAction.href = '#engine';
-      heroSecondaryLabel.textContent = 'Engine recovery labs';
+      heroPrimaryLabel.textContent = 'Open the A100 notebook';
+      heroSecondaryAction.href = '#lab-resume';
+      heroSecondaryAction.dataset.playResume = '';
+      heroSecondaryLabel.textContent = 'Watch a disconnect recovery';
     } else {
-      heroPrimaryAction.href = '#checker';
-      heroPrimaryAction.removeAttribute('target');
-      heroPrimaryAction.removeAttribute('rel');
-      heroPrimaryLabel.textContent = 'Inspect the 5 tells';
-      heroPrimaryIcon.innerHTML = '<path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>';
-      heroSecondaryAction.href = '#engine';
-      heroSecondaryLabel.textContent = 'SCAIL-2 recovery';
+      heroPrimaryAction.href = 'https://colab.research.google.com/github/mykhailoyermolenko/recast-kit/blob/main/notebooks/Try_the_checker.ipynb';
+      heroPrimaryAction.target = '_blank';
+      heroPrimaryAction.rel = 'noopener';
+      heroPrimaryLabel.textContent = 'Try the checker free in Colab';
+      heroSecondaryAction.href = '#checker';
+      delete heroSecondaryAction.dataset.playResume;
+      heroSecondaryLabel.textContent = 'See the 5 clues it checks';
     }
   }
 
   installTabs.forEach((tab) => {
-    tab.addEventListener('click', () => renderInstallMode(tab.dataset.mode));
+    tab.addEventListener('click', () => renderInstallMode(tab.dataset.mode, true));
   });
   bindTablistKeys(installTabsEl);
   renderInstallMode('cpu');
 
   heroCopyBtn.addEventListener('click', () => {
-    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel);
+    copyText(INSTALL_SNIPPETS[currentInstallMode].raw, heroCopyBtn, heroCopyLabel, installCode);
   });
 
   document.querySelectorAll('[data-copy]').forEach((btn) => {
-    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+    btn.addEventListener('click', () => copyText(btn.dataset.copy, btn, null, document.getElementById(btn.dataset.copySource || '')));
   });
 
   /* ============================================================
@@ -178,11 +249,24 @@
   const heroChartHost = document.getElementById('heroChartHost');
   const heroMobileChart = document.getElementById('heroMobileChart');
   const heroPresetStrip = document.getElementById('heroPresetStrip');
-  const roLabel = document.getElementById('roLabel');
   const roFloor = document.getElementById('roFloor');
+  const roFloorNum = roFloor ? roFloor.querySelector('.tween-num') : null;
+  const roFloorSr = roFloor ? roFloor.querySelector('.sr-only') : null;
   const roFace = document.getElementById('roFace');
-  const roSsim = document.getElementById('roSsim');
   const roStatus = document.getElementById('roStatus');
+  const heroStoryText = document.getElementById('heroStoryText');
+  const grainCanvas = document.getElementById('grainCanvas');
+  const grainTagSample = document.getElementById('grainTagSample');
+
+  const HERO_STORY_COPY = {
+    'iphone': 'The iPhone clip measured 0.00. Its processing leaves flat areas such as walls perfectly clean, so it sets the bottom of the phone range.',
+    'android': 'The Android clip measured 0.76, the grainiest real footage we measured. Anything to the right of this line is grainier than both phones.',
+    'ai_baseline': 'The untouched AI clip measured 0.69, already inside the 0.00 to 0.76 range of the two phone clips. Adding grain moves it out.',
+    'pn-a-encode': 'A plain 4 Mbps re-encode stayed in range at 0.65 and kept face detail intact (1.00×). The best balance on this clip.',
+    'pn-d-phonefile': 'Stayed in range at 0.47, but its light denoise made the face 17% softer (0.83×).',
+    'cfr-b-standard': 'Measured 0.98, 28% above the Android clip. Its color grade looked best to us, but the grain it adds pushed the clip out of range.',
+    'camsim-c-balanced': 'Measured 1.27, 67% above the Android clip. That much grain in flat shadows is more than either phone recorded.',
+  };
 
   const PHONE_MAP = Object.fromEntries(DATA.phoneBand.map((r) => [
     r.file.includes('iphone') ? 'iphone' : r.file.includes('android') ? 'android' : 'ai_baseline',
@@ -190,21 +274,41 @@
   ]));
 
   const HERO_PRESET_NAMES = {
-    'iphone': 'iPhone ref',
-    'android': 'Android ref',
-    'ai_baseline': 'AI untouched',
-    'pn-a-encode': 'PN 4 Mbps',
-    'pn-b-micro': 'PN micro',
-    'pn-c-handheld': 'PN handheld',
-    'pn-d-phonefile': 'PN denoise',
-    'cfr-a-neutral-light': 'CFR neutral',
-    'cfr-b-standard': 'CFR standard',
-    'cfr-c-natural-full': 'CFR natural',
-    'cfr-d-amber': 'CFR amber',
+    'iphone': 'iPhone clip',
+    'android': 'Android clip',
+    'ai_baseline': 'Untouched AI clip',
+    'pn-a-encode': 'Re-encode 4 Mbps',
+    'pn-b-micro': 'Phone Native micro',
+    'pn-c-handheld': 'Phone Native handheld',
+    'pn-d-phonefile': 'Phone Native light denoise',
+    'cfr-a-neutral-light': 'Camera Forensic neutral',
+    'cfr-b-standard': 'Camera Forensic standard',
+    'cfr-c-natural-full': 'Camera Forensic natural',
+    'cfr-d-amber': 'Camera Forensic amber',
     'camsim-a-grain': 'CamSim grain',
     'camsim-b-subtle': 'CamSim subtle',
-    'camsim-c-balanced': 'CamSim bal.',
-    'camsim-d-generic': 'CamSim gen.',
+    'camsim-c-balanced': 'CamSim balanced',
+    'camsim-d-generic': 'CamSim generic',
+  };
+
+  /* Tag names under the swatch. The two labeled dots keep their chart labels;
+     the rest use their tool's name, as the preset pills do. */
+  const HERO_SHORT_NAMES = {
+    'iphone': 'iPhone',
+    'android': 'Android',
+    'ai_baseline': 'Untouched',
+    'pn-a-encode': 'Re-encode',
+    'pn-b-micro': 'Phone Native',
+    'pn-c-handheld': 'Phone Native',
+    'pn-d-phonefile': 'Light denoise',
+    'cfr-a-neutral-light': 'Camera Forensic',
+    'cfr-b-standard': 'Camera Forensic',
+    'cfr-c-natural-full': 'Camera Forensic',
+    'cfr-d-amber': 'Camera Forensic',
+    'camsim-a-grain': 'CamSim',
+    'camsim-b-subtle': 'CamSim',
+    'camsim-c-balanced': 'CamSim',
+    'camsim-d-generic': 'CamSim',
   };
 
   function swarmOffsets(xs, gap = 24) {
@@ -228,6 +332,8 @@
   const plotPoints = {};
   const plotOrder = [];
   let activeHeroId = 'ai_baseline';
+  if (Object.prototype.hasOwnProperty.call(HERO_PRESET_NAMES, pageQuery.get('sample'))) activeHeroId = pageQuery.get('sample');
+  let urlSample = activeHeroId;
 
   function buildHeroChart() {
     const W = 560;
@@ -291,9 +397,9 @@
 
     pieces.push(
       dim(x0, sx(LIMIT) - 4, 32, C.pass),
-      `<text x="${((x0 + sx(LIMIT) - 4) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">2-phone band (0-0.76)</text>`,
+      `<text x="${((x0 + sx(LIMIT) - 4) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.pass}" font-family="Inter, sans-serif" font-size="14" font-weight="600">Real phone range 0 to 0.76</text>`,
       dim(flLo + 4, flHi, 32, C.flag),
-      `<text x="${((flLo + 4 + flHi) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.flag}" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">10 of 12 flagged</text>`
+      `<text x="${((flLo + 4 + flHi) / 2).toFixed(1)}" y="19" text-anchor="middle" fill="${C.flag}" font-family="Inter, sans-serif" font-size="14" font-weight="600">10 of 12 too grainy</text>`
     );
 
     pieces.push(
@@ -325,7 +431,7 @@
       floor: PHONE_MAP.iphone.noise_floor,
       face: 'ref',
       ssim: 'ref clip',
-      status: 'Floor ref',
+      status: 'Phone clip',
       pass: true,
     }, 'ref');
     pieces.push(`<text x="${(ipX + 10).toFixed(1)}" y="${yPhone + 4}" fill="${C.textSecondary}" font-family="JetBrains Mono, monospace" font-size="14">iPhone 0.00</text>`);
@@ -335,7 +441,7 @@
       floor: PHONE_MAP.android.noise_floor,
       face: 'ref',
       ssim: 'ref clip',
-      status: 'Ceiling ref',
+      status: 'Phone clip',
       pass: true,
     }, 'ref');
     // Placed right of 0.76 in open upper-right space so crosshair at 0.69 never cuts through digits
@@ -353,7 +459,7 @@
       floor: PHONE_MAP.ai_baseline.noise_floor,
       face: '1.00×',
       ssim: 'baseline',
-      status: 'In band',
+      status: 'In range',
       pass: true,
     }, 'data');
 
@@ -373,7 +479,7 @@
           floor: row.floor,
           face: `${fmt(row.face)}×`,
           ssim: `${fmt(row.ssim, 3)} · ${fmt(row.de, 1)}`,
-          status: row.floor <= LIMIT ? 'In band' : `+${Math.round(((row.floor - LIMIT) / LIMIT) * 100)}% over`,
+          status: row.floor <= LIMIT ? 'In range' : `${Math.round(((row.floor - LIMIT) / LIMIT) * 100)}% grainier than Android`,
           pass: row.floor <= LIMIT,
         }, 'data');
       });
@@ -385,7 +491,7 @@
       // Right-aligned directly under-left of 0.65 with a clean 10px vertical tick leader
       pieces.push(
         `<line x1="${enc.x.toFixed(1)}" y1="${(enc.y + 7).toFixed(1)}" x2="${enc.x.toFixed(1)}" y2="${(enc.y + 15).toFixed(1)}" stroke="${C.pass}" stroke-opacity="0.7" stroke-width="1"/>`,
-        `<text x="${(enc.x - 4).toFixed(1)}" y="${(enc.y + 27).toFixed(1)}" text-anchor="end" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14">4 Mbps (0.65)</text>`
+        `<text x="${(enc.x - 4).toFixed(1)}" y="${(enc.y + 27).toFixed(1)}" text-anchor="end" fill="${C.pass}" font-family="JetBrains Mono, monospace" font-size="14">re-encode 0.65</text>`
       );
     }
     if (phf) {
@@ -405,7 +511,7 @@
       );
     });
     pieces.push(
-      `<text x="${x0}" y="${H - 6}" fill="${C.textMuted}" font-family="Inter, sans-serif" font-size="14">Noise floor in flattest 20% of 8×8 blocks. Higher is noisier.</text>`
+      `<text x="${x0}" y="${H - 6}" fill="${C.textMuted}" font-family="Inter, sans-serif" font-size="14">Grain in flat areas (noise floor). Further right is grainier.</text>`
     );
 
     // Machined Platinum Optical Datum Crosshair (transform-only; zero muddy sRGB hue blend)
@@ -451,14 +557,14 @@
       });
     });
 
-    // Dedicated mobile calibration bar list (<= 640px) — flush hairline rows with labeled 0.76 ceiling
+    // Dedicated mobile calibration bar list (<= 640px): flush hairline rows with labeled 0.76 ceiling
     const mobIds = ['iphone', 'pn-a-encode', 'ai_baseline', 'android', 'cfr-b-standard', 'camsim-c-balanced'];
     const limitPct = ((LIMIT / 1.4) * 100).toFixed(1);
     heroMobileChart.innerHTML = `
       <div class="mob-plot-head" aria-hidden="true">
         <span>Sample</span>
-        <span>0.76 ceiling</span>
-        <span style="text-align:right;">Floor</span>
+        <span>Phone max</span>
+        <span style="text-align:right;">Grain</span>
       </div>` +
       mobIds.map((id) => {
         const pt = plotPoints[id];
@@ -466,7 +572,7 @@
         const isFlag = !pt.pass;
         return `
           <button class="mob-plot-row ${isFlag ? 'is-flag' : ''}" type="button" data-mob-point="${esc(id)}" aria-pressed="${id === activeHeroId}">
-            <span>${esc(pt.title)}</span>
+            <span class="mob-plot-name">${esc(HERO_SHORT_NAMES[id] || pt.title)}</span>
             <span class="mob-bar-track" aria-hidden="true">
               <span class="mob-bar-limit" style="left:${limitPct}%"></span>
               <span class="mob-bar-fill ${isFlag ? 'is-flag' : ''}" style="width:${wPct}%"></span>
@@ -486,6 +592,10 @@
     const pt = plotPoints[id];
     if (!pt) return;
     activeHeroId = id;
+    if (id !== urlSample) {
+      urlSample = id;
+      updateUrl({ sample: id === 'ai_baseline' ? null : id }, 'finding');
+    }
 
     const line = document.getElementById('heroDatumLine');
     const ring = document.getElementById('heroDatumRing');
@@ -504,13 +614,21 @@
       el.setAttribute('tabindex', el.dataset.pointId === id ? '0' : '-1');
     });
 
-    roLabel.textContent = pt.title;
-    roFloor.textContent = fmt(pt.floor);
-    roFloor.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
-    roFace.textContent = pt.face;
-    roSsim.textContent = pt.ssim;
-    roStatus.textContent = pt.status;
-    roStatus.className = 'readout-v ' + (pt.pass ? 'is-pass' : 'is-flag');
+    roFloorSr.textContent = fmt(pt.floor);
+    roFloor.className = pt.pass ? 'is-pass' : 'is-flag';
+    roFace.textContent = pt.face === 'ref' ? 'phone clip' : pt.face;
+    roStatus.textContent = pt.pass ? 'Within the phone range' : 'Grainier than both phones';
+    roStatus.className = 'grain-status ' + (pt.pass ? 'is-pass' : 'is-flag');
+    if (grainTagSample) grainTagSample.innerHTML = `<span class="grain-tag-name">${esc(HERO_SHORT_NAMES[id] || pt.title)}</span> <b class="${pt.pass ? 'is-pass' : 'is-flag'}">${fmt(pt.floor)}</b>`;
+    if (heroStoryText) {
+      const overPct = Math.max(1, Math.round(((pt.floor - LIMIT) / LIMIT) * 100));
+      heroStoryText.textContent = HERO_STORY_COPY[id] || (
+        pt.pass
+          ? `${pt.title} stayed in range at ${fmt(pt.floor)}, with face sharpness at ${pt.face} of the untouched clip.`
+          : `${pt.title} measured ${fmt(pt.floor)}, ${overPct}% above the 0.76 Android clip.`
+      );
+    }
+    setGrainTarget(pt.floor);
 
     heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.preset === id));
@@ -523,6 +641,96 @@
   heroPresetStrip.querySelectorAll('.preset-pill').forEach((btn) => {
     btn.addEventListener('click', () => selectHeroPoint(btn.dataset.preset));
   });
+
+  /* Grain swatch: flat grey drawn with the measured noise floor, scaled up so it is visible.
+     Left half is the Android clip (0.76, the top of the phone range); right half is the selected sample. */
+  const GRAIN_SCALE = 12;
+  const GRAIN_REF = PHONE_MAP.android.noise_floor;
+  let grainShown = PHONE_MAP.ai_baseline.noise_floor;
+  let grainTarget = grainShown;
+  let grainRaf = null;
+
+  function gauss(x, y, seed) {
+    // Sum of three uniform hashes: cheap, deterministic, roughly Gaussian (unit variance after scaling)
+    return (hash2d(x, y, seed) + hash2d(x, y, seed + 7) + hash2d(x, y, seed + 13) - 1.5) * 2;
+  }
+
+  function drawGrain(sampleFloor) {
+    if (!grainCanvas) return;
+    const rect = grainCanvas.getBoundingClientRect();
+    const cssW = Math.max(1, Math.round(rect.width));
+    const cssH = Math.max(1, Math.round(rect.height));
+    if (grainCanvas.width !== cssW || grainCanvas.height !== cssH) {
+      grainCanvas.width = cssW;
+      grainCanvas.height = cssH;
+    }
+    const ctx = grainCanvas.getContext('2d');
+    const img = ctx.createImageData(cssW, cssH);
+    const half = Math.round(cssW / 2);
+    const sdRef = GRAIN_REF * GRAIN_SCALE;
+    const sdSample = sampleFloor * GRAIN_SCALE;
+    const d = img.data;
+    for (let y = 0; y < cssH; y++) {
+      const base = 104 - (y / cssH) * 22;
+      for (let x = 0; x < cssW; x++) {
+        const sd = x < half ? sdRef : sdSample;
+        const v = Math.max(0, Math.min(255, base + gauss(x, y, 5) * sd));
+        const i = (y * cssW + x) * 4;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v + 2;
+        d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /* The swatch, the readout number and the tag under the swatch move as one.
+     The visible digits are aria-hidden; screen readers get the final value
+     from the .sr-only twin, so the live region is not read frame by frame. */
+  function paintGrainNums(v) {
+    const txt = fmt(v);
+    // The color follows the shown value, so it flips as the count crosses the phone max.
+    const cls = v <= LIMIT ? 'is-pass' : 'is-flag';
+    if (roFloorNum) roFloorNum.textContent = txt;
+    if (roFloor) roFloor.className = cls;
+    const tagNum = grainTagSample && grainTagSample.querySelector('b');
+    if (tagNum) {
+      tagNum.textContent = txt;
+      tagNum.className = cls;
+    }
+  }
+
+  function setGrainTarget(floor) {
+    grainTarget = floor;
+    if (grainRaf) cancelAnimationFrame(grainRaf);
+    grainRaf = null;
+    if (!grainCanvas || reducedMotion.matches || grainShown === grainTarget) {
+      grainShown = grainTarget;
+      if (grainCanvas) drawGrain(grainShown);
+      paintGrainNums(grainShown);
+      return;
+    }
+    const from = grainShown;
+    const dur = 420;
+    let start = null;
+    paintGrainNums(from);
+    // Time from the first rAF timestamp so the tween never mixes clocks, and clamp t.
+    const step = (now) => {
+      if (start === null) start = now;
+      const t = Math.max(0, Math.min(1, (now - start) / dur));
+      const e = 1 - Math.pow(1 - t, 4);
+      grainShown = t < 1 ? from + (grainTarget - from) * e : grainTarget;
+      drawGrain(grainShown);
+      paintGrainNums(grainShown);
+      grainRaf = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    grainRaf = requestAnimationFrame(step);
+  }
+
+  if (grainCanvas && 'ResizeObserver' in window) {
+    new ResizeObserver(() => drawGrain(grainShown)).observe(grainCanvas);
+  }
 
   buildHeroChart();
 
@@ -544,14 +752,14 @@
       id: 'fps',
       frameNo: '01A',
       key: 'fps',
-      tell: 'Low frame rate',
-      threshold: '< 23.5 fps',
-      title: 'Frame Rate Cadence (fps)',
-      flagRule: 'Flagged < 23.5 fps',
+      tell: 'Choppy motion',
+      threshold: 'flag below 23.5 fps',
+      title: 'Choppy motion',
+      flagRule: 'Flags below 23.5 fps',
       geom: 'Stream header cadence vs 24–60 fps smartphone norm',
-      canvasCaption: 'FRAME STEP CADENCE COMPARISON',
-      desc: 'Read directly from the stream header. SCAIL-2 and other Wan-based video models default to 16 fps, while genuine smartphones record 24 to 60 fps. Low cadence is often the fastest tell to spot in motion.',
-      sliderLabel: 'Clip frame rate vs 30 fps phone',
+      canvasCaption: 'Motion steps per second, this clip vs a 30 fps phone',
+      desc: 'Read from the video file itself. SCAIL-2 and other Wan-based models render at 16 fps by default, while phones record 24 to 60 fps. A low frame rate is often the first thing people notice once the clip moves.',
+      sliderLabel: 'Frame rate',
       min: 12, max: 60, initial: 16,
       presets: [
         { label: 'Wan/SCAIL 16 fps', val: 16 },
@@ -565,14 +773,14 @@
       id: 'hf',
       frameNo: '02A',
       key: 'hf%',
-      tell: 'Softness / upscale',
-      threshold: '< 3.0% edges',
-      title: 'High-Frequency Edge Share (hf%)',
-      flagRule: 'Flagged < 3.0%',
+      tell: 'Soft detail',
+      threshold: 'flag below 3.0% edges',
+      title: 'Soft, upscaled detail',
+      flagRule: 'Flags below 3.0% edges',
       geom: 'Whole-frame 2D luma spectrum (> half-Nyquist fine detail)',
-      canvasCaption: '2D FREQUENCY SPECTRUM (HIGH-FREQ > HALF-NYQUIST)',
-      desc: 'Measures the share of fine edge energy (upper half of spatial frequencies) across the entire decoded frame. Soft latent decoding or heavy upscaling collapses high-frequency edges below 3%.',
-      sliderLabel: 'High-frequency edge share (%)',
+      canvasCaption: 'Frequency spectrum, fine detail on the outer ring',
+      desc: 'Measures how much of the whole frame is fine edge detail (the upper half of spatial frequencies). Soft decoding or heavy upscaling drops that share below 3%.',
+      sliderLabel: 'Share of fine edge detail',
       min: 10, max: 760, initial: 88,
       presets: [
         { label: 'Soft upscale 1.8%', val: 18 },
@@ -586,14 +794,14 @@
       id: 'skin',
       frameNo: '03A',
       key: 'skin',
-      tell: 'Plastic skin',
-      threshold: '< 0.0060',
-      title: 'Oklab Skin Micro-Texture (skin)',
-      flagRule: 'Flagged < 0.0060',
+      tell: 'Waxy skin',
+      threshold: 'flag below 0.0060',
+      title: 'Waxy skin',
+      flagRule: 'Flags below 0.0060',
       geom: `Default box: --face ${DATA.boxes.face.join(',')} (x0,x1,y0,y1)`,
-      canvasCaption: 'OKLAB SKIN-HUE PATCH HIGH-PASS PROFILE',
-      desc: `Computes mean local high-pass texture strictly on skin-hue pixels inside the face box (--face ${DATA.boxes.face.join(',')}). Values below 0.0060 indicate waxy, over-denoised, or smooth synthetic skin.`,
-      sliderLabel: 'Oklab skin texture magnitude (×10⁻⁴)',
+      canvasCaption: 'Skin patch texture profile',
+      desc: `Measures fine texture on skin-colored pixels inside the face box (--face ${DATA.boxes.face.join(',')}). Below 0.0060, skin reads as waxy, over-smoothed or denoised too hard.`,
+      sliderLabel: 'Skin texture',
       min: 20, max: 320, initial: 177,
       presets: [
         { label: 'Waxy AI 0.0038', val: 38 },
@@ -607,14 +815,14 @@
       id: 'hair',
       frameNo: '04A',
       key: 'hair',
-      tell: 'Hair shimmer',
-      threshold: '> 1.15 boil',
-      title: 'Temporal Hair Shimmer / Boil (hair)',
-      flagRule: 'Flagged > 1.15',
+      tell: 'Shimmering hair',
+      threshold: 'flag above 1.15',
+      title: 'Shimmering hair',
+      flagRule: 'Flags above 1.15',
       geom: `Default box: --hair ${DATA.boxes.hair.join(',')} (x0,x1,y0,y1)`,
-      canvasCaption: 'FRAME N vs FRAME N+1 STRAND STABILITY (--hair BOX)',
-      desc: `Compares frame-to-frame high-frequency changes normalized by spatial detail inside the hair box (--hair ${DATA.boxes.hair.join(',')}). Above 1.15, fine strands morph or flicker between frames.`,
-      sliderLabel: 'Temporal hair boil ratio',
+      canvasCaption: 'Hair strands, one frame vs the next',
+      desc: `Compares fine detail inside the hair box (--hair ${DATA.boxes.hair.join(',')}) from one frame to the next. Above 1.15, strands flicker or change shape between frames.`,
+      sliderLabel: 'Hair shimmer',
       min: 20, max: 180, initial: 98,
       presets: [
         { label: 'Clean phone 0.33', val: 33 },
@@ -628,14 +836,14 @@
       id: 'floor',
       frameNo: '05A',
       key: 'floor',
-      tell: 'Added grain',
-      threshold: '> 0.76 floor',
-      title: 'Native 8×8 Noise Floor (floor)',
-      flagRule: 'Flagged > 0.76',
+      tell: 'Too much grain',
+      threshold: 'flag above 0.76',
+      title: 'Too much grain',
+      flagRule: 'Flags above 0.76',
       geom: '5 native center crops (up to 640×640, 8×8 blocks, no scaling)',
-      canvasCaption: '1:1 8×8 LUMA BLOCKS (HIGHLIGHTED = FLATTEST 20%)',
-      desc: 'Samples five native-resolution center crops (up to 640×640, no scaling), splits them into 8×8 blocks, and takes the median spread of the flattest 20%. Synthetic grain lifts flat regions above 0.76.',
-      sliderLabel: 'Simulated 8×8 block noise floor',
+      canvasCaption: '8×8 blocks at full size, flattest 20% outlined',
+      desc: 'Finds the flattest parts of the picture (walls, sky, shadows) in five full-resolution crops and measures the noise left in them. Our two phone clips measured 0.00 and 0.76; added grain pushes the number higher.',
+      sliderLabel: 'Grain level (noise floor)',
       min: 0, max: 140, initial: 69,
       presets: [
         { label: 'iPhone 0.00', val: 0 },
@@ -660,11 +868,14 @@
   const loupeSliderVal = document.getElementById('loupeSliderVal');
   const loupeSlider = document.getElementById('loupeSlider');
   const loupePresets = document.getElementById('loupePresets');
+  const loupeActionTip = document.getElementById('loupeActionTip');
   const loupeCmd = document.getElementById('loupeCmd');
   const loupeCopyBtn = document.getElementById('loupeCopyBtn');
   const loupeCopyLabel = document.getElementById('loupeCopyLabel');
 
   let activeTellId = 'floor';
+  if (TELLS_CONFIG.some((t) => t.id === pageQuery.get('clue'))) activeTellId = pageQuery.get('clue');
+  let urlClue = activeTellId;
   let currentLoupeCmdRaw = '';
   const tellValues = Object.fromEntries(TELLS_CONFIG.map((t) => [t.id, t.initial]));
   let loupeVisible = true;
@@ -756,8 +967,8 @@
           <span class="frame-state-lbl">${t.id === activeTellId ? '<span class="frame-state-dot" aria-hidden="true"></span>LOUPE' : '9:16'}</span>
         </div>
         <div class="frame-viewport">${drawFrameGraphic(t)}</div>
-        <div class="frame-key">${esc(t.key)}</div>
         <div class="frame-tell">${esc(t.tell)}</div>
+        <div class="frame-key">${esc(t.key)}</div>
         <div class="frame-threshold">${esc(t.threshold)}</div>
       </button>`
     ).join('');
@@ -788,6 +999,10 @@
   }
 
   function updateFrameStripState() {
+    if (activeTellId !== urlClue) {
+      urlClue = activeTellId;
+      updateUrl({ clue: activeTellId === 'floor' ? null : activeTellId }, 'checker');
+    }
     frameStripEl.querySelectorAll('.frame-card').forEach((btn) => {
       const id = btn.dataset.tell;
       const active = id === activeTellId;
@@ -802,7 +1017,7 @@
 
   function syncLoupeControls() {
     const cfg = TELLS_CONFIG.find((t) => t.id === activeTellId);
-    loupeName.textContent = cfg.title;
+    loupeName.innerHTML = `${esc(cfg.title)} <span class="loupe-key">${esc(cfg.key)}</span>`;
     loupeFlag.textContent = cfg.flagRule;
     loupeGeom.textContent = cfg.geom;
     loupeDesc.textContent = cfg.desc;
@@ -836,7 +1051,7 @@
   }
 
   loupeCopyBtn.addEventListener('click', () => {
-    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel);
+    copyText(currentLoupeCmdRaw, loupeCopyBtn, loupeCopyLabel, loupeCmd);
   });
 
   function syncPresetHighlight() {
@@ -855,51 +1070,77 @@
     drawLoupe(performance.now());
   });
 
+  function setLoupeTip(flagged, msg) {
+    if (!loupeActionTip) return;
+    loupeActionTip.className = 'loupe-action-tip ' + (flagged ? 'is-flag' : '');
+    loupeActionTip.innerHTML = `<strong>${flagged ? 'What to fix:' : 'Looking good:'}</strong> ${esc(msg)}`;
+  }
+
   function updateLoupeReadout() {
     const v = tellValues[activeTellId];
     if (activeTellId === 'floor') {
       const fl = v / 100;
       const exact = MEASURED_DEAD_FLAT[v];
       const deadText = exact
-        ? `dead-flat ${fmt(exact.val, exact.val < 0.1 ? 2 : 1)}% (measured)`
-        : `sim. dead-flat ${fmt(Math.max(0.02, 2.2 * Math.exp(-3.4 * Math.max(0, fl - 0.65))), 1)}%`;
+        ? `${fmt(exact.val, exact.val < 0.1 ? 2 : 1)}% perfectly flat (measured)`
+        : `about ${fmt(Math.max(0.02, 2.2 * Math.exp(-3.4 * Math.max(0, fl - 0.65))), 1)}% perfectly flat (simulated)`;
       loupeSliderVal.textContent = fmt(fl);
-      loupeMetricReadout.textContent = `floor ${fmt(fl)} · ${deadText}`;
+      loupeMetricReadout.textContent = `grain ${fmt(fl)} · ${deadText}`;
       const flagged = fl > LIMIT;
-      loupeVerdictBadge.textContent = flagged ? 'OVER-NOISY (GRAIN TELL)' : 'IN REAL-PHONE BAND';
+      loupeVerdictBadge.textContent = flagged ? 'TOO GRAINY' : 'IN PHONE RANGE';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${fmt(fl)} noise floor, ${flagged ? 'over-noisy' : 'in real-phone band'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(fl)} grain, ${flagged ? 'too grainy' : 'in phone range'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Skip the grain preset, or turn it down until flat areas measure 0.76 or less.'
+        : 'Flat areas already sit inside the phone range (0.00 to 0.76). This clip does not need more grain.'
+      );
     } else if (activeTellId === 'fps') {
       loupeSliderVal.textContent = `${v} fps`;
-      loupeMetricReadout.textContent = `cadence ${v} fps vs 30 fps phone`;
+      loupeMetricReadout.textContent = `${v} fps vs 30 fps phone`;
       const flagged = v < 23.5;
-      loupeVerdictBadge.textContent = flagged ? 'LOW-FPS CADENCE TELL' : 'IN REAL-PHONE BAND';
+      loupeVerdictBadge.textContent = flagged ? 'CHOPPY MOTION' : 'PHONE FRAME RATE';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'low-fps cadence tell' : 'in real-phone band'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${v} frames per second, ${flagged ? 'choppy motion' : 'phone frame rate'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Render at 24 to 30 fps if the model allows it, or interpolate with GIMM-VFI. FFmpeg minterpolate warped fingers and hair in fast motion in our tests.'
+        : 'Inside the 24 to 60 fps that phones record.'
+      );
     } else if (activeTellId === 'skin') {
       const sk = v / 10000;
       loupeSliderVal.textContent = sk.toFixed(4);
       loupeMetricReadout.textContent = `skin ${sk.toFixed(4)} (limit >= 0.0060)`;
       const flagged = sk < 0.006;
-      loupeVerdictBadge.textContent = flagged ? 'PLASTIC SKIN TELL' : 'NATURAL SKIN DETAIL';
+      loupeVerdictBadge.textContent = flagged ? 'WAXY SKIN' : 'SKIN TEXTURE OK';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${sk.toFixed(4)} skin texture, ${flagged ? 'plastic skin tell' : 'natural skin detail'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${sk.toFixed(4)} skin texture, ${flagged ? 'waxy skin' : 'skin texture ok'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Turn the denoiser down (hqdn3d 4 made the face 29% softer in our test) and check the face at full size with recast compare --layout face.'
+        : 'Skin keeps its fine texture, above the 0.0060 line.'
+      );
     } else if (activeTellId === 'hair') {
       const hb = v / 100;
       loupeSliderVal.textContent = fmt(hb);
       loupeMetricReadout.textContent = `hair boil ${fmt(hb)} (limit <= 1.15)`;
       const flagged = hb > 1.15;
-      loupeVerdictBadge.textContent = flagged ? 'HAIR SHIMMER TELL' : 'STABLE STRANDS';
+      loupeVerdictBadge.textContent = flagged ? 'SHIMMERING HAIR' : 'STEADY HAIR';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${fmt(hb)} hair boil ratio, ${flagged ? 'hair shimmer tell' : 'stable strands'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(hb)} hair shimmer, ${flagged ? 'shimmering hair' : 'steady hair'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Strands flicker from frame to frame. Check them at full size with recast compare --layout hair, and make sure the LoRA .diff layers loaded.'
+        : 'Hair holds its shape from frame to frame, at or below 1.15.'
+      );
     } else if (activeTellId === 'hf') {
       const hf = v / 10;
       loupeSliderVal.textContent = `${fmt(hf, 1)}%`;
       loupeMetricReadout.textContent = `hf% ${fmt(hf, 1)}% (limit >= 3.0%)`;
       const flagged = hf < 3.0;
-      loupeVerdictBadge.textContent = flagged ? 'SOFT / UPSCALED TELL' : 'SHARP EDGE SPECTRUM';
+      loupeVerdictBadge.textContent = flagged ? 'SOFT DETAIL' : 'DETAIL OK';
       loupeVerdictBadge.className = flagged ? 'cli-flag' : 'cli-pass';
-      loupeSlider.setAttribute('aria-valuetext', `${fmt(hf, 1)} percent high-frequency edges, ${flagged ? 'soft upscaled tell' : 'sharp edge spectrum'}`);
+      loupeSlider.setAttribute('aria-valuetext', `${fmt(hf, 1)} percent fine edge detail, ${flagged ? 'soft detail' : 'detail ok'}`);
+      setLoupeTip(flagged, flagged
+        ? 'Look for a soft upscale or a second compression pass that wiped fine edges below 3.0%.'
+        : 'The frame keeps fine edge detail above 3.0%.'
+      );
     }
   }
 
@@ -909,10 +1150,21 @@
     return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
   }
 
+  const LOUPE_LOGICAL_W = 420;
+  const LOUPE_LOGICAL_H = 210;
+
   function drawLoupe(ts) {
     const ctx = loupeCanvas.getContext('2d');
-    const W = loupeCanvas.width;
-    const H = loupeCanvas.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(LOUPE_LOGICAL_W * dpr);
+    const targetH = Math.round(LOUPE_LOGICAL_H * dpr);
+    if (loupeCanvas.width !== targetW || loupeCanvas.height !== targetH) {
+      loupeCanvas.width = targetW;
+      loupeCanvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = LOUPE_LOGICAL_W;
+    const H = LOUPE_LOGICAL_H;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = C.well;
     ctx.fillRect(0, 0, W, H);
@@ -1155,23 +1407,14 @@
   const cliPanel = document.getElementById('cliPanel');
   const cliOutputEl = document.getElementById('cliOutput');
   const cliMobileCardsEl = document.getElementById('cliMobileCards');
+  const cliReadEl = document.getElementById('cliRead');
 
   const CLI_VIEWS = {
+    // The "tells" view is written in index.html so it reads without JavaScript.
     tells: {
-      pre: `<span class="cli-dim">$ recast tells hf_space/samples/*.mp4</span>
-clip                       fps  hf%    skin  hair floor kbps verdict
---------------------------------------------------------------------
-sample_overgrained_ai.mp4   30 75.2% 0.0300  0.98  <span class="cli-flag">7.57</span> 3056 <span class="cli-flag">OVER-NOISY</span>
-sample_clean_phone.mp4      30  8.8% 0.0177  0.33  <span class="cli-pass">0.00</span>   57 <span class="cli-pass">IN BAND</span>`,
-      cards: `
-        <div class="cli-mob-card">
-          <div class="cli-mob-top"><strong>sample_overgrained_ai.mp4</strong><span class="cli-flag">OVER-NOISY</span></div>
-          <div class="cli-mob-meta">floor <span class="cli-flag">7.57</span> · 30 fps · hf 75.2% · skin 0.0300 · hair 0.98 · 3,056 kbps</div>
-        </div>
-        <div class="cli-mob-card">
-          <div class="cli-mob-top"><strong>sample_clean_phone.mp4</strong><span class="cli-pass">IN BAND</span></div>
-          <div class="cli-mob-meta">floor <span class="cli-pass">0.00</span> · 30 fps · hf 8.8% · skin 0.0177 · hair 0.33 · 57 kbps</div>
-        </div>`,
+      pre: cliOutputEl.innerHTML,
+      read: cliReadEl ? cliReadEl.textContent : '',
+      cards: cliMobileCardsEl.innerHTML,
     },
     eval: {
       pre: `<span class="cli-dim">$ recast eval --src ai_baseline.mp4 --cand pn-primary.mp4 --json out.json</span>
@@ -1181,6 +1424,7 @@ SSIM             1.000     0.900  structural fidelity drops
 Oklab ΔE          0.00      2.17  perceptual color drift
 face sharp       1.00×     <span class="cli-flag">0.71×</span>  <span class="cli-flag">29% face detail erased</span>
 noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via skin blur`,
+      read: 'The denoiser brought grain down to 0.41, inside the phone range, but face sharpness fell to 0.71× of the original. That fix costs 29% of the face detail.',
       cards: `
         <div class="cli-mob-card">
           <div class="cli-mob-top"><strong>recast eval: pn-primary (hqdn3d 4)</strong><span class="cli-flag">face 0.71× (-29%)</span></div>
@@ -1191,6 +1435,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       pre: `<span class="cli-dim">$ recast compare --files raw.mp4 out.mp4 --labels raw out --layout face --out crop.mp4</span>
 <span class="cli-pass">Wrote crop.mp4</span> (synced 1:1 crop of --face 0.22,0.78,0.06,0.42 + audio)
 <span class="cli-dim">Use --layout hair for strand shimmer, or --layout grid for 2×2.</span>`,
+      read: 'This one prints no score. It writes a side-by-side video cropped to the face, so you can judge skin and grain by eye at full size.',
       cards: `
         <div class="cli-mob-card">
           <div class="cli-mob-top"><strong>recast compare --layout face</strong><span class="cli-pass">Wrote crop.mp4</span></div>
@@ -1203,6 +1448,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const view = CLI_VIEWS[id] || CLI_VIEWS.tells;
     cliOutputEl.innerHTML = view.pre;
     cliMobileCardsEl.innerHTML = view.cards;
+    if (cliReadEl) cliReadEl.textContent = view.read || '';
     cliPanel.setAttribute('aria-labelledby', `cli-tab-${id}`);
     cliTabList.querySelectorAll('[data-cli]').forEach((b) => {
       b.setAttribute('aria-selected', String(b.dataset.cli === id));
@@ -1214,12 +1460,25 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   bindTablistKeys(cliTabList);
   setCliTab('tells');
 
+  /* On phones the sample output folds behind a row that still shows both
+     results. Wider screens have no row to open it, so they always show it,
+     and turning a phone to a wider layout reopens it. */
+  const cliEvidence = document.getElementById('cliEvidence');
+  const phoneQuery = window.matchMedia('(max-width: 640px)');
+  if (cliEvidence) {
+    if (phoneQuery.matches) cliEvidence.open = false;
+    const reopenWhenWide = (e) => { if (!e.matches) cliEvidence.open = true; };
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', reopenWhenWide);
+    else if (phoneQuery.addListener) phoneQuery.addListener(reopenWhenWide);
+  }
+
   /* ============================================================
      6. BENCHMARK EXPLORER TABLE (PRIMARY METRICS UP FRONT)
      ============================================================ */
   const benchTabList = document.getElementById('benchTabList');
   const benchHost = document.getElementById('benchTableHost');
   const benchSortGroup = document.getElementById('benchSortGroup');
+  const benchSort = document.getElementById('benchSort');
   let activeBenchTab = 'presets';
   let activeBenchSort = 'floor';
 
@@ -1230,8 +1489,40 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     return 'Combined arm';
   }
 
+  const benchStatus = document.getElementById('benchStatus');
+  function announceBench() {
+    if (!benchStatus) return;
+    const tab = benchTabList.querySelector('[aria-selected="true"]');
+    const sort = benchSortGroup.querySelector('[aria-pressed="true"]');
+    const parts = [tab ? tab.textContent.trim() : ''];
+    if (activeBenchTab !== 'phones' && sort) parts.push(`sorted by ${sort.textContent.trim().toLowerCase()}`);
+    benchStatus.textContent = `Showing ${parts.filter(Boolean).join(', ')}`;
+  }
+
+  /* On phones the table shows the first rows as cards; the rest sit behind "Show all". */
+  const BENCH_PREVIEW_ROWS = 5;
+  const benchMoreBtn = document.getElementById('benchMoreBtn');
+  let benchExpanded = false;
+  function syncBenchMore(total) {
+    if (!benchMoreBtn) return;
+    const collapsible = total > BENCH_PREVIEW_ROWS;
+    benchMoreBtn.hidden = !collapsible;
+    benchHost.classList.toggle('is-expanded', benchExpanded || !collapsible);
+    benchMoreBtn.setAttribute('aria-expanded', String(benchExpanded));
+    const what = activeBenchTab === 'presets' ? `${total} presets` : `${total} runs`;
+    benchMoreBtn.textContent = benchExpanded ? `Show the first ${BENCH_PREVIEW_ROWS}` : `Show all ${what}`;
+  }
+  if (benchMoreBtn) {
+    benchMoreBtn.addEventListener('click', () => {
+      benchExpanded = !benchExpanded;
+      syncBenchMore(benchHost.querySelectorAll('tbody tr').length);
+      if (!benchExpanded) benchMoreBtn.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   function renderBenchTable() {
-    benchSortGroup.style.display = activeBenchTab === 'phones' ? 'none' : '';
+    // The phone clips have nothing to sort, so the whole "Sort by" control hides.
+    benchSort.style.display = activeBenchTab === 'phones' ? 'none' : '';
     benchHost.setAttribute('aria-labelledby', `bench-tab-${activeBenchTab}`);
 
     if (activeBenchTab === 'phones') {
@@ -1239,30 +1530,31 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         const isAi = r.role === 'ai';
         return `
           <tr class="${isAi ? 'is-winner' : ''}">
-            <td><strong>${esc(r.file)}</strong></td>
-            <td class="num-col"><strong style="color:var(--text-primary);">${fmt(r.noise_floor)}</strong></td>
-            <td><span class="status-tag status-pass">${isAi ? 'Already inside band' : 'Reference clip'}</span></td>
-            <td><code>${esc(r.role)}</code></td>
-            <td class="num-col">${r.width}×${r.height}</td>
-            <td class="num-col">${fmt(r.dead_flat_pct)}%</td>
-            <td class="num-col">${fmt(r.median_block_sd)}</td>
+            <td class="c-name"><strong>${esc(r.file)}</strong></td>
+            <td class="num-col" data-label="Grain"><strong style="color:var(--text-primary);">${fmt(r.noise_floor)}</strong></td>
+            <td class="c-verdict"><span class="status-tag status-pass">${isAi ? 'Already in range' : 'Phone reference'}</span></td>
+            <td data-label="Role"><code>${esc(r.role)}</code></td>
+            <td class="num-col" data-label="Resolution">${r.width}×${r.height}</td>
+            <td class="num-col" data-label="Flat blocks">${fmt(r.dead_flat_pct)}%</td>
+            <td class="num-col" data-label="Block SD">${fmt(r.median_block_sd)}</td>
           </tr>`;
       }).join('');
       benchHost.innerHTML = `
-        <table class="data-table">
+        <table class="data-table bench-cards">
           <thead>
             <tr>
               <th>Sample clip</th>
-              <th class="num-col">Noise floor</th>
+              <th class="num-col">Grain</th>
               <th>Note</th>
               <th>Role</th>
               <th class="num-col">Resolution</th>
-              <th class="num-col">Dead-flat 8×8</th>
+              <th class="num-col">Perfectly flat blocks</th>
               <th class="num-col">Median block SD</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>`;
+      syncBenchMore(0);
       return;
     }
 
@@ -1276,7 +1568,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const maxScale = activeBenchTab === 'presets' ? 1.4 : 1.6;
     const limitPct = (LIMIT / maxScale) * 100;
 
-    const rowsHtml = srcRows.map((r) => {
+    const rowsHtml = srcRows.map((r, idx) => {
       const inBand = r.floor <= LIMIT;
       const damagedFace = r.face < 0.8;
       const isWinner = r.label === 'pn-a-encode' || r.label === 'camsim-control';
@@ -1287,48 +1579,65 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       if (damagedFace) {
         badge = `<span class="status-tag status-flag">DETAIL LOSS (${Math.round((1 - r.face) * 100)}%)</span>`;
       } else if (inBand) {
-        badge = '<span class="status-tag status-pass">IN BAND</span>';
+        badge = '<span class="status-tag status-pass">IN RANGE</span>';
       } else {
         badge = `<span class="status-tag status-flag">+${overPct}% OVER</span>`;
       }
 
       return `
-        <tr class="${isWinner ? 'is-winner' : damagedFace ? 'is-damage' : ''}">
-          <td><span class="cand-name">${esc(r.label)}</span></td>
-          <td>
+        <tr class="${isWinner ? 'is-winner' : damagedFace ? 'is-damage' : ''}${idx >= BENCH_PREVIEW_ROWS ? ' is-extra' : ''}">
+          <td class="c-name"><span class="cand-name">${esc(r.label)}</span><span class="cand-tool">${esc(repoNameFor(r.label))}</span></td>
+          <td class="c-wide">
             <div class="floor-meter">
               <div class="floor-track" aria-hidden="true">
                 <div class="floor-limit" style="left:${limitPct.toFixed(1)}%"></div>
                 <div class="floor-fill ${inBand ? 'is-pass' : 'is-flag'}" style="width:${barPct.toFixed(1)}%"></div>
               </div>
-              <span class="mono" style="width:48px;text-align:right;font-weight:600;color:var(--text-primary);white-space:nowrap;">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
+              <span class="mono floor-num">${fmt(r.floor)}${overScale ? `<span class="floor-overflow" title="Exceeds ${maxScale} chart scale">+</span>` : ''}</span>
             </div>
           </td>
-          <td>${badge}</td>
-          <td class="num-col">${fmt(r.face)}×</td>
-          <td class="num-col">${fmt(r.ssim, 3)}</td>
-          <td class="num-col">${fmt(r.de)}</td>
-          <td style="color:var(--text-secondary);white-space:nowrap;">${esc(repoNameFor(r.label))}</td>
-          <td class="num-col">${Math.round(r.kbps).toLocaleString()}</td>
+          <td class="c-verdict">${badge}</td>
+          <td class="num-col" data-label="Face">${fmt(r.face)}×</td>
+          <td class="num-col" data-label="SSIM">${fmt(r.ssim, 3)}</td>
+          <td class="num-col" data-label="Color ΔE">${fmt(r.de)}</td>
+          <td class="c-tool">${esc(repoNameFor(r.label))}</td>
+          <td class="num-col" data-label="kbps">${Math.round(r.kbps).toLocaleString()}</td>
         </tr>`;
     }).join('');
 
     benchHost.innerHTML = `
-      <table class="data-table">
+      <table class="data-table bench-cards">
         <thead>
           <tr>
-            <th>Candidate</th>
-            <th>Floor (0.76)</th>
-            <th>Status</th>
-            <th class="num-col">Face sharp</th>
+            <th>Preset</th>
+            <th>Grain (phone max 0.76)</th>
+            <th>Verdict</th>
+            <th class="num-col">Face sharpness</th>
             <th class="num-col"><abbr title="Structural Similarity Index (higher is closer to source)">SSIM</abbr></th>
-            <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Oklab ΔE</abbr></th>
-            <th>Source tool</th>
+            <th class="num-col"><abbr title="Oklab perceptual color shift (lower is closer to source)">Color ΔE</abbr></th>
+            <th>Tool</th>
             <th class="num-col">kbps</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>`;
+    syncBenchMore(srcRows.length);
+  }
+
+  /* The table's view is restored from the URL before the tablist binds its roving
+     tabindex (see updateUrl). */
+  const BENCH_TABS = ['presets', 'full', 'phones'];
+  const BENCH_SORTS = ['floor', 'face', 'ssim'];
+  if (BENCH_TABS.includes(pageQuery.get('table'))) activeBenchTab = pageQuery.get('table');
+  if (BENCH_SORTS.includes(pageQuery.get('sort'))) activeBenchSort = pageQuery.get('sort');
+  benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.benchTab === activeBenchTab)));
+  benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === activeBenchSort)));
+
+  function syncBenchUrl() {
+    updateUrl({
+      table: activeBenchTab === 'presets' ? null : activeBenchTab,
+      sort: activeBenchSort === 'floor' ? null : activeBenchSort,
+    }, 'benchmarks');
   }
 
   benchTabList.querySelectorAll('[data-bench-tab]').forEach((btn) => {
@@ -1336,6 +1645,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       activeBenchTab = btn.dataset.benchTab;
       benchTabList.querySelectorAll('[data-bench-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
       renderBenchTable();
+      announceBench();
+      syncBenchUrl();
     });
   });
   bindTablistKeys(benchTabList);
@@ -1345,6 +1656,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       activeBenchSort = btn.dataset.sort;
       benchSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       renderBenchTable();
+      announceBench();
+      syncBenchUrl();
     });
   });
 
@@ -1356,27 +1669,37 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   const resumeStripEl = document.getElementById('resumeStrip');
   const resumeLogEl = document.getElementById('resumeLog');
   const resumePhaseLabel = document.getElementById('resumePhaseLabel');
+  const resumeSavedBadge = document.getElementById('resumeSavedBadge');
+  const resumeProgressFill = document.getElementById('resumeProgressFill');
   const btnResumeStart = document.getElementById('btnResumeStart');
   const btnResumeDrop = document.getElementById('btnResumeDrop');
   const btnResumeContinue = document.getElementById('btnResumeContinue');
+  const btnResumeAuto = document.getElementById('btnResumeAuto');
   const btnResumeReset = document.getElementById('btnResumeReset');
 
   const HASHES = ['8f3a91c4', '4c91b7e2', 'e207d4a8', '91d3f05c', '3a72c8b1', '6f18e94d'];
   const STATE_LABELS = {
     pending: 'Queued',
     rendering: 'Rendering…',
-    saved: 'Saved RGB',
-    skipped: 'Verified · Skipped',
-    lost: 'Dropped (Lost)',
+    saved: 'Saved to Drive',
+    skipped: 'Checked · skipped',
+    lost: 'Lost in disconnect',
   };
 
   let resumeTimers = [];
-  let simPhase = 'dropped';
-  let winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
+  let simPhase = 'idle';
+  // True while "Play full demo" drives the steps; its button then reads "Stop the demo".
+  let autoDemo = false;
+  let winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
 
   function clearResumeTimers() {
     resumeTimers.forEach((t) => clearTimeout(t));
     resumeTimers = [];
+  }
+
+  function setAutoDemo(on) {
+    autoDemo = on;
+    if (btnResumeAuto) btnResumeAuto.classList.toggle('is-on', on);
   }
 
   function initResumeStrip() {
@@ -1390,7 +1713,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
           </defs>
           <rect width="120" height="120" fill="url(#lostCellHatch${idx})"/>
         </svg>
-        <div class="win-id"><span>W${idx + 1} · 85f</span><span class="win-icon"></span></div>
+        <div class="win-id"><span>Window ${idx + 1}</span><span class="win-icon"></span></div>
         <div class="win-state"></div>
         <div class="win-hash"></div>
       </div>`
@@ -1404,6 +1727,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     btnResumeStart.disabled = (simPhase === 'running1' || simPhase === 'resuming');
     btnResumeDrop.disabled = !(simPhase === 'committed3');
     btnResumeContinue.disabled = !(simPhase === 'dropped');
+    if (btnResumeAuto) btnResumeAuto.disabled = !autoDemo && (simPhase === 'running1' || simPhase === 'resuming');
 
     [btnResumeStart, btnResumeDrop, btnResumeContinue].forEach((b) => {
       b.classList.remove('btn-platinum', 'btn-glass', 'btn-danger-outline');
@@ -1452,109 +1776,208 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       cell.querySelector('.win-hash').textContent = committed
         ? `sha256:${HASHES[idx]}`
         : st === 'lost'
-          ? 'tail safe at W3'
-          : `waits for W${idx}`;
+          ? 'renders again'
+          : st === 'rendering'
+            ? 'saves when done'
+            : idx === 0 ? 'renders first' : `waits for window ${idx}`;
     });
+    const savedCount = winStates.filter((s) => s === 'saved' || s === 'skipped').length;
+    const skippedCount = winStates.filter((s) => s === 'skipped').length;
+    const hasLost = winStates.includes('lost');
+    if (resumeProgressFill) {
+      resumeProgressFill.style.transform = `scaleX(${(savedCount / HASHES.length).toFixed(4)})`;
+      resumeProgressFill.className = 'resume-progress-fill' + (
+        savedCount === HASHES.length ? ' is-pass' : hasLost ? ' is-flag' : ''
+      );
+    }
+    if (resumeSavedBadge) {
+      if (savedCount === HASHES.length && skippedCount > 0) {
+        resumeSavedBadge.textContent = `All 6 on Drive · ${skippedCount} skipped, none redone`;
+        resumeSavedBadge.className = 'resume-saved-badge is-pass';
+      } else if (hasLost) {
+        resumeSavedBadge.textContent = `${savedCount} of 6 windows safe on Drive · 1 lost`;
+        resumeSavedBadge.className = 'resume-saved-badge is-flag';
+      } else {
+        resumeSavedBadge.textContent = `${savedCount} of 6 windows saved to Drive`;
+        resumeSavedBadge.className = 'resume-saved-badge' + (savedCount > 0 ? ' is-pass' : '');
+      }
+    }
     syncResumeButtons();
   }
 
-  btnResumeStart.addEventListener('click', () => {
+  /* The end state of each animated step. Reduced motion jumps straight to it,
+     and so does stopping the full demo partway through a step. */
+  function settleFirstThreeSaved() {
+    simPhase = 'committed3';
+    winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
+    updateResumeDOM(
+      'Windows 1 to 3 saved. Next: disconnect Colab (step 2).',
+      '<span class="cli-pass">Saved windows 1 to 3</span> to Google Drive with checksums. Click <strong>2. Disconnect Colab</strong> next.'
+    );
+  }
+
+  function settleRecovered() {
+    simPhase = 'complete';
+    winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
+    updateResumeDOM(
+      'All 6 windows done. Waiting for a person to approve.',
+      '<span class="cli-pass">Checked and skipped windows 1 to 3, rendered windows 4 to 6.</span> The result waits as candidate.mp4 until a person approves it.'
+    );
+  }
+
+  function startRender() {
     clearResumeTimers();
     if (reducedMotion.matches) {
-      simPhase = 'committed3';
-      winStates = ['saved', 'saved', 'saved', 'pending', 'pending', 'pending'];
-      updateResumeDOM(
-        'State: W1 to W3 committed (ready for step 2)',
-        '<span class="cli-pass">Committed W1 to W3</span> lossless RGB + decoded overlap tails on Google Drive. Click <strong>2. Drop Colab in W4</strong> next.'
-      );
+      settleFirstThreeSaved();
       return;
     }
     simPhase = 'running1';
     winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
-    updateResumeDOM('State: rendering batch from window 1', 'Starting resumable batch on A100 80 GB with flock concurrency lock…');
+    updateResumeDOM('Rendering from window 1', 'Rendering on the A100. Each window is saved to Drive the moment it finishes…');
     const stepMs = 300;
     [0, 1, 2].forEach((i) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'rendering';
-        updateResumeDOM(`State: rendering W${i + 1}`, `Rendering window ${i + 1} (85 frames) with resident VAE/CLIP/T5 cache…`);
+        updateResumeDOM(`Rendering window ${i + 1}`, `Rendering window ${i + 1} (85 frames)…`);
       }, i * stepMs * 2));
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'saved';
         if (i === 2) simPhase = 'committed3';
         updateResumeDOM(
-          i === 2 ? 'State: W1 to W3 committed (click step 2 to drop)' : `State: W1 to W${i + 1} committed`,
-          `<span class="cli-pass">Committed W${i + 1}</span> lossless RGB + decoded overlap tail -> sha256:${HASHES[i]} on Drive.`
+          i === 2 ? 'Windows 1 to 3 saved. Next: disconnect Colab (step 2).' : i === 0 ? 'Window 1 saved' : `Windows 1 to ${i + 1} saved`,
+          `<span class="cli-pass">Saved window ${i + 1}</span> to Drive · sha256:${HASHES[i]}`
         );
       }, i * stepMs * 2 + stepMs));
     });
-  });
+  }
 
-  btnResumeDrop.addEventListener('click', () => {
+  function dropColab() {
     if (simPhase !== 'committed3') return;
     clearResumeTimers();
     simPhase = 'dropped';
     winStates = ['saved', 'saved', 'saved', 'lost', 'pending', 'pending'];
     updateResumeDOM(
-      'State: Colab disconnected during W4 (1 window lost)',
-      '<span class="cli-flag">Session disconnected in W4.</span> Only uncommitted W4 is discarded. W1 to W3 remain hash-chained on Drive with W3 overlap tail intact.'
+      'Colab disconnected during window 4. One window lost.',
+      '<span class="cli-flag">Disconnected in window 4.</span> Only the unfinished window 4 is lost. Windows 1 to 3 are already on Drive with their checksums.'
     );
-  });
+  }
 
-  btnResumeContinue.addEventListener('click', () => {
+  function continueRender() {
     if (simPhase !== 'dropped') return;
     clearResumeTimers();
     if (reducedMotion.matches) {
-      simPhase = 'complete';
-      winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
-      updateResumeDOM(
-        'State: all 6 windows committed (candidate.mp4 waiting for review)',
-        '<span class="cli-pass">Verified and skipped W1 to W3; rendered W4 to W6.</span> Candidate assembled and waiting for SHA-256 human review.'
-      );
+      settleRecovered();
       return;
     }
     simPhase = 'resuming';
     const stepMs = 280;
-    updateResumeDOM('State: verifying saved SHA-256 chain…', 'Re-running the exact same command. Checking W1 to W3 hashes against checkpoint journal…');
+    updateResumeDOM('Checking saved windows…', 'Same command, run again. Checking windows 1 to 3 against their saved checksums…');
 
     [0, 1, 2].forEach((i) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'skipped';
-        updateResumeDOM(`State: verified W1 to W${i + 1}`, `<span class="cli-pass">Verified sha256:${HASHES[i]}</span> -> skipped W${i + 1}. Zero duplicate GPU compute.`);
+        updateResumeDOM(i === 0 ? 'Checked window 1' : `Checked windows 1 to ${i + 1}`, `<span class="cli-pass">sha256:${HASHES[i]} matches.</span> Skipped window ${i + 1}; no GPU time spent on it again.`);
       }, (i + 1) * stepMs));
     });
 
     [3, 4, 5].forEach((i, offset) => {
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'rendering';
-        updateResumeDOM(`State: resuming at W${i + 1}`, `Loaded decoded overlap tail from W${i}. Rendering W${i + 1}…`);
+        updateResumeDOM(`Resuming at window ${i + 1}`, `Rendering window ${i + 1}, continuing from the last frames of window ${i}…`);
       }, 3 * stepMs + offset * stepMs * 2 + 120));
 
       resumeTimers.push(setTimeout(() => {
         winStates[i] = 'saved';
         const done = i === 5;
-        if (done) simPhase = 'complete';
+        if (done) {
+          simPhase = 'complete';
+          setAutoDemo(false);
+        }
         updateResumeDOM(
-          done ? 'State: all 6 windows committed (candidate.mp4 waiting for review)' : `State: committed W${i + 1}`,
+          done ? 'All 6 windows done. Waiting for a person to approve.' : `Saved window ${i + 1}`,
           done
-            ? '<span class="cli-pass">Complete: 6 of 6 windows verified and assembled.</span> Waiting as candidate.mp4 for SHA-256 human acceptance review.'
-            : `<span class="cli-pass">Committed W${i + 1}</span> -> sha256:${HASHES[i]}.`
+            ? '<span class="cli-pass">All 6 windows done.</span> The result waits as candidate.mp4 until a person approves it.'
+            : `<span class="cli-pass">Saved window ${i + 1}</span> to Drive · sha256:${HASHES[i]}`
         );
       }, 3 * stepMs + offset * stepMs * 2 + stepMs + 120));
     });
+  }
+
+  function playAutoDemo() {
+    clearResumeTimers();
+    if (reducedMotion.matches) {
+      simPhase = 'complete';
+      winStates = ['skipped', 'skipped', 'skipped', 'saved', 'saved', 'saved'];
+      updateResumeDOM(
+        'Done: 3 windows skipped, 3 rendered, no GPU work repeated',
+        '<span class="cli-pass">Recovered.</span> Windows 1 to 3 were checked and skipped; windows 4 to 6 rendered. The result waits as candidate.mp4 for approval.'
+      );
+      return;
+    }
+    setAutoDemo(true);
+    startRender();
+    // Each step clears pending timers, so schedule the next step after the current one runs.
+    resumeTimers.push(setTimeout(() => {
+      if (simPhase !== 'committed3') return;
+      dropColab();
+      resumeTimers.push(setTimeout(() => {
+        if (simPhase === 'dropped') continueRender();
+      }, 1000));
+    }, 2150));
+  }
+
+  /* Stopping halts the motion at once: a step in progress jumps to its end,
+     and the numbered buttons take over from there. */
+  function stopAutoDemo() {
+    clearResumeTimers();
+    setAutoDemo(false);
+    if (simPhase === 'running1') settleFirstThreeSaved();
+    else if (simPhase === 'resuming') settleRecovered();
+    else syncResumeButtons();
+  }
+
+  // A step the person presses takes over from the full demo.
+  btnResumeStart.addEventListener('click', () => {
+    setAutoDemo(false);
+    startRender();
   });
+  btnResumeDrop.addEventListener('click', () => {
+    setAutoDemo(false);
+    dropColab();
+  });
+  btnResumeContinue.addEventListener('click', () => {
+    setAutoDemo(false);
+    continueRender();
+  });
+  if (btnResumeAuto) {
+    btnResumeAuto.addEventListener('click', () => {
+      if (autoDemo) stopAutoDemo();
+      else playAutoDemo();
+    });
+  }
 
   btnResumeReset.addEventListener('click', () => {
     clearResumeTimers();
+    setAutoDemo(false);
     simPhase = 'idle';
     winStates = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
-    updateResumeDOM('State: ready (0 of 6 windows rendered)', 'Click <strong>1. Start run (W1 to W3)</strong> to begin, then simulate a Colab disconnect and SHA-256 resume.');
+    updateResumeDOM('Ready · 6 windows of 85 frames', 'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again.');
   });
 
   initResumeStrip();
   updateResumeDOM(
-    'Pre-loaded at W4 disconnect (3 saved): click Step 3 to resume, or Reset for 1 to 3',
-    '<span class="cli-flag">Colab dropped in W4.</span> W1 to W3 stay committed in a SHA-256 chain. Click <strong>3. Run same command again</strong> to watch W1 to W3 verify, skip, and finish W4 to W6.'
+    'Ready · 6 windows of 85 frames',
+    'Click <strong>1. Start the render</strong>, then disconnect Colab and run the same command again. Or press <strong>Play full demo</strong>.'
   );
+
+  /* Links that promise a recovery ("Watch a disconnect recovery") play it once they land. */
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-play-resume]');
+    if (!link || !btnResumeAuto) return;
+    if (autoDemo || (simPhase !== 'idle' && simPhase !== 'complete')) return;
+    // Tracked with the demo's own timers, so Reset or a step pressed before it fires cancels it.
+    resumeTimers.push(setTimeout(playAutoDemo, reducedMotion.matches ? 0 : 700));
+  });
 
   /* ============================================================
      8. LAB B: ADAPTIVE WINDOW FILMSTRIP PLANNER
@@ -1613,11 +2036,11 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       const patId = `padH_${uid}_${seg.index}`;
       const padSvg = `<svg viewBox="0 0 400 44" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs><pattern id="${patId}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0.5" y1="0" x2="0.5" y2="8" stroke="${hatchCol}" stroke-width="1.8"/></pattern></defs><rect width="400" height="44" fill="url(#${patId})"/></svg>`;
       return `
-        <div class="fstrip-win" style="flex:${seg.segLen} 1 0;" title="Window ${seg.index}: ${seg.ov} overlap + ${seg.realCount} real + ${seg.padCount} pad frames">
+        <div class="fstrip-win" style="flex:${seg.segLen} 1 0;" title="Window ${seg.index}: ${seg.ov} overlap, ${seg.realCount} real and ${seg.padCount} frozen frames">
           ${seg.ov ? `<div class="fstrip-overlap" style="width:${ovPct.toFixed(2)}%"></div>` : ''}
           ${seg.realCount ? `<div class="fstrip-real" style="width:${realPct.toFixed(2)}%"></div>` : ''}
           ${seg.padCount ? `<div class="fstrip-pad ${severe ? '' : 'is-minor'}" style="width:${padPct.toFixed(2)}%">${padSvg}</div>` : ''}
-          <span class="fstrip-win-label ${labelRight ? 'is-right' : ''}">W${seg.index}: ${seg.realCount}r${seg.padCount ? ` + ${seg.padCount}p` : ''}</span>
+          <span class="fstrip-win-label ${labelRight ? 'is-right' : ''}">${seg.realCount} real${seg.padCount ? ` + ${seg.padCount} frozen` : ''}</span>
         </div>`;
     }).join('');
   }
@@ -1637,21 +2060,21 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     const degenerate = fixed.padFrames > 40;
     const winWord = (c) => (c === 1 ? '1 window' : `${c} windows`);
 
-    pmFixedWin.textContent = `${fixed.count} win`;
+    pmFixedWin.textContent = winWord(fixed.count);
     pmFixedWin.className = `pmetric-v ${degenerate ? 'is-flag' : ''}`;
-    pmFixedTail.textContent = `${fixed.padFrames}f`;
+    pmFixedTail.textContent = String(fixed.padFrames);
     pmFixedTail.className = `pmetric-v ${degenerate ? 'is-flag' : ''}`;
-    pmAdaptPick.textContent = `${adapt.segLen}f (${adapt.count} win)`;
-    pmAdaptTail.textContent = `${adapt.padFrames}f`;
+    pmAdaptPick.textContent = `${adapt.segLen} frames × ${adapt.count}`;
+    pmAdaptTail.textContent = String(adapt.padFrames);
 
     frameSlider.setAttribute(
       'aria-valuetext',
-      `${n} frames (${secs} seconds): fixed ${fixed.padFrames} cloned frames, adaptive ${adapt.padFrames} cloned frames`
+      `${n} frames (${secs} seconds): fixed windows leave ${fixed.padFrames} frozen frames, adaptive leaves ${adapt.padFrames}`
     );
 
-    fixedTrackStat.textContent = `${winWord(fixed.count)} · ${fixed.padded} padded (${fixed.padFrames} cloned${degenerate ? ': ghosting risk' : ''})`;
+    fixedTrackStat.textContent = `${winWord(fixed.count)} · ${fixed.padFrames} frozen frames${degenerate ? ', ghost risk' : ''}`;
     fixedTrackStat.className = 'filmstrip-track-stat ' + (degenerate ? 'is-flag' : '');
-    adaptTrackStat.textContent = `${winWord(adapt.count)} at ${adapt.segLen}f · ${adapt.padded} padded (${adapt.padFrames} cloned)`;
+    adaptTrackStat.textContent = `${winWord(adapt.count)} of ${adapt.segLen} frames · ${adapt.padFrames} frozen frames`;
 
     renderFilmstripBars(fixedFilmstrip, fixed);
     renderFilmstripBars(adaptFilmstrip, adapt);
@@ -1689,9 +2112,9 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       const pPct = (c.pairs / maxTensors) * 100;
       const dPct = (c.direct / maxTensors) * 100;
       return `
-        <div class="adapter-row">
+        <div class="adapter-row" data-adapter="${item.key}">
           <div class="adapter-row-top">
-            <span class="adapter-row-name">${esc(item.title)} (<code>${item.key}</code>)</span>
+            <span class="adapter-row-name">${esc(item.title)} (<code>${item.key}</code>)<span class="adapter-load-tag">In this profile</span></span>
             <span class="adapter-row-count">${c.pairs} LoRA pairs${c.direct ? ` + <span class="delta-highlight">${c.direct} direct .diff</span>` : ' + 0 direct'} = ${total}</span>
           </div>
           <div class="tensor-track" role="img" aria-label="${c.pairs} LoRA pairs and ${c.direct} direct diff tensors">
@@ -1703,10 +2126,10 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     }).join('');
 
   const PROFILES_VIEW = [
-    { id: 'fast', stack: "['t2v']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Fastest baseline (skips T2V patch_embedding.diff).' },
-    { id: 'fast-relight', stack: "['t2v', 'relight']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Default Colab runbook choice with official relighting LoRA.' },
-    { id: 'control16', stack: "['i2v']", steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps (89/5)', note: 'Full I2V delta stack (488 pairs + 285 .diff).' },
-    { id: 'hero-relight', stack: "['relight']", steps: '40', cfg: '4.0', shift: '5.0', fps: '16 fps', note: 'Undistilled BF16 UniPC quality ceiling (5× steps).' },
+    { id: 'fast', stack: ['t2v'], steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Quickest preview. Skips the one T2V layer that does not fit SCAIL-2 (patch_embedding.diff).' },
+    { id: 'fast-relight', stack: ['t2v', 'relight'], steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps', note: 'Default in the Colab notebook. The fast stack plus the official relighting LoRA.' },
+    { id: 'control16', stack: ['i2v'], steps: '8', cfg: '1.0', shift: '1.0', fps: '16 fps (89/5)', note: 'Loads the full I2V stack, all 488 pairs and 285 .diff layers.' },
+    { id: 'hero-relight', stack: ['relight'], steps: '40', cfg: '4.0', shift: '5.0', fps: '16 fps', note: 'Slowest, for best quality. 40 steps instead of 8, without the speed-up LoRA.' },
   ];
 
   const profileTabsEl = document.getElementById('profileTabs');
@@ -1731,7 +2154,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
       });
     });
     profileCopyBtn.addEventListener('click', () => {
-      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel);
+      copyText(currentProfileCmdRaw, profileCopyBtn, profileCopyLabel, profileCmdEl);
     });
     bindTablistKeys(profileTabsEl);
     updateProfileView();
@@ -1744,12 +2167,15 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     profilePanelEl.setAttribute('aria-labelledby', `prof-tab-${activeProfileId}`);
     const p = PROFILES_VIEW.find((x) => x.id === activeProfileId);
     profileKvEl.innerHTML = `
-      <tr><td>Profile key</td><td>${esc(p.id)}</td></tr>
-      <tr><td>Adapter stack</td><td>${esc(p.stack)}</td></tr>
+      <tr><td>Profile</td><td>${esc(p.id)}</td></tr>
+      <tr><td>Adapters loaded</td><td>${p.stack.map(esc).join(' + ')}</td></tr>
       <tr><td><abbr title="Sampling steps / Classifier-Free Guidance / Flow-matching shift">Steps / CFG / Shift</abbr></td><td>${p.steps} / ${p.cfg} / ${p.shift}</td></tr>
-      <tr><td>Render cadence</td><td>${esc(p.fps)}</td></tr>
-      <tr><td>Role</td><td style="font-family:var(--font-body);color:var(--text-secondary);">${esc(p.note)}</td></tr>
+      <tr><td>Frame rate</td><td>${esc(p.fps)}</td></tr>
+      <tr><td>Use it for</td><td style="font-family:var(--font-body);color:var(--text-secondary);">${esc(p.note)}</td></tr>
     `;
+    adapterBarsEl.querySelectorAll('.adapter-row[data-adapter]').forEach((row) => {
+      row.classList.toggle('is-on', p.stack.includes(row.dataset.adapter));
+    });
     currentProfileCmdRaw = `recast modernize manifest --from manifest.json --profile ${p.id} --adaptive-windows --output run.json`;
     profileCmdEl.innerHTML = `<span class="install-prompt">$ </span>recast modernize manifest \\\n  --from manifest.json \\\n  --profile ${esc(p.id)} \\\n  --adaptive-windows \\\n  --output run.json`;
   }
@@ -1862,7 +2288,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
         <span class="stage-name">${esc(s.short)}</span>
         <span class="stage-hw">${esc(s.hw)}</span>
       </button>`
-    ).join('');
+    ).join('') + '<span class="stage-rail-indicator" aria-hidden="true"></span>';
 
     stageRailEl.querySelectorAll('.stage-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1877,6 +2303,7 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   }
 
   function updateStageView() {
+    stageRailEl.style.setProperty('--stage-idx', String(activeStage));
     stageRailEl.querySelectorAll('.stage-btn').forEach((btn) => {
       btn.setAttribute('aria-selected', String(Number(btn.dataset.stage) === activeStage));
     });
@@ -1914,36 +2341,16 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
   /* ============================================================
      11. FILTERABLE COLLAPSIBLE CODE MAP
      ============================================================ */
-  const CODE_MAP = [
-    { path: 'src/recast_kit/realism/tells.py', cat: 'checker', area: 'CPU Checker', role: 'Five-tell clip analyzer (fps, hf%, Oklab skin, hair boil, banding, verdict)' },
-    { path: 'src/recast_kit/realism/probe.py', cat: 'checker', area: 'CPU Checker', role: 'Native full-resolution 8×8 block noise floor and dead-flat percentage probe' },
-    { path: 'src/recast_kit/realism/evaluate.py', cat: 'checker', area: 'CPU Checker', role: 'Streaming pairwise PSNR, pure-SciPy SSIM, Oklab ΔE, Laplacian face/hair ratio' },
-    { path: 'src/recast_kit/realism/make_compare.py', cat: 'checker', area: 'CPU Checker', role: 'Synced 1×2, 2×2, and 1:1 face or hair crop inspection video generator' },
-    { path: 'src/recast_kit/jobs.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Character profile JSON loader, deterministic job fingerprinting, atomic JSON writes' },
-    { path: 'src/recast_kit/runtime.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Pinned SCAIL-2 setup, FSDP2 to BF16 converter (987 to 1,307 tensors), meta BF16 load' },
-    { path: 'src/recast_kit/pipeline_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Versioned render profiles, adaptive {81, 85, 89} window planner, lineage hashing' },
-    { path: 'src/recast_kit/engine_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Seekable sampler hooks, resident ConditioningCache, verified 488+285 delta fusion' },
-    { path: 'src/recast_kit/queue_v2.py', cat: 'engine', area: 'SCAIL-2 Engine', role: 'Resumable window journal, flock concurrency guard, Colab CU budget limiter' },
-    { path: 'src/recast_kit/finish_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Linear-light compositing, exposed-actor safety guard, post-VRAM adapter hooks' },
-    { path: 'src/recast_kit/qa_v2.py', cat: 'qa', area: 'Finish & QA', role: 'Technical contract QC and SHA-256-bound human review and release publisher' },
-    { path: 'hf_space/app.py', cat: 'demos', area: 'Notebooks & Space', role: 'CPU Gradio Space demo source (single clip tells + pairwise A/B compare)' },
-    { path: 'notebooks/Try_the_checker.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Free Colab CPU notebook for uploading and scoring any clip without local setup' },
-    { path: 'notebooks/RecastKit_Colab.ipynb', cat: 'demos', area: 'Notebooks & Space', role: 'Colab A100 80 GB notebook keeping weights and window checkpoints on Google Drive' },
-  ];
-
-  const codeMapBody = document.getElementById('codeMapBody');
+  /* The 14 module rows are written in index.html so they read without JavaScript;
+     the filter buttons only hide the rows outside the chosen area. */
+  const codeMapRows = Array.from(document.querySelectorAll('#codeMapBody tr[data-cat]'));
   const codeMapFilters = document.getElementById('codeMapFilters');
   let activeCodeCat = 'all';
 
   function renderCodeMap() {
-    const filtered = activeCodeCat === 'all' ? CODE_MAP : CODE_MAP.filter((r) => r.cat === activeCodeCat);
-    codeMapBody.innerHTML = filtered.map((r) => `
-      <tr>
-        <td><a href="${REPO}/blob/main/${esc(r.path)}" target="_blank" rel="noopener"><code>${esc(r.path)}</code></a></td>
-        <td class="mono" style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">${esc(r.area)}</td>
-        <td style="color:var(--text-secondary);">${esc(r.role)}</td>
-      </tr>`
-    ).join('');
+    codeMapRows.forEach((row) => {
+      row.hidden = activeCodeCat !== 'all' && row.dataset.cat !== activeCodeCat;
+    });
   }
 
   codeMapFilters.querySelectorAll('[data-cat]').forEach((btn) => {
@@ -1985,7 +2392,8 @@ noise floor       0.69      <span class="cli-pass">0.41</span>  phone band via s
     }
   });
 
-  const navLinks = document.querySelectorAll('.nav-link');
+  // The phone menu marks the current section too, so opening it shows where you are.
+  const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-list a[data-section]');
   const sections = ['finding', 'checker', 'benchmarks', 'engine', 'run-it']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
