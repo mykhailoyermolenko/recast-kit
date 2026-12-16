@@ -3860,9 +3860,6 @@ input[type="range"]::-moz-range-thumb {
   .preset-strip {
     display: none;
   }
-  .hero-links {
-    order: -1;
-  }
   /* Phones keep both tabs side by side; labels sit at the top when one wraps. */
   .install-tab {
     padding: 10px 12px;
