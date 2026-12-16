@@ -1557,14 +1557,18 @@ a.btn-ghost:hover {
   flex-wrap: wrap;
 }
 
+/* The sheet's markup runs strip, loupe, sample output, the order it reads in at
+   every width. On wide screens the output sits under the strip in the left column. */
 .contact-sheet-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
 }
 
 .film-strip-wrap {
-  padding: 22px 24px;
-  border-right: 1px solid var(--border-hairline);
+  grid-column: 1;
+  grid-row: 1;
+  padding: 22px 24px 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -1673,6 +1677,15 @@ a.btn-ghost:hover {
   border-top: 1px solid var(--border-hairline);
   padding-top: 18px;
 }
+.contact-sheet-grid > .cli-evidence {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 24px 22px;
+}
+/* The summary row only exists on phones, where the output folds (see below). */
+.cli-summary {
+  display: none;
+}
 .cli-evidence-head {
   display: flex;
   align-items: center;
@@ -1748,6 +1761,10 @@ a.btn-ghost:hover {
 
 /* Right: 1:1 Loupe Live Canvas Inspector */
 .loupe-panel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  /* The column divider. An inset shadow keeps the loupe's text width as it was. */
+  box-shadow: inset 1px 0 0 var(--border-hairline);
   padding: 22px 24px;
   display: flex;
   flex-direction: column;
@@ -3278,13 +3295,15 @@ input[type="range"]::-moz-range-thumb {
   .lab-more,
   .notes-more,
   .pipeline-disclosure,
-  .codemap-disclosure {
+  .codemap-disclosure,
+  .cli-evidence {
     interpolate-size: allow-keywords;
   }
   .lab-more::details-content,
   .notes-more::details-content,
   .pipeline-disclosure::details-content,
-  .codemap-disclosure::details-content {
+  .codemap-disclosure::details-content,
+  .cli-evidence::details-content {
     block-size: 0;
     overflow-y: clip;
     transition:
@@ -3294,7 +3313,8 @@ input[type="range"]::-moz-range-thumb {
   .lab-more[open]::details-content,
   .notes-more[open]::details-content,
   .pipeline-disclosure[open]::details-content,
-  .codemap-disclosure[open]::details-content {
+  .codemap-disclosure[open]::details-content,
+  .cli-evidence[open]::details-content {
     block-size: auto;
     transition-duration: 320ms;
   }
@@ -3302,7 +3322,8 @@ input[type="range"]::-moz-range-thumb {
     .lab-more::details-content,
     .notes-more::details-content,
     .pipeline-disclosure::details-content,
-    .codemap-disclosure::details-content {
+    .codemap-disclosure::details-content,
+    .cli-evidence::details-content {
       transition: none;
     }
   }
@@ -3614,20 +3635,17 @@ input[type="range"]::-moz-range-thumb {
     display: contents;
   }
   .film-strip-wrap > .strip-mobile-hint {
-    order: 1;
     margin: var(--strip-pad-y, 22px) var(--strip-pad-x, 24px) 0;
   }
   .film-strip-wrap > .film-frames {
-    order: 2;
     margin: var(--frames-top, 22px) var(--strip-pad-x, 24px) var(--strip-pad-y, 22px);
   }
   .contact-sheet-grid > .loupe-panel {
-    order: 3;
     border-top: 1px solid var(--border-hairline);
     border-bottom: 1px solid var(--border-hairline);
+    box-shadow: none;
   }
-  .film-strip-wrap > .cli-evidence {
-    order: 4;
+  .contact-sheet-grid > .cli-evidence {
     margin: 0 var(--strip-pad-x, 24px) var(--strip-pad-y, 22px);
     border-top: none;
   }
@@ -3860,9 +3878,6 @@ input[type="range"]::-moz-range-thumb {
   .preset-strip {
     display: none;
   }
-  .hero-links {
-    order: -1;
-  }
   /* Phones keep both tabs side by side; labels sit at the top when one wraps. */
   .install-tab {
     padding: 10px 12px;
@@ -3894,6 +3909,54 @@ input[type="range"]::-moz-range-thumb {
   }
   .strip-mobile-hint {
     display: block;
+  }
+  /* On phones the sample output folds behind a row that still shows both
+     results, so the proof stays on screen while the page gets shorter. */
+  .contact-sheet-grid > .cli-evidence {
+    padding-top: 0;
+  }
+  .cli-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 4px;
+    list-style: none;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .cli-summary::-webkit-details-marker {
+    display: none;
+  }
+  .cli-summary-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .cli-summary-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .cli-summary-preview {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .cli-summary-preview .cli-flag,
+  .cli-summary-preview .cli-pass {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+  .cli-evidence[open] > .cli-summary {
+    margin-bottom: 12px;
+  }
+  .cli-evidence[open] > .cli-summary .codemap-chevron {
+    transform: rotate(180deg);
+  }
+  .cli-evidence-head .bay-title {
+    display: none;
   }
   .overview-track,
   .takeaway-cell,
@@ -4191,7 +4254,7 @@ input[type="range"]::-moz-range-thumb {
   .clue-list {
     margin: var(--strip-pad-y, 22px) var(--strip-pad-x, 24px) 0;
   }
-  .film-strip-wrap > .cli-evidence {
+  .contact-sheet-grid > .cli-evidence {
     margin-top: 18px;
     border-top: 1px solid var(--border-hairline);
   }
