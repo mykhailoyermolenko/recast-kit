@@ -1861,22 +1861,36 @@ a.btn-ghost:hover {
   gap: 6px;
 }
 
+/* The loupe's advice reads as a verdict line, like the hero readout: the same
+   square (pass) or diamond (flag) marker and signal colour, with no box. */
 .loupe-action-tip {
+  position: relative;
+  padding-left: 18px;
   font-size: 0.84rem;
   line-height: 1.52;
   color: var(--text-secondary);
-  padding: 10px 12px;
-  border: 1px solid var(--signal-pass-border);
-  border-radius: var(--r-sm);
-  background: rgba(52, 211, 153, 0.055);
 }
-.loupe-action-tip.is-flag {
-  border-color: var(--signal-flag-border);
-  background: rgba(255, 98, 89, 0.06);
+.loupe-action-tip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.76em - 4.5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  background: var(--signal-pass);
+}
+.loupe-action-tip.is-flag::before {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.92);
+  background: var(--signal-flag);
 }
 .loupe-action-tip strong {
-  color: var(--text-primary);
+  color: var(--signal-pass);
   font-weight: 600;
+}
+.loupe-action-tip.is-flag strong {
+  color: var(--signal-flag);
 }
 
 .cmd-inline-box {
